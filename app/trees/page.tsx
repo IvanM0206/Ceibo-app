@@ -1,0 +1,128 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Plus, TreePine, Eye } from "lucide-react"
+import Link from "next/link"
+
+// Mock data for family trees
+const mockTrees = [
+  {
+    id: "660e8400-e29b-41d4-a716-446655440001",
+    name: "Smith Family Tree",
+    description: "The Smith family genealogy spanning four generations",
+    rootPersonId: "550e8400-e29b-41d4-a716-446655440001",
+    isPublic: true,
+    createdAt: "2024-01-15T10:30:00Z",
+    updatedAt: "2024-01-20T14:45:00Z",
+    peopleCount: 8,
+    generationsCount: 4,
+  },
+  {
+    id: "660e8400-e29b-41d4-a716-446655440002",
+    name: "Johnson Family Tree",
+    description: "Johnson family lineage from Ireland",
+    rootPersonId: "550e8400-e29b-41d4-a716-446655440002",
+    isPublic: false,
+    createdAt: "2024-01-10T09:15:00Z",
+    updatedAt: "2024-01-18T16:20:00Z",
+    peopleCount: 12,
+    generationsCount: 5,
+  },
+]
+
+export default function TreesPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="border-b border-border bg-card">
+        <div className="container mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">Family Trees</h1>
+              <p className="text-muted-foreground mt-1">Manage and visualize your family genealogy</p>
+            </div>
+            <Button className="gap-2" asChild>
+              <Link href="/trees/new">
+                <Plus className="h-4 w-4" />
+                Create New Tree
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <div className="container mx-auto px-4 py-8">
+        {/* Trees Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {mockTrees.map((tree) => (
+            <Card key={tree.id} className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                      <TreePine className="h-6 w-6 text-primary" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-lg">{tree.name}</CardTitle>
+                      <div className="flex items-center gap-2 mt-1">
+                        <Badge variant={tree.isPublic ? "default" : "secondary"}>
+                          {tree.isPublic ? "Public" : "Private"}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <CardDescription className="mb-4">{tree.description}</CardDescription>
+
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-primary">{tree.peopleCount}</div>
+                    <div className="text-sm text-muted-foreground">People</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-primary">{tree.generationsCount}</div>
+                    <div className="text-sm text-muted-foreground">Generations</div>
+                  </div>
+                </div>
+
+                <div className="text-xs text-muted-foreground mb-4">
+                  Last updated: {new Date(tree.updatedAt).toLocaleDateString()}
+                </div>
+
+                <div className="flex gap-2">
+                  <Button size="sm" asChild>
+                    <Link href={`/trees/${tree.id}`} className="flex items-center gap-1">
+                      <Eye className="h-3 w-3" />
+                      View Tree
+                    </Link>
+                  </Button>
+                  <Button size="sm" variant="outline" asChild>
+                    <Link href={`/trees/${tree.id}/edit`}>Edit</Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Empty State */}
+        {mockTrees.length === 0 && (
+          <Card className="text-center py-12">
+            <CardContent>
+              <TreePine className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+              <CardTitle className="mb-2">No Family Trees Found</CardTitle>
+              <CardDescription className="mb-4">
+                Create your first family tree to start building your genealogy.
+              </CardDescription>
+              <Button asChild>
+                <Link href="/trees/new">Create First Tree</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  )
+}
