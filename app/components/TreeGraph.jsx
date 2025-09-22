@@ -12,111 +12,104 @@ import {
 
 import { leerGedcom } from "../utils/gedcom";
 import Modal from "../components/Modal";
-import ModalSimple from "../components/Modal.jsx";
+import ModalSimple from "../components/ModalSimple.jsx";
 import "../styles/TreeGraph.css";
 import { useMemo } from "react";
 
+
 function generarPosiciones(personas, relaciones) {
-  const posiciones = {};
-  const niveles = {};
-  const visitados = new Set();
-  const pendientes = [];
+    const posiciones = {};
+    const niveles = {};
+    const visitados = new Set();
+    const pendientes = [];
 
-  const personasMap = Object.fromEntries(
-    personas.map((p) => [String(p.id), p])
-  );
+    const personasMap = Object.fromEntries(personas.map(p => [String(p.id), p]));
 
-  // Elegir persona aleatoria
-  const focoId = String(
-    personas[Math.floor(Math.random() * personas.length)].id
-  );
-  console.log("Foco inicial:", focoId);
-  console.log("Nombre:", personasMap[focoId].nombre);
-  niveles[focoId] = 0;
-  pendientes.push(focoId);
+    // Elegir persona aleatoria
+    const focoId = String(personas[Math.floor(Math.random() * personas.length)].id);
+    niveles[focoId] = 0;
+    pendientes.push(focoId);
 
-  while (pendientes.length > 0) {
-    const actualId = pendientes.shift();
-    const actual = personasMap[actualId];
-    const nivelActual = niveles[actualId];
+    while (pendientes.length > 0) {
+        const actualId = pendientes.shift();
+        const actual = personasMap[actualId];
+        const nivelActual = niveles[actualId];
 
-    if (!actual) continue;
-    visitados.add(actualId);
+        if (!actual) continue;
+        visitados.add(actualId);
 
-    // Padres
-    [actual.padreId, actual.madreId].forEach((pId) => {
-      if (pId && !visitados.has(pId) && niveles[pId] === undefined) {
-        niveles[pId] = nivelActual - 1;
-        pendientes.push(pId);
-      }
-    });
+        // Padres
+        [actual.padreId, actual.madreId].forEach(pId => {
+            if (pId && !visitados.has(pId) && niveles[pId] === undefined) {
+                niveles[pId] = nivelActual - 1;
+                pendientes.push(pId);
+            }
+        });
 
-    // Hijos
-    const hijos = relaciones
-      .filter(
-        (r) => r.tipo.includes("hijo") && String(r.persona1Id) === actualId
-      )
-      .map((r) => String(r.persona2Id));
+        // Hijos
+        const hijos = relaciones
+            .filter(r => r.tipo.includes("hijo") && String(r.persona1Id) === actualId)
+            .map(r => String(r.persona2Id));
 
-    hijos.forEach((hId) => {
-      if (!visitados.has(hId) && niveles[hId] === undefined) {
-        niveles[hId] = nivelActual + 1;
-        pendientes.push(hId);
-      }
-    });
+        hijos.forEach(hId => {
+            if (!visitados.has(hId) && niveles[hId] === undefined) {
+                niveles[hId] = nivelActual + 1;
+                pendientes.push(hId);
+            }
+        });
 
-    // Hermanos
-    const hermanos = obtenerHermanos(actual, personas, relaciones);
-    hermanos.forEach((h) => {
-      const hId = String(h.id);
-      if (!visitados.has(hId) && niveles[hId] === undefined) {
-        niveles[hId] = nivelActual;
-        pendientes.push(hId);
-      }
-    });
+        // Hermanos
+        const hermanos = obtenerHermanos(actual, personas, relaciones);
+        hermanos.forEach(h => {
+            const hId = String(h.id);
+            if (!visitados.has(hId) && niveles[hId] === undefined) {
+                niveles[hId] = nivelActual;
+                pendientes.push(hId);
+            }
+        });
 
-    // Conyuges
-    const conyuges = obtenerConyuges(actual, personas, relaciones);
-    conyuges.forEach((c) => {
-      const cId = String(c.id);
-      if (!visitados.has(cId) && niveles[cId] === undefined) {
-        niveles[cId] = nivelActual;
-        pendientes.push(cId);
-      }
-    });
-  }
-
-  // Agrupar por nivel
-  const grupos = {};
-  Object.entries(niveles).forEach(([id, nivel]) => {
-    grupos[nivel] = grupos[nivel] || [];
-    grupos[nivel].push(id);
-  });
-
-  // Posicionar por nivel
-  const xSpacing = 200;
-  const ySpacing = 200;
-  Object.entries(grupos).forEach(([nivel, ids]) => {
-    ids.forEach((id, i) => {
-      posiciones[id] = {
-        x: i * xSpacing,
-        y: parseInt(nivel) * ySpacing,
-      };
-    });
-  });
-
-  // Personas no conectadas
-  let xIsolado = -300;
-  let yIsolado = 0;
-  personas.forEach((p) => {
-    const id = String(p.id);
-    if (!posiciones[id]) {
-      posiciones[id] = { x: xIsolado, y: yIsolado };
-      yIsolado += 150;
+        // Conyuges
+        const conyuges = obtenerConyuges(actual, personas, relaciones);
+        conyuges.forEach(c => {
+            const cId = String(c.id);
+            if (!visitados.has(cId) && niveles[cId] === undefined) {
+                niveles[cId] = nivelActual;
+                pendientes.push(cId);
+            }
+        });
     }
-  });
 
-  return posiciones;
+    // Agrupar por nivel
+    const grupos = {};
+    Object.entries(niveles).forEach(([id, nivel]) => {
+        grupos[nivel] = grupos[nivel] || [];
+        grupos[nivel].push(id);
+    });
+
+    // Posicionar por nivel
+    const xSpacing = 200;
+    const ySpacing = 200;
+    Object.entries(grupos).forEach(([nivel, ids]) => {
+        ids.forEach((id, i) => {
+            posiciones[id] = {
+                x: i * xSpacing,
+                y: parseInt(nivel) * ySpacing,
+            };
+        });
+    });
+
+    // Personas no conectadas
+    let xIsolado = -300;
+    let yIsolado = 0;
+    personas.forEach(p => {
+        const id = String(p.id);
+        if (!posiciones[id]) {
+            posiciones[id] = { x: xIsolado, y: yIsolado };
+            yIsolado += 150;
+        }
+    });
+
+    return posiciones;
 }
 
 function obtenerHermanos(foco, personas, relaciones) {
@@ -388,9 +381,8 @@ export default function TreeGraph() {
       const newNodes = personas.map((p) => ({
         id: String(p.id),
         data: {
-          label: `${p.id}: ${p.nombre} ${p.apellido} (${
-            p.fechaNacimiento || "?"
-          })`,
+          label: `${p.id}: ${p.nombre} ${p.apellido} (${p.fechaNacimiento || "?"
+            })`,
         },
         position: posiciones[p.id] || { x: 0, y: 0 },
       }));
@@ -453,13 +445,12 @@ export default function TreeGraph() {
       prev.map((n) =>
         n.id === id
           ? {
-              ...n,
-              data: {
-                label: `${id}: ${editValues.nombre} ${editValues.apellido} (${
-                  editValues.fechaNacimiento || "?"
+            ...n,
+            data: {
+              label: `${id}: ${editValues.nombre} ${editValues.apellido} (${editValues.fechaNacimiento || "?"
                 })`,
-              },
-            }
+            },
+          }
           : n
       )
     );
@@ -499,9 +490,8 @@ export default function TreeGraph() {
     const newNode = {
       id,
       data: {
-        label: `${id}: ${newPerson.nombre} ${newPerson.apellido} (${
-          newPerson.fecha || "?"
-        })`,
+        label: `${id}: ${newPerson.nombre} ${newPerson.apellido} (${newPerson.fecha || "?"
+          })`,
       },
       position: {
         x: 150 * (nodes.length % 5),
@@ -560,16 +550,16 @@ export default function TreeGraph() {
       prev.map((p) =>
         p.id === newRelation.persona2Id
           ? {
-              ...p,
-              padreId:
-                newRelation.tipo === "padre-hijo"
-                  ? newRelation.persona1Id
-                  : p.padreId,
-              madreId:
-                newRelation.tipo === "madre-hijo"
-                  ? newRelation.persona1Id
-                  : p.madreId,
-            }
+            ...p,
+            padreId:
+              newRelation.tipo === "padre-hijo"
+                ? newRelation.persona1Id
+                : p.padreId,
+            madreId:
+              newRelation.tipo === "madre-hijo"
+                ? newRelation.persona1Id
+                : p.madreId,
+          }
           : p
       )
     );
@@ -650,7 +640,7 @@ export default function TreeGraph() {
               setShowEditModal(false);
               setPersonaEditando(null); // resetear al salir
             }}
-            onSubmit={() => {}}
+            onSubmit={() => { }}
           >
             {!personaEditando ? (
               <>
