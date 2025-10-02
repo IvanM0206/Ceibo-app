@@ -30,14 +30,13 @@ router.post("/add", async (req, res) => {
 
 router.post("/search", async (req, res) => {
   try {
-    console.log('Llegue al endpoint');
-    const { data, error } = await searchPeople(req.body);
-    if (error) return res.status(500).json({ error: error.message });
+    const data = await searchPeople(req.body);
     res.json(data);
   } catch (err) {
     console.error("Error in /search:", err);
     res.status(500).json({ error: "Internal server error" });
   }
 });
+
 
 export default router;

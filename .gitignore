@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/Ceibo-backend/node_modules
 
 # next.js
 /.next/
@@ -28,3 +29,4 @@ next-env.d.ts
 
 # package-lock
 package-lock.json
+/Ceibo-backend/package-lock.json

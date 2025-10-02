@@ -1,36 +1,44 @@
+"use client"
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Plus, TreePine, Eye } from "lucide-react"
 import Link from "next/link"
+import { fetchTrees } from "../services/get-trees"
+import { useEffect, useState } from "react"
 
-// Mock data for family trees
-const mockTrees = [
-  {
-    id: "660e8400-e29b-41d4-a716-446655440001",
-    name: "Smith Family Tree",
-    description: "The Smith family genealogy spanning four generations",
-    rootPersonId: "550e8400-e29b-41d4-a716-446655440001",
-    isPublic: true,
-    createdAt: "2024-01-15T10:30:00Z",
-    updatedAt: "2024-01-20T14:45:00Z",
-    peopleCount: 8,
-    generationsCount: 4,
-  },
-  {
-    id: "660e8400-e29b-41d4-a716-446655440002",
-    name: "Johnson Family Tree",
-    description: "Johnson family lineage from Ireland",
-    rootPersonId: "550e8400-e29b-41d4-a716-446655440002",
-    isPublic: false,
-    createdAt: "2024-01-10T09:15:00Z",
-    updatedAt: "2024-01-18T16:20:00Z",
-    peopleCount: 12,
-    generationsCount: 5,
-  },
-]
+function formatDate(dateString: string) {
+  return new Date(dateString).toLocaleDateString("es-ES"); 
+}
+
 
 export default function TreesPage() {
+
+  const [trees, setTrees] = useState<any[]>([]);
+
+  const getTrees = () => {
+  fetchTrees().then((data) => {
+    const formatted = data.map((tree: any) => ({
+      id: tree.id,
+      name: tree.name,
+      description: tree.description,
+      rootPersonId: tree.root_person_id,
+      isPublic: tree.is_public,
+      createdAt: formatDate(tree.created_at),
+      updatedAt: formatDate(tree.updated_at),
+      peopleCount: 8,
+      generationsCount: 4,
+    }));
+    setTrees(formatted);
+    console.log("Trees", data);
+  }).catch((err) => console.log(err));
+  }
+
+  useEffect(() => {
+    getTrees();
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -54,7 +62,7 @@ export default function TreesPage() {
       <div className="container mx-auto px-4 py-8">
         {/* Trees Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {mockTrees.map((tree) => (
+          {trees.map((tree) => (
             <Card key={tree.id} className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <div className="flex items-start justify-between">
@@ -88,7 +96,7 @@ export default function TreesPage() {
                 </div>
 
                 <div className="text-xs text-muted-foreground mb-4">
-                  Last updated: {new Date(tree.updatedAt).toLocaleDateString()}
+                  Last updated: {tree.updatedAt}
                 </div>
 
                 <div className="flex gap-2">
@@ -108,7 +116,7 @@ export default function TreesPage() {
         </div>
 
         {/* Empty State */}
-        {mockTrees.length === 0 && (
+        {trees.length === 0 && (
           <Card className="text-center py-12">
             <CardContent>
               <TreePine className="h-16 w-16 text-muted-foreground mx-auto mb-4" />

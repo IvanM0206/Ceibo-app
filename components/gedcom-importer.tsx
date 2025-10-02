@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Progress } from "@/components/ui/progress"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card, CardContent } from "@/components/ui/card"
-import { Upload, FileText, AlertCircle, CheckCircle, X } from "lucide-react"
+import { Upload, FileText, AlertCircle, CheckCircle, X, FileInput } from "lucide-react"
+import { fetchPeople } from "@/app/services/get-people"
 
 interface ImportProgress {
   stage: string
@@ -88,7 +89,7 @@ export function GedcomImporter() {
 
   const handleImport = () => {
     if (!selectedFile) return
-    simulateImport()
+    fetchPeople().then((data) => console.log(data)).catch((err) => console.log(err));
   }
 
   const resetImporter = () => {
@@ -117,12 +118,12 @@ export function GedcomImporter() {
           <h3 className="text-lg font-medium text-foreground mb-2">Upload GEDCOM File</h3>
           <p className="text-muted-foreground mb-4">Drag and drop your .ged file here, or click to browse</p>
           <Input type="file" accept=".ged" onChange={handleFileSelect} className="hidden" id="gedcom-file" />
-          <Label htmlFor="gedcom-file">
             <Button variant="outline" className="cursor-pointer bg-transparent">
-              Choose File
+              <Label htmlFor="gedcom-file">
+                Choose File
+              </Label>
             </Button>
-          </Label>
-        </div>
+     </div>
       )}
 
       {/* Selected File */}

@@ -15,7 +15,7 @@ export async function searchPeople(filters: {
   gender?: string;
   isLiving?: string;
 }) {
-  console.log('Me llega asi');
+  
   const { data, error } = await supabase.rpc("search_people", {
     p_first_name: filters.firstName || null,
     p_last_name: filters.lastName || null,

@@ -387,17 +387,40 @@ export default function NewTreePage() {
                   </div>
                 )}
 
-                <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2">
-                  <Button variant="secondary" className="gap-2" onClick={() => openQuick("parent")} disabled={!focusPersonId}>
+                <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-5">
+                  <Button
+                    variant="secondary"
+                    className="gap-2 min-w-[120px] w-auto"
+                    onClick={() => openQuick("parent")}
+                    disabled={!focusPersonId}
+                  >
                     <Plus className="h-4 w-4" /> Madre/Padre
                   </Button>
-                  <Button variant="secondary" className="gap-2" onClick={() => openQuick("spouse")} disabled={!focusPersonId}>
+
+                  <Button
+                    variant="secondary"
+                    className="gap-2 min-w-[120px] w-auto"
+                    onClick={() => openQuick("spouse")}
+                    disabled={!focusPersonId}
+                  >
                     <Plus className="h-4 w-4" /> Cónyuge
                   </Button>
-                  <Button variant="secondary" className="gap-2" onClick={() => openQuick("child")} disabled={!focusPersonId}>
+
+                  <Button
+                    variant="secondary"
+                    className="gap-2 min-w-[120px] w-auto"
+                    onClick={() => openQuick("child")}
+                    disabled={!focusPersonId}
+                  >
                     <Plus className="h-4 w-4" /> Hijo/a
                   </Button>
-                  <Button variant="secondary" className="gap-2" onClick={() => openQuick("sibling")} disabled={!focusPersonId}>
+
+                  <Button
+                    variant="secondary"
+                    className="gap-2 min-w-[120px] w-auto"
+                    onClick={() => openQuick("sibling")}
+                    disabled={!focusPersonId}
+                  >
                     <Plus className="h-4 w-4" /> Hermano/a
                   </Button>
                 </div>
