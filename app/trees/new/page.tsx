@@ -1,71 +1,77 @@
-"use client"
+"use client";
 
-import { useMemo, useState } from "react"
-import { useRouter } from "next/navigation"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Checkbox } from "@/components/ui/checkbox"
-import { ArrowLeft, TreePine, Plus, UserPlus } from "lucide-react"
-import Link from "next/link"
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ArrowLeft, TreePine, Plus, UserPlus } from "lucide-react";
+import Link from "next/link";
 
-type Gender = "Male" | "Female" | "Unknown"
-type RelationshipType = "parent" | "child" | "spouse" | "sibling"
+type Gender = "Male" | "Female" | "Unknown";
+type RelationshipType = "parent" | "child" | "spouse" | "sibling";
 
 type Person = {
-  id: string
-  firstName: string
-  lastName?: string
-  gender: Gender
-  birthDate?: string
-  isLiving: boolean
-  notes?: string
-}
+  id: string;
+  firstName: string;
+  lastName?: string;
+  gender: Gender;
+  birthDate?: string;
+  isLiving: boolean;
+  notes?: string;
+};
 
 type Relationship = {
-  id: string
-  person1Id: string
-  person2Id: string
-  type: RelationshipType
-  startDate?: string
-  endDate?: string
-  notes?: string
-}
+  id: string;
+  person1Id: string;
+  person2Id: string;
+  type: RelationshipType;
+  startDate?: string;
+  endDate?: string;
+  notes?: string;
+};
 
 function uuid() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
-    : Math.random().toString(36).slice(2) + Date.now().toString(36)
+    : Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
 export default function NewTreePage() {
-  const router = useRouter()
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
+  const router = useRouter();
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Estado del árbol (en memoria)
-  const [treeName, setTreeName] = useState("")
-  const [treeDescription, setTreeDescription] = useState("")
-  const [isPublic, setIsPublic] = useState(false)
+  const [treeName, setTreeName] = useState("");
+  const [treeDescription, setTreeDescription] = useState("");
+  const [isPublic, setIsPublic] = useState(false);
 
-  const [people, setPeople] = useState<Person[]>([])
-  const [relationships, setRelationships] = useState<Relationship[]>([])
-  const [rootPersonId, setRootPersonId] = useState<string | null>(null)
+  const [people, setPeople] = useState<Person[]>([]);
+  const [relationships, setRelationships] = useState<Relationship[]>([]);
+  const [rootPersonId, setRootPersonId] = useState<string | null>(null);
 
   // Persona "en contexto" para agregar parientes
-  const [focusPersonId, setFocusPersonId] = useState<string | null>(null)
+  const [focusPersonId, setFocusPersonId] = useState<string | null>(null);
 
   // Formulario de persona rápida para “Agregar pariente”
   const [quickForm, setQuickForm] = useState<{
-    visible: boolean
-    mode: "parent" | "spouse" | "child" | "sibling" | null
-    firstName: string
-    lastName: string
-    gender: Gender
-    birthDate: string
-    isLiving: boolean
-    notes: string
+    visible: boolean;
+    mode: "parent" | "spouse" | "child" | "sibling" | null;
+    firstName: string;
+    lastName: string;
+    gender: Gender;
+    birthDate: string;
+    isLiving: boolean;
+    notes: string;
   }>({
     visible: false,
     mode: null,
@@ -75,34 +81,43 @@ export default function NewTreePage() {
     birthDate: "",
     isLiving: true,
     notes: "",
-  })
+  });
 
   // Helpers
   const focusPerson = useMemo(
     () => people.find((p) => p.id === focusPersonId) || null,
     [people, focusPersonId]
-  )
+  );
 
   function addPerson(p: Omit<Person, "id">): Person {
-    const person: Person = { id: uuid(), ...p }
-    setPeople((prev) => [...prev, person])
-    return person
+    const person: Person = { id: uuid(), ...p };
+    setPeople((prev) => [...prev, person]);
+    return person;
   }
 
-  function addRelationship(a: string, b: string, type: RelationshipType, extra?: Partial<Relationship>) {
+  function addRelationship(
+    a: string,
+    b: string,
+    type: RelationshipType,
+    extra?: Partial<Relationship>
+  ) {
     // Normalizamos spouse/sibling para evitar duplicados: person1Id < person2Id (lexicográfico)
-    let person1Id = a
-    let person2Id = b
+    let person1Id = a;
+    let person2Id = b;
     if (type === "spouse" || type === "sibling") {
-      if (person1Id > person2Id) [person1Id, person2Id] = [person2Id, person1Id]
+      if (person1Id > person2Id)
+        [person1Id, person2Id] = [person2Id, person1Id];
     }
     const exists = relationships.some(
       (r) =>
         r.type === type &&
         ((r.person1Id === person1Id && r.person2Id === person2Id) ||
-          (type !== "spouse" && type !== "sibling" && r.person1Id === a && r.person2Id === b))
-    )
-    if (exists) return
+          (type !== "spouse" &&
+            type !== "sibling" &&
+            r.person1Id === a &&
+            r.person2Id === b))
+    );
+    if (exists) return;
 
     const rel: Relationship = {
       id: uuid(),
@@ -110,31 +125,38 @@ export default function NewTreePage() {
       person2Id,
       type,
       ...extra,
-    }
-    setRelationships((prev) => [...prev, rel])
+    };
+    setRelationships((prev) => [...prev, rel]);
   }
 
   // Paso 2: crear persona raíz (vos)
   function handleCreateRootPerson(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const fd = new FormData(e.currentTarget)
-    const firstName = String(fd.get("firstName") || "").trim()
-    if (!firstName) return
-    const lastName = String(fd.get("lastName") || "").trim()
-    const gender = (String(fd.get("gender")) || "Unknown") as Gender
-    const birthDate = String(fd.get("birthDate") || "")
-    const isLiving = fd.get("isLiving") === "on"
-    const notes = String(fd.get("notes") || "")
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const firstName = String(fd.get("firstName") || "").trim();
+    if (!firstName) return;
+    const lastName = String(fd.get("lastName") || "").trim();
+    const gender = (String(fd.get("gender")) || "Unknown") as Gender;
+    const birthDate = String(fd.get("birthDate") || "");
+    const isLiving = fd.get("isLiving") === "on";
+    const notes = String(fd.get("notes") || "");
 
-    const person = addPerson({ firstName, lastName, gender, birthDate, isLiving, notes })
-    setRootPersonId(person.id)
-    setFocusPersonId(person.id)
-    setStep(3)
+    const person = addPerson({
+      firstName,
+      lastName,
+      gender,
+      birthDate,
+      isLiving,
+      notes,
+    });
+    setRootPersonId(person.id);
+    setFocusPersonId(person.id);
+    setStep(3);
   }
 
   // Paso 3: abrir/cerrar mini-form de parientes
   function openQuick(mode: "parent" | "spouse" | "child" | "sibling") {
-    if (!focusPersonId) return
+    if (!focusPersonId) return;
     setQuickForm({
       visible: true,
       mode,
@@ -144,12 +166,12 @@ export default function NewTreePage() {
       birthDate: "",
       isLiving: true,
       notes: "",
-    })
+    });
   }
 
   function submitQuick(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    if (!quickForm.mode || !focusPersonId) return
+    e.preventDefault();
+    if (!quickForm.mode || !focusPersonId) return;
 
     const newP = addPerson({
       firstName: quickForm.firstName.trim(),
@@ -158,39 +180,46 @@ export default function NewTreePage() {
       birthDate: quickForm.birthDate,
       isLiving: quickForm.isLiving,
       notes: quickForm.notes.trim(),
-    })
+    });
 
     // Creamos la relación en función del “modo”
     switch (quickForm.mode) {
       case "parent":
         // parent va de nuevo → foco (nuevo es padre/madre de foco)
-        addRelationship(newP.id, focusPersonId, "parent")
-        break
+        addRelationship(newP.id, focusPersonId, "parent");
+        break;
       case "child":
         // foco es padre/madre del nuevo
-        addRelationship(focusPersonId, newP.id, "parent")
-        break
+        addRelationship(focusPersonId, newP.id, "parent");
+        break;
       case "spouse":
-        addRelationship(focusPersonId, newP.id, "spouse")
-        break
+        addRelationship(focusPersonId, newP.id, "spouse");
+        break;
       case "sibling":
-        addRelationship(focusPersonId, newP.id, "sibling")
-        break
+        addRelationship(focusPersonId, newP.id, "sibling");
+        break;
     }
 
-    setQuickForm((q) => ({ ...q, visible: false, mode: null }))
+    setQuickForm((q) => ({ ...q, visible: false, mode: null }));
   }
 
   function removePerson(personId: string) {
     // Eliminar persona y sus relaciones
-    setRelationships((rels) => rels.filter((r) => r.person1Id !== personId && r.person2Id !== personId))
-    setPeople((pp) => pp.filter((p) => p.id !== personId))
-    if (focusPersonId === personId) setFocusPersonId(rootPersonId && people.some(p => p.id === rootPersonId) ? rootPersonId : people[0]?.id || null)
-    if (rootPersonId === personId) setRootPersonId(null)
+    setRelationships((rels) =>
+      rels.filter((r) => r.person1Id !== personId && r.person2Id !== personId)
+    );
+    setPeople((pp) => pp.filter((p) => p.id !== personId));
+    if (focusPersonId === personId)
+      setFocusPersonId(
+        rootPersonId && people.some((p) => p.id === rootPersonId)
+          ? rootPersonId
+          : people[0]?.id || null
+      );
+    if (rootPersonId === personId) setRootPersonId(null);
   }
 
   function removeRelationship(relId: string) {
-    setRelationships((rels) => rels.filter((r) => r.id !== relId))
+    setRelationships((rels) => rels.filter((r) => r.id !== relId));
   }
 
   function handleFinish() {
@@ -201,15 +230,15 @@ export default function NewTreePage() {
       rootPersonId,
       people,
       relationships,
-    }
-    console.log("Árbol listo para enviar al backend:", payload)
+    };
+    console.log("Árbol listo para enviar al backend:", payload);
     // Por ahora volvemos al listado (o dejá un toast)
-    router.push("/trees")
+    router.push("/trees");
   }
 
-  const isStep1Valid = treeName.trim().length > 0
-  const isStep2Valid = !!rootPersonId
-  const isStep3Valid = people.length > 0
+  const isStep1Valid = treeName.trim().length > 0;
+  const isStep2Valid = !!rootPersonId;
+  const isStep3Valid = people.length > 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -224,8 +253,12 @@ export default function NewTreePage() {
               </Link>
             </Button>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Nuevo Árbol Genealógico</h1>
-              <p className="text-muted-foreground mt-1">Cargá tu árbol paso a paso, sin backend todavía.</p>
+              <h1 className="text-3xl font-bold text-foreground">
+                Nuevo Árbol Genealógico
+              </h1>
+              <p className="text-muted-foreground mt-1">
+                Cargá tu árbol paso a paso, sin backend todavía.
+              </p>
             </div>
           </div>
         </div>
@@ -234,13 +267,29 @@ export default function NewTreePage() {
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         {/* Pasos */}
         <div className="mb-6 flex items-center gap-2 text-sm">
-          {([1,2,3,4] as const).map((n) => (
+          {([1, 2, 3, 4] as const).map((n) => (
             <div key={n} className="flex items-center gap-2">
-              <div className={`h-7 w-7 rounded-full flex items-center justify-center ${step === n ? "bg-primary text-white" : "bg-muted text-foreground"}`}>
+              <div
+                className={`h-7 w-7 rounded-full flex items-center justify-center ${
+                  step === n
+                    ? "bg-primary text-white"
+                    : "bg-muted text-foreground"
+                }`}
+              >
                 {n}
               </div>
-              <span className={`${step === n ? "font-medium" : "text-muted-foreground"}`}>
-                {n === 1 ? "Árbol" : n === 2 ? "Persona raíz" : n === 3 ? "Parientes" : "Revisión"}
+              <span
+                className={`${
+                  step === n ? "font-medium" : "text-muted-foreground"
+                }`}
+              >
+                {n === 1
+                  ? "Árbol"
+                  : n === 2
+                  ? "Persona raíz"
+                  : n === 3
+                  ? "Parientes"
+                  : "Revisión"}
               </span>
               {n < 4 && <div className="w-8 h-px bg-border mx-2" />}
             </div>
@@ -252,20 +301,38 @@ export default function NewTreePage() {
           <Card>
             <CardHeader>
               <CardTitle>Información del árbol</CardTitle>
-              <CardDescription>Definí lo mínimo para identificar tu árbol.</CardDescription>
+              <CardDescription>
+                Definí lo mínimo para identificar tu árbol.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="treeName">Nombre del árbol *</Label>
-                  <Input id="treeName" value={treeName} onChange={(e) => setTreeName(e.target.value)} placeholder="Ej: Familia Pérez" required />
+                  <Input
+                    id="treeName"
+                    value={treeName}
+                    onChange={(e) => setTreeName(e.target.value)}
+                    placeholder="Ej: Familia Pérez"
+                    required
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="treeDesc">Descripción</Label>
-                  <Textarea id="treeDesc" value={treeDescription} onChange={(e) => setTreeDescription(e.target.value)} placeholder="Notas generales, origen, etc." rows={3} />
+                  <Textarea
+                    id="treeDesc"
+                    value={treeDescription}
+                    onChange={(e) => setTreeDescription(e.target.value)}
+                    placeholder="Notas generales, origen, etc."
+                    rows={3}
+                  />
                 </div>
                 <div className="flex items-center gap-2">
-                  <Checkbox id="isPublic" checked={isPublic} onCheckedChange={(c) => setIsPublic(Boolean(c))} />
+                  <Checkbox
+                    id="isPublic"
+                    checked={isPublic}
+                    onCheckedChange={(c) => setIsPublic(Boolean(c))}
+                  />
                   <Label htmlFor="isPublic">Hacer público</Label>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
@@ -286,7 +353,9 @@ export default function NewTreePage() {
           <Card>
             <CardHeader>
               <CardTitle>Persona raíz</CardTitle>
-              <CardDescription>Normalmente sos vos; podés cambiarlo después.</CardDescription>
+              <CardDescription>
+                Normalmente sos vos; podés cambiarlo después.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <form className="grid gap-4" onSubmit={handleCreateRootPerson}>
@@ -301,7 +370,11 @@ export default function NewTreePage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="gender">Género</Label>
-                    <select id="gender" name="gender" className="block w-full border rounded-md h-9 px-2 bg-background">
+                    <select
+                      id="gender"
+                      name="gender"
+                      className="block w-full border rounded-md h-9 px-2 bg-background"
+                    >
                       <option value="Unknown">Sin especificar</option>
                       <option value="Female">Femenino</option>
                       <option value="Male">Masculino</option>
@@ -321,7 +394,9 @@ export default function NewTreePage() {
                   <Textarea id="notes" name="notes" rows={3} />
                 </div>
                 <div className="flex justify-between pt-2">
-                  <Button variant="outline" onClick={() => setStep(1)}>Atrás</Button>
+                  <Button variant="outline" onClick={() => setStep(1)}>
+                    Atrás
+                  </Button>
                   <div className="flex gap-2">
                     <Button type="submit" className="gap-2">
                       <UserPlus className="h-4 w-4" />
@@ -344,7 +419,9 @@ export default function NewTreePage() {
               </CardHeader>
               <CardContent>
                 {people.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Aún no hay personas.</p>
+                  <p className="text-sm text-muted-foreground">
+                    Aún no hay personas.
+                  </p>
                 ) : (
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
@@ -353,11 +430,14 @@ export default function NewTreePage() {
                         id="focus"
                         className="ml-auto border rounded-md h-9 px-2 bg-background"
                         value={focusPersonId ?? ""}
-                        onChange={(e) => setFocusPersonId(e.target.value || null)}
+                        onChange={(e) =>
+                          setFocusPersonId(e.target.value || null)
+                        }
                       >
                         {people.map((p) => (
                           <option key={p.id} value={p.id}>
-                            {p.firstName} {p.lastName ? p.lastName : ""} {p.id === rootPersonId ? "(raíz)" : ""}
+                            {p.firstName} {p.lastName ? p.lastName : ""}{" "}
+                            {p.id === rootPersonId ? "(raíz)" : ""}
                           </option>
                         ))}
                       </select>
@@ -365,21 +445,44 @@ export default function NewTreePage() {
 
                     <ul className="divide-y border rounded-md">
                       {people.map((p) => (
-                        <li key={p.id} className={`p-3 flex items-center justify-between ${p.id === focusPersonId ? "bg-muted/50" : ""}`}>
+                        <li
+                          key={p.id}
+                          className={`p-3 flex items-center justify-between ${
+                            p.id === focusPersonId ? "bg-muted/50" : ""
+                          }`}
+                        >
                           <div>
                             <div className="font-medium">
                               {p.firstName} {p.lastName}
-                              {p.id === rootPersonId && <span className="ml-2 text-xs text-primary">raíz</span>}
+                              {p.id === rootPersonId && (
+                                <span className="ml-2 text-xs text-primary">
+                                  raíz
+                                </span>
+                              )}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                              {p.gender !== "Unknown" ? p.gender : "Género no especificado"}
+                              {p.gender !== "Unknown"
+                                ? p.gender
+                                : "Género no especificado"}
                               {p.birthDate ? ` • Nac.: ${p.birthDate}` : ""}
                               {!p.isLiving ? " • Fallecido/a" : ""}
                             </div>
                           </div>
                           <div className="flex gap-2">
-                            <Button size="sm" variant="ghost" onClick={() => setFocusPersonId(p.id)}>Foco</Button>
-                            <Button size="sm" variant="destructive" onClick={() => removePerson(p.id)}>Eliminar</Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setFocusPersonId(p.id)}
+                            >
+                              Foco
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => removePerson(p.id)}
+                            >
+                              Eliminar
+                            </Button>
                           </div>
                         </li>
                       ))}
@@ -426,17 +529,41 @@ export default function NewTreePage() {
                 </div>
 
                 {quickForm.visible && (
-                  <form className="mt-4 border rounded-md p-4 space-y-3" onSubmit={submitQuick}>
+                  <form
+                    className="mt-4 border rounded-md p-4 space-y-3"
+                    onSubmit={submitQuick}
+                  >
                     <div className="text-sm text-muted-foreground">
-                      Agregando <b>{quickForm.mode === "parent" ? "madre/padre" : quickForm.mode === "spouse" ? "cónyuge" : quickForm.mode === "child" ? "hijo/a" : "hermano/a"}</b> de{" "}
-                      <b>{focusPerson ? `${focusPerson.firstName} ${focusPerson.lastName || ""}` : "..."}</b>
+                      Agregando{" "}
+                      <b>
+                        {quickForm.mode === "parent"
+                          ? "madre/padre"
+                          : quickForm.mode === "spouse"
+                          ? "cónyuge"
+                          : quickForm.mode === "child"
+                          ? "hijo/a"
+                          : "hermano/a"}
+                      </b>{" "}
+                      de{" "}
+                      <b>
+                        {focusPerson
+                          ? `${focusPerson.firstName} ${
+                              focusPerson.lastName || ""
+                            }`
+                          : "..."}
+                      </b>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <Label>Nombre *</Label>
                         <Input
                           value={quickForm.firstName}
-                          onChange={(e) => setQuickForm((q) => ({ ...q, firstName: e.target.value }))}
+                          onChange={(e) =>
+                            setQuickForm((q) => ({
+                              ...q,
+                              firstName: e.target.value,
+                            }))
+                          }
                           required
                         />
                       </div>
@@ -444,7 +571,12 @@ export default function NewTreePage() {
                         <Label>Apellido</Label>
                         <Input
                           value={quickForm.lastName}
-                          onChange={(e) => setQuickForm((q) => ({ ...q, lastName: e.target.value }))}
+                          onChange={(e) =>
+                            setQuickForm((q) => ({
+                              ...q,
+                              lastName: e.target.value,
+                            }))
+                          }
                         />
                       </div>
                       <div className="space-y-1">
@@ -452,7 +584,12 @@ export default function NewTreePage() {
                         <select
                           className="block w-full border rounded-md h-9 px-2 bg-background"
                           value={quickForm.gender}
-                          onChange={(e) => setQuickForm((q) => ({ ...q, gender: e.target.value as Gender }))}
+                          onChange={(e) =>
+                            setQuickForm((q) => ({
+                              ...q,
+                              gender: e.target.value as Gender,
+                            }))
+                          }
                         >
                           <option value="Unknown">Sin especificar</option>
                           <option value="Female">Femenino</option>
@@ -464,7 +601,12 @@ export default function NewTreePage() {
                         <Input
                           type="date"
                           value={quickForm.birthDate}
-                          onChange={(e) => setQuickForm((q) => ({ ...q, birthDate: e.target.value }))}
+                          onChange={(e) =>
+                            setQuickForm((q) => ({
+                              ...q,
+                              birthDate: e.target.value,
+                            }))
+                          }
                         />
                       </div>
                     </div>
@@ -472,7 +614,9 @@ export default function NewTreePage() {
                       <Checkbox
                         id="quickIsLiving"
                         checked={quickForm.isLiving}
-                        onCheckedChange={(c) => setQuickForm((q) => ({ ...q, isLiving: Boolean(c) }))}
+                        onCheckedChange={(c) =>
+                          setQuickForm((q) => ({ ...q, isLiving: Boolean(c) }))
+                        }
                       />
                       <Label htmlFor="quickIsLiving">Con vida</Label>
                     </div>
@@ -481,11 +625,22 @@ export default function NewTreePage() {
                       <Textarea
                         rows={2}
                         value={quickForm.notes}
-                        onChange={(e) => setQuickForm((q) => ({ ...q, notes: e.target.value }))}
+                        onChange={(e) =>
+                          setQuickForm((q) => ({ ...q, notes: e.target.value }))
+                        }
                       />
                     </div>
                     <div className="flex justify-end gap-2">
-                      <Button variant="outline" onClick={() => setQuickForm((q) => ({ ...q, visible: false, mode: null }))}>
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          setQuickForm((q) => ({
+                            ...q,
+                            visible: false,
+                            mode: null,
+                          }))
+                        }
+                      >
                         Cancelar
                       </Button>
                       <Button type="submit" className="gap-2">
@@ -500,34 +655,57 @@ export default function NewTreePage() {
             <Card>
               <CardHeader>
                 <CardTitle>Relaciones</CardTitle>
-                <CardDescription>Generadas automáticamente al agregar parientes.</CardDescription>
+                <CardDescription>
+                  Generadas automáticamente al agregar parientes.
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 {relationships.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Aún no hay relaciones.</p>
+                  <p className="text-sm text-muted-foreground">
+                    Aún no hay relaciones.
+                  </p>
                 ) : (
                   <ul className="space-y-2">
                     {relationships.map((r) => {
-                      const a = people.find((p) => p.id === r.person1Id)
-                      const b = people.find((p) => p.id === r.person2Id)
-                      if (!a || !b) return null
+                      const a = people.find((p) => p.id === r.person1Id);
+                      const b = people.find((p) => p.id === r.person2Id);
+                      if (!a || !b) return null;
                       const label =
                         r.type === "parent"
-                          ? `${a.firstName} ${a.lastName || ""} es padre/madre de ${b.firstName} ${b.lastName || ""}`
+                          ? `${a.firstName} ${
+                              a.lastName || ""
+                            } es padre/madre de ${b.firstName} ${
+                              b.lastName || ""
+                            }`
                           : r.type === "child"
-                          ? `${a.firstName} ${a.lastName || ""} es hijo/a de ${b.firstName} ${b.lastName || ""}`
+                          ? `${a.firstName} ${a.lastName || ""} es hijo/a de ${
+                              b.firstName
+                            } ${b.lastName || ""}`
                           : r.type === "spouse"
-                          ? `${a.firstName} ${a.lastName || ""} es cónyuge de ${b.firstName} ${b.lastName || ""}`
-                          : `${a.firstName} ${a.lastName || ""} es hermano/a de ${b.firstName} ${b.lastName || ""}`
+                          ? `${a.firstName} ${a.lastName || ""} es cónyuge de ${
+                              b.firstName
+                            } ${b.lastName || ""}`
+                          : `${a.firstName} ${
+                              a.lastName || ""
+                            } es hermano/a de ${b.firstName} ${
+                              b.lastName || ""
+                            }`;
 
                       return (
-                        <li key={r.id} className="border rounded-md p-3 flex items-center justify-between">
+                        <li
+                          key={r.id}
+                          className="border rounded-md p-3 flex items-center justify-between"
+                        >
                           <div className="text-sm">{label}</div>
-                          <Button size="sm" variant="destructive" onClick={() => removeRelationship(r.id)}>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => removeRelationship(r.id)}
+                          >
                             Eliminar
                           </Button>
                         </li>
-                      )
+                      );
                     })}
                   </ul>
                 )}
@@ -535,8 +713,12 @@ export default function NewTreePage() {
             </Card>
 
             <div className="lg:col-span-2 flex justify-between">
-              <Button variant="outline" onClick={() => setStep(2)}>Atrás</Button>
-              <Button disabled={!isStep3Valid} onClick={() => setStep(4)}>Continuar</Button>
+              <Button variant="outline" onClick={() => setStep(2)}>
+                Atrás
+              </Button>
+              <Button disabled={!isStep3Valid} onClick={() => setStep(4)}>
+                Continuar
+              </Button>
             </div>
           </div>
         )}
@@ -546,15 +728,25 @@ export default function NewTreePage() {
           <Card>
             <CardHeader>
               <CardTitle>Revisión</CardTitle>
-              <CardDescription>Confirmá que todo esté bien antes de guardar.</CardDescription>
+              <CardDescription>
+                Confirmá que todo esté bien antes de guardar.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div>
                 <h3 className="font-medium mb-2">Árbol</h3>
                 <div className="text-sm">
-                  <div><b>Nombre:</b> {treeName}</div>
-                  <div><b>Público:</b> {isPublic ? "Sí" : "No"}</div>
-                  {treeDescription && <div><b>Descripción:</b> {treeDescription}</div>}
+                  <div>
+                    <b>Nombre:</b> {treeName}
+                  </div>
+                  <div>
+                    <b>Público:</b> {isPublic ? "Sí" : "No"}
+                  </div>
+                  {treeDescription && (
+                    <div>
+                      <b>Descripción:</b> {treeDescription}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -563,31 +755,39 @@ export default function NewTreePage() {
                 <ul className="text-sm space-y-1">
                   {people.map((p) => (
                     <li key={p.id}>
-                      • {p.firstName} {p.lastName} {p.id === rootPersonId ? "(raíz)" : ""} — {p.gender}{p.birthDate ? `, nac. ${p.birthDate}` : ""}{!p.isLiving ? ", fallecido/a" : ""}
+                      • {p.firstName} {p.lastName}{" "}
+                      {p.id === rootPersonId ? "(raíz)" : ""} — {p.gender}
+                      {p.birthDate ? `, nac. ${p.birthDate}` : ""}
+                      {!p.isLiving ? ", fallecido/a" : ""}
                     </li>
                   ))}
                 </ul>
               </div>
 
               <div>
-                <h3 className="font-medium mb-2">Relaciones ({relationships.length})</h3>
+                <h3 className="font-medium mb-2">
+                  Relaciones ({relationships.length})
+                </h3>
                 <ul className="text-sm space-y-1">
                   {relationships.map((r) => {
-                    const a = people.find((p) => p.id === r.person1Id)
-                    const b = people.find((p) => p.id === r.person2Id)
-                    if (!a || !b) return null
-                    const t = r.type
+                    const a = people.find((p) => p.id === r.person1Id);
+                    const b = people.find((p) => p.id === r.person2Id);
+                    if (!a || !b) return null;
+                    const t = r.type;
                     return (
                       <li key={r.id}>
-                        • {t}: {a.firstName} {a.lastName} ↔ {b.firstName} {b.lastName}
+                        • {t}: {a.firstName} {a.lastName} ↔ {b.firstName}{" "}
+                        {b.lastName}
                       </li>
-                    )
+                    );
                   })}
                 </ul>
               </div>
 
               <div className="flex justify-between pt-2">
-                <Button variant="outline" onClick={() => setStep(3)}>Atrás</Button>
+                <Button variant="outline" onClick={() => setStep(3)}>
+                  Atrás
+                </Button>
                 <Button className="gap-2" onClick={handleFinish}>
                   <TreePine className="h-4 w-4" />
                   Guardar (simulado)
@@ -598,5 +798,5 @@ export default function NewTreePage() {
         )}
       </div>
     </div>
-  )
+  );
 }
