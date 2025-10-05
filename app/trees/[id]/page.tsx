@@ -7,18 +7,42 @@ import Link from "next/link";
 import "./index.css";
 import { StrictMode, use } from "react";
 import TreeGraph from "../../components/TreeGraph.jsx";
+import { useState, useEffect } from "react";
+import { getPeopleInTree } from "../../services/get-trees";
 
-// Mock tree data
-const mockTreeData = {
-  id: "660e8400-e29b-41d4-a716-446655440001",
-  name: "Smith Family Tree",
-  description: "The Smith family genealogy spanning four generations",
-  isPublic: true,
-  peopleCount: 8,
-  generationsCount: 4,
-};
+// Dsp, del lado del formulario en los submits hay que llamar a la API para actualizar el árbol o crear registros nuevos
 
 export default function TreeViewPage({ params }: { params: { id: string } }) {
+  // id es el id del árbol
+  interface TreeData {
+    name: string;
+    description: string;
+    isPublic: boolean;
+    peopleCount: number;
+    generationsCount: number;
+  }
+
+  const [baseTreeData, setBaseTreeData] = useState<TreeData | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchData() {
+      try {
+        const data = await getPeopleInTree(params.id);
+        if (isMounted && data) setBaseTreeData(data);
+      } catch (err) {
+        console.error("Error fetching tree data:", err);
+      }
+    }
+
+    fetchData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [params.id]);
+
   return (
     <StrictMode>
       <div className="min-h-screen flex flex-col bg-background bg-background">
@@ -33,22 +57,28 @@ export default function TreeViewPage({ params }: { params: { id: string } }) {
                     Back to Trees
                   </Link>
                 </Button>
-                <div>
-                  <h1 className="text-3xl font-bold text-foreground">
-                    {mockTreeData.name}
-                  </h1>
-                  <div className="flex items-center gap-2 mt-1">
-                    <Badge
-                      variant={mockTreeData.isPublic ? "default" : "secondary"}
-                    >
-                      {mockTreeData.isPublic ? "Public" : "Private"}
-                    </Badge>
-                    <span className="text-sm text-muted-foreground">
-                      {mockTreeData.peopleCount} people •{" "}
-                      {mockTreeData.generationsCount} generations
-                    </span>
+                {baseTreeData ? (
+                  <div>
+                    <h1 className="text-3xl font-bold text-foreground">
+                      {baseTreeData.name}
+                    </h1>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Badge
+                        variant={
+                          baseTreeData.isPublic ? "default" : "secondary"
+                        }
+                      >
+                        {baseTreeData.isPublic ? "Public" : "Private"}
+                      </Badge>
+                      <span className="text-sm text-muted-foreground">
+                        {baseTreeData.peopleCount} people •{" "}
+                        {baseTreeData.generationsCount} generations
+                      </span>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div>Loading...</div>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm">
@@ -88,7 +118,7 @@ export default function TreeViewPage({ params }: { params: { id: string } }) {
                   <label className="text-sm font-medium text-muted-foreground">
                     Description
                   </label>
-                  <p className="text-foreground">{mockTreeData.description}</p>
+                  <p className="text-foreground">{baseTreeData.description}</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -97,7 +127,7 @@ export default function TreeViewPage({ params }: { params: { id: string } }) {
                       People
                     </label>
                     <p className="text-2xl font-bold text-primary">
-                      {mockTreeData.peopleCount}
+                      {baseTreeData.peopleCount}
                     </p>
                   </div>
                   <div>
@@ -105,7 +135,7 @@ export default function TreeViewPage({ params }: { params: { id: string } }) {
                       Generations
                     </label>
                     <p className="text-2xl font-bold text-primary">
-                      {mockTreeData.generationsCount}
+                      {baseTreeData.generationsCount}
                     </p>
                   </div>
                 </div>
