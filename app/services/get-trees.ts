@@ -1,7 +1,5 @@
+export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-const API_URL = 'http://localhost:4000/api';
-
-// GET personas
 export async function fetchTrees() {
   const res = await fetch(`${API_URL}/trees`);
   if (!res.ok) throw new Error("Error al obtener personas");
