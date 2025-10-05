@@ -1,6 +1,6 @@
 import express from "express";
 import { supabase } from "../db.js";
-import { searchPeople } from "./serch_people.ts";
+import { searchPeople } from "./serch_people.js";
 
 const router = express.Router();
 
@@ -27,7 +27,6 @@ router.post("/add", async (req, res) => {
   res.json(data); // devolvemos todas las personas insertadas
 });
 
-
 router.post("/search", async (req, res) => {
   try {
     const data = await searchPeople(req.body);
@@ -37,6 +36,5 @@ router.post("/search", async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 });
-
 
 export default router;
