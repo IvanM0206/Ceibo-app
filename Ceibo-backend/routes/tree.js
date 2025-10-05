@@ -11,15 +11,15 @@ router.get("/", async (req, res) => {
 });
 
 // Obtener personas del árbol
-router.get("/", async (req, res) => {
+router.post("/people", async (req, res) => {
   // Filtrar según "id" del árbol
-  const treeId = req.query.treeId;
+  const treeId = req.body.treeId;
   if (!treeId) return res.status(400).json({ error: "treeId es requerido" });
 
   const { data, error } = await supabase
     .from("family_trees")
     .select("*")
-    .eq("id", treeId);
+    .eq("id", treeId).single();
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 });
