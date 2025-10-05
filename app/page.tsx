@@ -19,6 +19,9 @@ export default function HomePage() {
             </div>
             <nav className="flex items-center gap-4">
               <Button variant="ghost" asChild>
+                <Link href="/login">Log In</Link>
+              </Button>
+              <Button variant="ghost" asChild>
                 <Link href="/trees">My Trees</Link>
               </Button>
               <Button variant="ghost" asChild>

@@ -3,6 +3,7 @@ import cors from "cors";
 import peopleRoutes from "./routes/people.js";
 import relationshipsRoutes from "./routes/relationships.js";
 import treeRoutes from "./routes/tree.js";
+import authRoutes from "./routes/auth.js";
 
 // Configuración de middlewares globales
 const app = express();
@@ -13,6 +14,7 @@ app.use(express.json());
 app.use("/api/people", peopleRoutes);
 app.use("/api/relationships", relationshipsRoutes);
 app.use("/api/trees", treeRoutes);
+app.use("/api/auth", authRoutes);
 
 // Endpoint de prueba
 app.get("/", (req, res) => {
