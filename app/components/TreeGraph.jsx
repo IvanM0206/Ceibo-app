@@ -1,5 +1,5 @@
 // TreeGraph.jsx
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "@xyflow/react/dist/style.css";
 import {
   ReactFlowProvider,
@@ -14,7 +14,9 @@ import { leerGedcom } from "../utils/gedcom";
 import Modal from "../components/Modal";
 import ModalSimple from "../components/ModalSimple.jsx";
 import "../styles/TreeGraph.css";
-import { useMemo } from "react";
+import { useMemo, use } from "react";
+import { getTreePeople } from "../services/get-trees";
+import { getTreeRelationships } from "../services/get-relationships";
 
 
 function generarPosiciones(personas, relaciones) {
@@ -99,13 +101,13 @@ function generarPosiciones(personas, relaciones) {
     });
 
     // Personas no conectadas
-    let xIsolado = -300;
+    let xIsolado = 0;
     let yIsolado = 0;
     personas.forEach(p => {
         const id = String(p.id);
         if (!posiciones[id]) {
             posiciones[id] = { x: xIsolado, y: yIsolado };
-            yIsolado += 150;
+            yIsolado += 0;
         }
     });
 
@@ -324,7 +326,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
   return { nodes, edges };
 }
 
-export default function TreeGraph() {
+export default function TreeGraph({treeId}) {
   const [modoFoco, setModoFoco] = useState(false);
   const [focoId, setFocoId] = useState(null);
   const [personasData, setPersonasData] = useState([]);
@@ -573,6 +575,53 @@ export default function TreeGraph() {
     personasData.map((p) => [String(p.id), p])
   );
 
+  async function fetchTreePeople(id){
+    try {
+      const dataPeople = await getTreePeople(id);
+      const dataRelationship = await getTreeRelationships(id);
+
+      const data = {'personas': dataPeople, 'relaciones': dataRelationship};
+      
+      console.log("DATA", data);
+      // Update state with fetched data if available
+      if (data && data.personas && data.relaciones) {
+        setPersonasData(data.personas);
+        setRelacionesData(data.relaciones);
+
+        const posiciones = generarPosiciones(data.personas, data.relaciones);
+
+        const newNodes = data.personas.map((p) => ({
+          id: String(p.id),
+          data: {
+            label: `${p.id}: ${p.nombre} ${p.apellido} (${p.fechaNacimiento || "?"})`,
+          },
+          position: posiciones[p.id] || { x: 0, y: 0 },
+        }));
+
+        const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
+        const newEdges = data.relaciones.map((r, index) => ({
+          id: `e${index}`,
+          source: r.persona1Id,
+          target: r.persona2Id,
+          style: { stroke: colorMap[r.tipo] || "black" },
+          type: "straight",
+        }));
+
+        setNodes(newNodes);
+        setEdges(newEdges);
+      }
+    } catch (err) {
+      console.error("Error fetching tree data:", err);
+    }
+  }
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await fetchTreePeople(treeId);
+    };
+    fetchData();
+  }, [treeId]);
+
   return (
     <ReactFlowProvider>
       <div className="h-full w-full relative">
@@ -600,12 +649,12 @@ export default function TreeGraph() {
               position: nuevasPosiciones[n.id] || n.position,
             }));
             setNodes(nodesActualizados);
-          }}
-        >
-          Ordenar árbol
-        </button>
-        <div className="reactflow-wrapper">
-          {modoFoco && focoId ? (
+            }}
+          >
+            Ordenar árbol
+          </button>
+          <div className="reactflow-wrapper">
+            {modoFoco && focoId ? (
             <ReactFlow
               nodes={vistaFoco.nodes}
               edges={vistaFoco.edges}
@@ -616,8 +665,8 @@ export default function TreeGraph() {
               <Controls />
               <Background />
             </ReactFlow>
-          ) : (
-            <ReactFlow
+            ) : (
+              <ReactFlow
               nodes={nodes}
               edges={edges}
               onNodesChange={handleNodesChange}
@@ -625,16 +674,16 @@ export default function TreeGraph() {
               nodesDraggable={true}
               nodesConnectable={false}
               elementsSelectable={true}
-            >
+              >
               <MiniMap />
               <Controls />
               <Background />
-            </ReactFlow>
-          )}
-        </div>
-        // MODAL DE EDITAR!!
-        {showEditModal && (
-          <ModalSimple
+              </ReactFlow>
+            )}
+          </div>
+          // MODAL DE EDITAR!!
+          {showEditModal && (
+            <ModalSimple
             title="Editar persona"
             onClose={() => {
               setShowEditModal(false);

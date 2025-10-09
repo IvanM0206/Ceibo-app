@@ -1,24 +1,22 @@
 import express from "express";
 import { supabase } from "../db.js";
+import { getRelationshipsOfTree } from "./get_relationships_of_tree.js";
 
 const router = express.Router();
 
 // Obtener relaciones
-router.get("/", async (req, res) => {
-  // Filtrar según id de árbol si se proporciona
+router.post("/", async (req, res) => {
   const treeId = req.body.treeId;
   if (treeId) {
-    const { data, error } = await supabase
-      .from("relationships")
-      .select("*")
-      .eq("treeId", treeId);
-    if (error) return res.status(500).json({ error: error.message });
-    res.json(data);
+    try{
+      const data = await getRelationshipsOfTree(treeId);
+      res.json(data);
+    }
+    catch{
+      return res.status(500).json({ error: error.message });
+    }
   } else {
-    // Si no, obtener todas las relaciones
-    const { data, error } = await supabase.from("relationships").select("*");
-    if (error) return res.status(500).json({ error: error.message });
-    res.json(data);
+    return res.status(400).json({ error: "Debe enviar un id de un árobl" });
   }
 });
 

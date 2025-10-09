@@ -23,6 +23,7 @@ export default function LoginPage() {
       console.log("Logging in with:", { email, password });
       const data = await logIn({ email, password });
       console.log(data);
+      window.location.href = "/";
     } catch (err: any) {
       setError(err.message || "Login failed");
     } finally {

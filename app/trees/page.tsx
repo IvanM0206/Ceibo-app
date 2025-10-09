@@ -125,7 +125,7 @@ export default function TreesPage() {
                 Create your first family tree to start building your genealogy.
               </CardDescription>
               <Button asChild>
-                <Link href="/trees/new">Create First Tree</Link>
+                <Link className="text-white" href="/trees/new">Create First Tree</Link>
               </Button>
             </CardContent>
           </Card>

@@ -1,7 +1,4 @@
 import { supabase } from "../db.js";
-import express from "express";
-
-const router = express.Router();
 
 export async function searchPeople(filters) {
   const {
@@ -33,5 +30,3 @@ export async function searchPeople(filters) {
   if (error) throw error;
   return data;
 }
-
-export default router;

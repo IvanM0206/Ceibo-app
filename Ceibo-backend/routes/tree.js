@@ -10,8 +10,8 @@ router.get("/", async (req, res) => {
   res.json(data);
 });
 
-// Obtener personas del árbol
-router.post("/people", async (req, res) => {
+// Obtener data del árbol
+router.post("/data", async (req, res) => {
   // Filtrar según "id" del árbol
   const treeId = req.body.treeId;
   if (!treeId) return res.status(400).json({ error: "treeId es requerido" });
@@ -20,6 +20,21 @@ router.post("/people", async (req, res) => {
     .from("family_trees")
     .select("*")
     .eq("id", treeId).single();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data);
+});
+
+
+// Obtener personas del árbol
+router.post("/people", async (req, res) => {
+  // Filtrar según "id" del árbol
+  const treeId = req.body.treeId;
+  if (!treeId) return res.status(400).json({ error: "treeId es requerido" });
+
+  const { data, error } = await supabase
+    .from("tree_memberships")
+    .select("*")
+    .eq("tree_id", treeId);
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 });
