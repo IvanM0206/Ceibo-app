@@ -1,5 +1,6 @@
 import express from "express";
 import { supabase } from "../db.js";
+import { getPeopleOfTree } from "./get_relationships_of_tree.js";
 
 const router = express.Router();
 
@@ -31,12 +32,13 @@ router.post("/people", async (req, res) => {
   const treeId = req.body.treeId;
   if (!treeId) return res.status(400).json({ error: "treeId es requerido" });
 
-  const { data, error } = await supabase
-    .from("tree_memberships")
-    .select("*")
-    .eq("tree_id", treeId);
-  if (error) return res.status(500).json({ error: error.message });
-  res.json(data);
+  try{
+    const data = await getPeopleOfTree(treeId);
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+
 });
 
 // Crear árbol
