@@ -1,19 +1,24 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-// POST varias personas
-export async function addTreeMemberships(people: {
-  personId: number;
-}[], treeId: number) {
+export async function addTreeMemberships(
+  people: { personId: string }[],
+  treeId: string
+) {
+  const formattedPeople = people.map((p) => ({
+    tree_id: treeId,
+    person_id: p.personId,
+  }));
+
   const res = await fetch(`${API_URL}/trees/add_memberships`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ people: people, treeId: treeId }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ people: formattedPeople }),
   });
 
   if (!res.ok) {
-    throw new Error("Error al crear personas");
+    const errText = await res.text();
+    throw new Error(`Error al crear membresías: ${errText}`);
   }
-  return res.json(); // devuelve el array de personas creadas
+
+  return res.json();
 }

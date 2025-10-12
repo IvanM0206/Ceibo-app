@@ -17,6 +17,8 @@ import "../styles/TreeGraph.css";
 import { useMemo, use } from "react";
 import { getTreePeople } from "../services/get-trees";
 import { getTreeRelationships } from "../services/get-relationships";
+import { createPeople } from "../services/add-people";
+import { addTreeMemberships } from "../services/add-people-to-tree";
 
 function generarPosiciones(personas, relaciones) {
   const posiciones = {};
@@ -341,7 +343,6 @@ export default function TreeGraph({ treeId }) {
       const posiciones = generarPosiciones(personas, relaciones);
 
       const newNodes = personas.map((p) => ({
-        id: String(p.id),
         data: {
           label: `${p.id}: ${p.nombre} ${p.apellido} (${
             p.fechaNacimiento || "?"
@@ -443,40 +444,62 @@ export default function TreeGraph({ treeId }) {
   }
 
   // guardar persona
-  const savePerson = () => {
-    const maxId =
-      personasData.length > 0
-        ? Math.max(...personasData.map((p) => parseInt(p.id, 10)))
-        : 0;
+  const savePerson = async () => {
+    try {
+      // Validación básica
+      if (!newPerson.nombre || !newPerson.apellido) {
+        alert("Debe completar nombre y apellido");
+        return;
+      }
 
-    const id = `${maxId + 1}`;
+      // Crear en backend
+      const personasCreadas = await createPeople([
+        {
+          firstName: newPerson.nombre,
+          lastName: newPerson.apellido,
+          birthDate: newPerson.fecha || null,
+          gender: null,
+        },
+      ]);
 
-    const newNode = {
-      id,
-      data: {
-        label: `${id}: ${newPerson.nombre} ${newPerson.apellido} (${
-          newPerson.fecha || "?"
-        })`,
-      },
-      position: {
-        x: 150 * (nodes.length % 5),
-        y: Math.floor(nodes.length / 5) * 150,
-      },
-    };
-    setNodes([...nodes, newNode]);
-    setShowPersonModal(false);
-    setNewPerson({ nombre: "", apellido: "", fecha: "" });
-    setPersonasData((prev) => [
-      ...prev,
-      {
-        id,
-        nombre: newPerson.nombre,
-        apellido: newPerson.apellido,
-        fechaNacimiento: newPerson.fecha,
-        padreId: null,
-        madreId: null,
-      },
-    ]);
+      const personaCreada = personasCreadas[0];
+
+      // Vincular con el árbol
+      await addTreeMemberships([{ personId: personaCreada.id }], treeId);
+
+      // Si todo salió bien, reflejar en el frontend
+      const newNode = {
+        id: String(personaCreada.id),
+        data: {
+          label: `${personaCreada.id}: ${personaCreada.firstName} ${
+            personaCreada.lastName
+          } (${personaCreada.birthDate || "?"})`,
+        },
+        position: {
+          x: 150 * (nodes.length % 5),
+          y: Math.floor(nodes.length / 5) * 150,
+        },
+      };
+
+      setNodes((prev) => [...prev, newNode]);
+      setPersonasData((prev) => [
+        ...prev,
+        {
+          id: personaCreada.id,
+          nombre: personaCreada.firstName,
+          apellido: personaCreada.lastName,
+          fechaNacimiento: personaCreada.birthDate,
+          padreId: null,
+          madreId: null,
+        },
+      ]);
+
+      setShowPersonModal(false);
+      setNewPerson({ nombre: "", apellido: "", fecha: "" });
+    } catch (error) {
+      console.error("Error al crear persona:", error);
+      alert("Hubo un error al crear la persona en el servidor.");
+    }
   };
 
   // guardar relación
