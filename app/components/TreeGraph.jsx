@@ -18,100 +18,66 @@ import { useMemo, use } from "react";
 import { getTreePeople } from "../services/get-trees";
 import { getTreeRelationships } from "../services/get-relationships";
 
-
 function generarPosiciones(personas, relaciones) {
-    const posiciones = {};
-    const niveles = {};
-    const visitados = new Set();
-    const pendientes = [];
+  const posiciones = {};
+  const niveles = {}; // nivel por id
+  const grupos = {}; // ids por nivel
+  const hijosPorPadre = {};
 
-    const personasMap = Object.fromEntries(personas.map(p => [String(p.id), p]));
+  // Normalizar tipos
+  const rels = relaciones.map((r) => {
+    let tipo = r.tipo?.toLowerCase().trim();
+    if (tipo === "parent") tipo = "padre-hijo";
+    return { ...r, tipo };
+  });
 
-    // Elegir persona aleatoria
-    const focoId = String(personas[Math.floor(Math.random() * personas.length)].id);
-    niveles[focoId] = 0;
-    pendientes.push(focoId);
-
-    while (pendientes.length > 0) {
-        const actualId = pendientes.shift();
-        const actual = personasMap[actualId];
-        const nivelActual = niveles[actualId];
-
-        if (!actual) continue;
-        visitados.add(actualId);
-
-        // Padres
-        [actual.padreId, actual.madreId].forEach(pId => {
-            if (pId && !visitados.has(pId) && niveles[pId] === undefined) {
-                niveles[pId] = nivelActual - 1;
-                pendientes.push(pId);
-            }
-        });
-
-        // Hijos
-        const hijos = relaciones
-            .filter(r => r.tipo.includes("hijo") && String(r.persona1Id) === actualId)
-            .map(r => String(r.persona2Id));
-
-        hijos.forEach(hId => {
-            if (!visitados.has(hId) && niveles[hId] === undefined) {
-                niveles[hId] = nivelActual + 1;
-                pendientes.push(hId);
-            }
-        });
-
-        // Hermanos
-        const hermanos = obtenerHermanos(actual, personas, relaciones);
-        hermanos.forEach(h => {
-            const hId = String(h.id);
-            if (!visitados.has(hId) && niveles[hId] === undefined) {
-                niveles[hId] = nivelActual;
-                pendientes.push(hId);
-            }
-        });
-
-        // Conyuges
-        const conyuges = obtenerConyuges(actual, personas, relaciones);
-        conyuges.forEach(c => {
-            const cId = String(c.id);
-            if (!visitados.has(cId) && niveles[cId] === undefined) {
-                niveles[cId] = nivelActual;
-                pendientes.push(cId);
-            }
-        });
+  // Construir mapa de hijos por padre
+  rels.forEach((r) => {
+    if (r.tipo.includes("hijo") || r.tipo.includes("parent")) {
+      if (!hijosPorPadre[r.persona1Id]) hijosPorPadre[r.persona1Id] = [];
+      hijosPorPadre[r.persona1Id].push(r.persona2Id);
     }
+  });
 
-    // Agrupar por nivel
-    const grupos = {};
-    Object.entries(niveles).forEach(([id, nivel]) => {
-        grupos[nivel] = grupos[nivel] || [];
-        grupos[nivel].push(id);
+  // Identificar raíces (personas sin padre)
+  const hijos = new Set(rels.map((r) => r.persona2Id));
+  const raices = personas.map((p) => p.id).filter((id) => !hijos.has(id));
+
+  // Recorre recursivamente desde las raíces para asignar niveles
+  function asignarNivel(id, nivel = 0) {
+    niveles[id] = nivel;
+    if (hijosPorPadre[id]) {
+      hijosPorPadre[id].forEach((hijoId) => asignarNivel(hijoId, nivel + 1));
+    }
+  }
+  raices.forEach((id) => asignarNivel(id, 0));
+
+  // Agrupar ids por nivel
+  Object.entries(niveles).forEach(([id, nivel]) => {
+    if (!grupos[nivel]) grupos[nivel] = [];
+    grupos[nivel].push(id);
+  });
+
+  // Espaciados configurables
+  const xSpacing = 220;
+  const ySpacing = 220;
+  const yOffset = 0;
+
+  // Distribuir horizontalmente centrado por nivel
+  Object.entries(grupos).forEach(([nivel, ids]) => {
+    const count = ids.length;
+    const totalWidth = (count - 1) * xSpacing;
+    const startX = -totalWidth / 2;
+
+    ids.forEach((id, i) => {
+      posiciones[id] = {
+        x: startX + i * xSpacing,
+        y: parseInt(nivel) * ySpacing + yOffset,
+      };
     });
+  });
 
-    // Posicionar por nivel
-    const xSpacing = 200;
-    const ySpacing = 200;
-    Object.entries(grupos).forEach(([nivel, ids]) => {
-        ids.forEach((id, i) => {
-            posiciones[id] = {
-                x: i * xSpacing,
-                y: parseInt(nivel) * ySpacing,
-            };
-        });
-    });
-
-    // Personas no conectadas
-    let xIsolado = 0;
-    let yIsolado = 0;
-    personas.forEach(p => {
-        const id = String(p.id);
-        if (!posiciones[id]) {
-            posiciones[id] = { x: xIsolado, y: yIsolado };
-            yIsolado += 0;
-        }
-    });
-
-    return posiciones;
+  return posiciones;
 }
 
 function obtenerHermanos(foco, personas, relaciones) {
@@ -201,12 +167,6 @@ function construirVistaFoco(focoId, personas, relaciones) {
   const sinRelaciones = personas.filter(
     (p) => !personasConRelaciones.has(String(p.id))
   );
-
-  console.log("Foco:", foco);
-  console.log("Padres:", padres);
-  console.log("Hijos:", hijos);
-  console.log("Hermanos:", hermanos);
-  console.log("Conyuges:", conyuges);
 
   const nodes = [];
   const edges = [];
@@ -326,7 +286,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
   return { nodes, edges };
 }
 
-export default function TreeGraph({treeId}) {
+export default function TreeGraph({ treeId }) {
   const [modoFoco, setModoFoco] = useState(false);
   const [focoId, setFocoId] = useState(null);
   const [personasData, setPersonasData] = useState([]);
@@ -383,8 +343,9 @@ export default function TreeGraph({treeId}) {
       const newNodes = personas.map((p) => ({
         id: String(p.id),
         data: {
-          label: `${p.id}: ${p.nombre} ${p.apellido} (${p.fechaNacimiento || "?"
-            })`,
+          label: `${p.id}: ${p.nombre} ${p.apellido} (${
+            p.fechaNacimiento || "?"
+          })`,
         },
         position: posiciones[p.id] || { x: 0, y: 0 },
       }));
@@ -447,12 +408,13 @@ export default function TreeGraph({treeId}) {
       prev.map((n) =>
         n.id === id
           ? {
-            ...n,
-            data: {
-              label: `${id}: ${editValues.nombre} ${editValues.apellido} (${editValues.fechaNacimiento || "?"
+              ...n,
+              data: {
+                label: `${id}: ${editValues.nombre} ${editValues.apellido} (${
+                  editValues.fechaNacimiento || "?"
                 })`,
-            },
-          }
+              },
+            }
           : n
       )
     );
@@ -492,8 +454,9 @@ export default function TreeGraph({treeId}) {
     const newNode = {
       id,
       data: {
-        label: `${id}: ${newPerson.nombre} ${newPerson.apellido} (${newPerson.fecha || "?"
-          })`,
+        label: `${id}: ${newPerson.nombre} ${newPerson.apellido} (${
+          newPerson.fecha || "?"
+        })`,
       },
       position: {
         x: 150 * (nodes.length % 5),
@@ -552,16 +515,16 @@ export default function TreeGraph({treeId}) {
       prev.map((p) =>
         p.id === newRelation.persona2Id
           ? {
-            ...p,
-            padreId:
-              newRelation.tipo === "padre-hijo"
-                ? newRelation.persona1Id
-                : p.padreId,
-            madreId:
-              newRelation.tipo === "madre-hijo"
-                ? newRelation.persona1Id
-                : p.madreId,
-          }
+              ...p,
+              padreId:
+                newRelation.tipo === "padre-hijo"
+                  ? newRelation.persona1Id
+                  : p.padreId,
+              madreId:
+                newRelation.tipo === "madre-hijo"
+                  ? newRelation.persona1Id
+                  : p.madreId,
+            }
           : p
       )
     );
@@ -575,14 +538,19 @@ export default function TreeGraph({treeId}) {
     personasData.map((p) => [String(p.id), p])
   );
 
-  async function fetchTreePeople(id){
+  async function fetchTreePeople(id) {
     try {
       const dataPeople = await getTreePeople(id);
       const dataRelationship = await getTreeRelationships(id);
 
-      const data = {'personas': dataPeople, 'relaciones': dataRelationship};
-      
-      console.log("DATA", data);
+      const relaciones = dataRelationship.map((r) => {
+        let tipo = r.tipo?.toLowerCase().trim();
+        if (tipo === "parent") tipo = "padre-hijo"; // normaliza
+        return { ...r, tipo };
+      });
+
+      const data = { personas: dataPeople, relaciones: relaciones };
+
       // Update state with fetched data if available
       if (data && data.personas && data.relaciones) {
         setPersonasData(data.personas);
@@ -593,7 +561,9 @@ export default function TreeGraph({treeId}) {
         const newNodes = data.personas.map((p) => ({
           id: String(p.id),
           data: {
-            label: `${p.id}: ${p.nombre} ${p.apellido} (${p.fechaNacimiento || "?"})`,
+            label: `${p.id}: ${p.nombre} ${p.apellido} (${
+              p.fechaNacimiento || "?"
+            })`,
           },
           position: posiciones[p.id] || { x: 0, y: 0 },
         }));
@@ -649,12 +619,12 @@ export default function TreeGraph({treeId}) {
               position: nuevasPosiciones[n.id] || n.position,
             }));
             setNodes(nodesActualizados);
-            }}
-          >
-            Ordenar árbol
-          </button>
-          <div className="reactflow-wrapper">
-            {modoFoco && focoId ? (
+          }}
+        >
+          Ordenar árbol
+        </button>
+        <div className="reactflow-wrapper">
+          {modoFoco && focoId ? (
             <ReactFlow
               nodes={vistaFoco.nodes}
               edges={vistaFoco.edges}
@@ -665,8 +635,8 @@ export default function TreeGraph({treeId}) {
               <Controls />
               <Background />
             </ReactFlow>
-            ) : (
-              <ReactFlow
+          ) : (
+            <ReactFlow
               nodes={nodes}
               edges={edges}
               onNodesChange={handleNodesChange}
@@ -674,22 +644,22 @@ export default function TreeGraph({treeId}) {
               nodesDraggable={true}
               nodesConnectable={false}
               elementsSelectable={true}
-              >
+            >
               <MiniMap />
               <Controls />
               <Background />
-              </ReactFlow>
-            )}
-          </div>
-          // MODAL DE EDITAR!!
-          {showEditModal && (
-            <ModalSimple
+            </ReactFlow>
+          )}
+        </div>
+        // MODAL DE EDITAR!!
+        {showEditModal && (
+          <ModalSimple
             title="Editar persona"
             onClose={() => {
               setShowEditModal(false);
               setPersonaEditando(null); // resetear al salir
             }}
-            onSubmit={() => { }}
+            onSubmit={() => {}}
           >
             {!personaEditando ? (
               <>

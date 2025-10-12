@@ -10,9 +10,11 @@ import TreeGraph from "../../components/TreeGraph.jsx";
 import { useState, useEffect } from "react";
 import { getTreeData } from "../../services/get-trees";
 
-// Dsp, del lado del formulario en los submits hay que llamar a la API para actualizar el árbol o crear registros nuevos
-
-export default function TreeViewPage({ params }: { params: Promise<{ id: string }>}) {
+export default function TreeViewPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   // id es el id del árbol
   interface TreeData {
     name: string;
@@ -31,9 +33,9 @@ export default function TreeViewPage({ params }: { params: Promise<{ id: string 
     async function fetchData() {
       try {
         const data = await getTreeData(id);
-        if (isMounted && data){
+        if (isMounted && data) {
           setBaseTreeData(data);
-        };
+        }
       } catch (err) {
         console.error("Error fetching tree data:", err);
       }
@@ -67,11 +69,15 @@ export default function TreeViewPage({ params }: { params: Promise<{ id: string 
                       {baseTreeData.name}
                     </h1>
                     <div className="flex items-center gap-2 mt-1">
-                      <Badge variant={baseTreeData.isPublic ? "default" : "secondary"}>
+                      <Badge
+                        variant={
+                          baseTreeData.isPublic ? "default" : "secondary"
+                        }
+                      >
                         {baseTreeData.isPublic ? "Public" : "Private"}
                       </Badge>
                       <span className="text-sm text-muted-foreground">
-                        {baseTreeData.peopleCount} people • {" "}
+                        {baseTreeData.peopleCount} people •{" "}
                         {baseTreeData.generationsCount} generations
                       </span>
                     </div>
@@ -92,7 +98,7 @@ export default function TreeViewPage({ params }: { params: Promise<{ id: string 
                 </Button>
                 <Button size="sm" asChild>
                   <Link href={`/trees/${id}/edit`}>
-                    <Edit className="h-4 w-4 mr-2 text-white"/>
+                    <Edit className="h-4 w-4 mr-2 text-white" />
                     Edit Tree
                   </Link>
                 </Button>
@@ -121,7 +127,9 @@ export default function TreeViewPage({ params }: { params: Promise<{ id: string 
                       <label className="text-sm font-medium text-muted-foreground">
                         Description
                       </label>
-                      <p className="text-foreground">{baseTreeData.description}</p>
+                      <p className="text-foreground">
+                        {baseTreeData.description}
+                      </p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
@@ -144,13 +152,25 @@ export default function TreeViewPage({ params }: { params: Promise<{ id: string 
                     </div>
 
                     <div className="space-y-2">
-                      <Button variant="outline" size="sm" className="w-full bg-transparent">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full bg-transparent"
+                      >
                         Add Person to Tree
                       </Button>
-                      <Button variant="outline" size="sm" className="w-full bg-transparent">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full bg-transparent"
+                      >
                         Import GEDCOM
                       </Button>
-                      <Button variant="outline" size="sm" className="w-full bg-transparent">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full bg-transparent"
+                      >
                         Tree Statistics
                       </Button>
                     </div>
