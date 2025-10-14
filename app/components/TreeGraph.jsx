@@ -1,5 +1,10 @@
 // TreeGraph.jsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
+import '@fortawesome/fontawesome-free/css/all.min.css';
+
+import FormCreatePerson from "../components/FormCreatePerson";
+import Sidebar from "../components/Sidebar";
+
 import "@xyflow/react/dist/style.css";
 import {
   ReactFlowProvider,
@@ -14,12 +19,13 @@ import { leerGedcom } from "../utils/gedcom";
 import Modal from "../components/Modal";
 import ModalSimple from "../components/ModalSimple.jsx";
 import "../styles/TreeGraph.css";
-import { useMemo, use } from "react";
+
 import { getTreePeople } from "../services/get-trees";
 import { getTreeRelationships } from "../services/get-relationships";
 import { createPeople } from "../services/add-people";
 import { addTreeMemberships } from "../services/add-people-to-tree";
 
+// --- helpers (tu código adaptado) ---
 function generarPosiciones(personas, relaciones) {
   const posiciones = {};
   const niveles = {}; // nivel por id
@@ -35,7 +41,7 @@ function generarPosiciones(personas, relaciones) {
 
   // Construir mapa de hijos por padre
   rels.forEach((r) => {
-    if (r.tipo.includes("hijo") || r.tipo.includes("parent")) {
+    if (r.tipo?.includes("hijo") || r.tipo?.includes("parent")) {
       if (!hijosPorPadre[r.persona1Id]) hijosPorPadre[r.persona1Id] = [];
       hijosPorPadre[r.persona1Id].push(r.persona2Id);
     }
@@ -47,12 +53,17 @@ function generarPosiciones(personas, relaciones) {
 
   // Recorre recursivamente desde las raíces para asignar niveles
   function asignarNivel(id, nivel = 0) {
-    niveles[id] = nivel;
+    niveles[id] = Math.min(niveles[id] ?? Infinity, nivel);
     if (hijosPorPadre[id]) {
       hijosPorPadre[id].forEach((hijoId) => asignarNivel(hijoId, nivel + 1));
     }
   }
   raices.forEach((id) => asignarNivel(id, 0));
+
+  // Si algo quedó sin nivel (ciclos o componentes), asignar 0
+  personas.forEach((p) => {
+    if (niveles[p.id] === undefined) niveles[p.id] = 0;
+  });
 
   // Agrupar ids por nivel
   Object.entries(niveles).forEach(([id, nivel]) => {
@@ -83,44 +94,39 @@ function generarPosiciones(personas, relaciones) {
 }
 
 function obtenerHermanos(foco, personas, relaciones) {
-  // 1. Buscar padres de la persona foco
   const padres = personas.filter(
     (p) =>
       String(p.id) === String(foco.padreId) ||
       String(p.id) === String(foco.madreId)
   );
 
-  // 2. Buscar hijos de esos padres
   let hijosDePadres = [];
   padres.forEach((padre) => {
     const hijos = relaciones
       .filter(
         (r) =>
-          r.tipo.includes("hijo") && String(r.persona1Id) === String(padre.id)
+          r.tipo?.includes("hijo") && String(r.persona1Id) === String(padre.id)
       )
       .map((r) => personas.find((p) => String(p.id) === String(r.persona2Id)))
       .filter(Boolean);
     hijosDePadres = hijosDePadres.concat(hijos);
   });
 
-  // 3. Quitar duplicados y a la persona foco
   const hermanos = hijosDePadres
-    .filter((h) => String(h.id) !== String(foco.id)) // no me incluyo
-    .filter((h, i, arr) => arr.findIndex((x) => x.id === h.id) === i); // únicos
+    .filter((h) => String(h.id) !== String(foco.id))
+    .filter((h, i, arr) => arr.findIndex((x) => x.id === h.id) === i);
 
   return hermanos;
 }
 
 function obtenerConyuges(foco, personas, relaciones) {
-  // 1. Buscar hijos del foco
   const hijos = relaciones
     .filter(
-      (r) => r.tipo.includes("hijo") && String(r.persona1Id) === String(foco.id)
+      (r) => r.tipo?.includes("hijo") && String(r.persona1Id) === String(foco.id)
     )
     .map((r) => personas.find((p) => String(p.id) === String(r.persona2Id)))
     .filter(Boolean);
 
-  // 2. Buscar padres/madres de esos hijos
   let conyuges = [];
   hijos.forEach((hijo) => {
     if (hijo.padreId && String(hijo.padreId) !== String(foco.id)) {
@@ -133,7 +139,6 @@ function obtenerConyuges(foco, personas, relaciones) {
     }
   });
 
-  // 3. Quitar duplicados
   conyuges = conyuges.filter(
     (c, i, arr) => arr.findIndex((x) => x.id === c.id) === i
   );
@@ -153,13 +158,12 @@ function construirVistaFoco(focoId, personas, relaciones) {
 
   const hijos = relaciones
     .filter(
-      (r) => r.tipo.includes("hijo") && String(r.persona1Id) === String(focoId)
+      (r) => r.tipo?.includes("hijo") && String(r.persona1Id) === String(focoId)
     )
     .map((r) => personas.find((p) => String(p.id) === String(r.persona2Id)))
     .filter(Boolean);
 
   const hermanos = obtenerHermanos(foco, personas, relaciones);
-
   const conyuges = obtenerConyuges(foco, personas, relaciones);
 
   const personasConRelaciones = new Set(
@@ -214,14 +218,13 @@ function construirVistaFoco(focoId, personas, relaciones) {
 
   // Hermanos a la derecha
   hermanos.forEach((h, i) => {
-    const offset = (i + 1) * 200; // separación horizontal hacia la derecha
+    const offset = (i + 1) * 200;
     nodes.push({
       id: h.id,
       data: { label: `${h.id}: ${h.nombre} ${h.apellido}` },
-      position: { x: 300 + offset, y: 300 }, // misma altura que foco, a la derecha
+      position: { x: 300 + offset, y: 300 },
     });
 
-    // Conectar con el padre (si existe)
     if (h.padreId) {
       edges.push({
         id: `e${h.padreId}-${h.id}`,
@@ -230,8 +233,6 @@ function construirVistaFoco(focoId, personas, relaciones) {
         type: "straight",
       });
     }
-
-    // Conectar con la madre (si existe)
     if (h.madreId) {
       edges.push({
         id: `e${h.madreId}-${h.id}`,
@@ -244,36 +245,25 @@ function construirVistaFoco(focoId, personas, relaciones) {
 
   // Cónyuges a la izquierda
   conyuges.forEach((c, i) => {
-    const offset = (i + 1) * 200; // separación horizontal hacia la izquierda
+    const offset = (i + 1) * 200;
     nodes.push({
       id: c.id,
       data: { label: `${c.id}: ${c.nombre} ${c.apellido}` },
-      position: { x: 300 - offset, y: 300 }, // misma altura que foco, a la izquierda
+      position: { x: 300 - offset, y: 300 },
     });
 
-    // Cónyuges a la izquierda
-    conyuges.forEach((c, i) => {
-      const offset = (i + 1) * 200; // separación horizontal hacia la izquierda
-      nodes.push({
-        id: c.id,
-        data: { label: `${c.nombre} ${c.apellido}` },
-        position: { x: 300 - offset, y: 300 }, // misma altura que foco
-      });
-
-      // Conectar cónyuge con los hijos en común
-      hijos.forEach((hijo) => {
-        if (
-          (hijo.padreId && String(hijo.padreId) === String(c.id)) ||
-          (hijo.madreId && String(hijo.madreId) === String(c.id))
-        ) {
-          edges.push({
-            id: `e${c.id}-${hijo.id}`,
-            source: c.id,
-            target: hijo.id,
-            type: "straight",
-          });
-        }
-      });
+    hijos.forEach((hijo) => {
+      if (
+        (hijo.padreId && String(hijo.padreId) === String(c.id)) ||
+        (hijo.madreId && String(hijo.madreId) === String(c.id))
+      ) {
+        edges.push({
+          id: `e${c.id}-${hijo.id}`,
+          source: c.id,
+          target: hijo.id,
+          type: "straight",
+        });
+      }
     });
   });
 
@@ -281,304 +271,76 @@ function construirVistaFoco(focoId, personas, relaciones) {
     nodes.push({
       id: p.id,
       data: { label: `${p.id}: ${p.nombre} ${p.apellido}` },
-      position: { x: 50, y: 100 + i * 150 }, // bloque a la izquierda, separados verticalmente
+      position: { x: 50, y: 100 + i * 150 },
     });
   });
 
   return { nodes, edges };
 }
 
+// --- componente principal ---
 export default function TreeGraph({ treeId }) {
-  const [modoFoco, setModoFoco] = useState(false);
-  const [focoId, setFocoId] = useState(null);
+  // datos
   const [personasData, setPersonasData] = useState([]);
   const [relacionesData, setRelacionesData] = useState([]);
 
-  const vistaFoco = useMemo(() => {
-    return construirVistaFoco(focoId, personasData, relacionesData);
-  }, [focoId, personasData, relacionesData]);
-
+  // reactflow nodes/edges
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
 
-  const [showPersonModal, setShowPersonModal] = useState(false);
-  const [showRelationModal, setShowRelationModal] = useState(false);
+  // foco / sidebar / plus
+  const [focusedPerson, setFocusedPerson] = useState(null); // id
+  const [showSidebar, setShowSidebar] = useState(false);
+  const [activePlus, setActivePlus] = useState(null); // id del nodo que muestra mini-card
 
-  // ESTADOS!!!!!!!!!!!
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [idParaEditar, setIdParaEditar] = useState("");
-  const [personaEditando, setPersonaEditando] = useState(null);
-  const [editValues, setEditValues] = useState({
-    nombre: "",
-    apellido: "",
-    fechaNacimiento: "",
-  });
-  const [verRelaciones, setVerRelaciones] = useState(false);
-
-  const [newPerson, setNewPerson] = useState({
+  // modales
+  const [showCreatePersonModal, setShowCreatePersonModal] = useState(false);
+  const [showEditPersonModal, setShowEditPersonModal] = useState(false);
+  const [createPersonValues, setCreatePersonValues] = useState({
     nombre: "",
     apellido: "",
     fecha: "",
   });
-  const [newRelation, setNewRelation] = useState({
-    tipo: "padre-hijo",
-    persona1Id: "",
-    persona2Id: "",
+  const [relationToCreate, setRelationToCreate] = useState(null); // { tipo, basePersonId }
+
+  // refs para posicionar mini-card
+  const wrapperRef = useRef(null);
+
+  // editar persona en sidebar
+  const [editingPersonValues, setEditingPersonValues] = useState({
+    nombre: "",
+    apellido: "",
+    fechaNacimiento: "",
   });
+  const [showRelationEditor, setShowRelationEditor] = useState(false);
+  const [selectedRelation, setSelectedRelation] = useState(null);
 
-  // cargar archivo GEDCOM
-  const handleFile = (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    if (nodes.length > 0) {
-      alert("Ya hay personas cargadas. Limpia antes de cargar otro GEDCOM.");
-      return;
-    }
-
-    leerGedcom(file, (personas, relaciones) => {
-      setPersonasData(personas);
-      setRelacionesData(relaciones);
-
-      const posiciones = generarPosiciones(personas, relaciones);
-
-      const newNodes = personas.map((p) => ({
-        data: {
-          label: `${p.id}: ${p.nombre} ${p.apellido} (${
-            p.fechaNacimiento || "?"
-          })`,
-        },
-        position: posiciones[p.id] || { x: 0, y: 0 },
-      }));
-
-      const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
-      const newEdges = relaciones.map((r, index) => ({
-        id: `e${index}`,
-        source: r.persona1Id,
-        target: r.persona2Id,
-        style: { stroke: colorMap[r.tipo] || "black" },
-        type: "straight",
-      }));
-
-      setNodes(newNodes);
-      setEdges(newEdges);
-    });
-  };
-
-  function cargarPersonaPorId() {
-    const persona = personasData.find((p) => String(p.id) === idParaEditar);
-    if (persona) {
-      setPersonaEditando(persona);
-      setEditValues({
-        nombre: persona.nombre,
-        apellido: persona.apellido,
-        fechaNacimiento: persona.fechaNacimiento || "",
-      });
-    } else {
-      alert("No se encontró esa persona");
-    }
-  }
-
-  function eliminarPersona() {
-    if (!personaEditando) return;
-
-    const id = personaEditando.id;
-
-    setPersonasData((prev) => prev.filter((p) => p.id !== id));
-    setRelacionesData((prev) =>
-      prev.filter((r) => r.persona1Id !== id && r.persona2Id !== id)
-    );
-    setEdges((prev) => prev.filter((e) => e.source !== id && e.target !== id));
-    setNodes((prev) => prev.filter((n) => n.id !== id));
-
-    // Limpiar estados y cerrar modal
-    setShowEditModal(false);
-    setPersonaEditando(null);
-    setIdParaEditar("");
-    setVerRelaciones(false);
-  }
-
-  function guardarEdicion() {
-    const id = personaEditando.id;
-
-    setPersonasData((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...editValues } : p))
-    );
-
-    setNodes((prev) =>
-      prev.map((n) =>
-        n.id === id
-          ? {
-              ...n,
-              data: {
-                label: `${id}: ${editValues.nombre} ${editValues.apellido} (${
-                  editValues.fechaNacimiento || "?"
-                })`,
-              },
-            }
-          : n
-      )
-    );
-  }
-
-  function eliminarRelacion(relacion) {
-    setRelacionesData((prev) =>
-      prev.filter(
-        (r) =>
-          !(
-            r.persona1Id === relacion.persona1Id &&
-            r.persona2Id === relacion.persona2Id &&
-            r.tipo === relacion.tipo
-          )
-      )
-    );
-
-    setEdges((prev) =>
-      prev.filter(
-        (e) =>
-          !(
-            e.source === relacion.persona1Id && e.target === relacion.persona2Id
-          )
-      )
-    );
-  }
-
-  // guardar persona
-  const savePerson = async () => {
-    try {
-      // Validación básica
-      if (!newPerson.nombre || !newPerson.apellido) {
-        alert("Debe completar nombre y apellido");
-        return;
-      }
-
-      // Crear en backend
-      const personasCreadas = await createPeople([
-        {
-          firstName: newPerson.nombre,
-          lastName: newPerson.apellido,
-          birthDate: newPerson.fecha || null,
-          gender: null,
-        },
-      ]);
-
-      const personaCreada = personasCreadas[0];
-
-      // Vincular con el árbol
-      await addTreeMemberships([{ personId: personaCreada.id }], treeId);
-
-      // Si todo salió bien, reflejar en el frontend
-      const newNode = {
-        id: String(personaCreada.id),
-        data: {
-          label: `${personaCreada.id}: ${personaCreada.firstName} ${
-            personaCreada.lastName
-          } (${personaCreada.birthDate || "?"})`,
-        },
-        position: {
-          x: 150 * (nodes.length % 5),
-          y: Math.floor(nodes.length / 5) * 150,
-        },
-      };
-
-      setNodes((prev) => [...prev, newNode]);
-      setPersonasData((prev) => [
-        ...prev,
-        {
-          id: personaCreada.id,
-          nombre: personaCreada.firstName,
-          apellido: personaCreada.lastName,
-          fechaNacimiento: personaCreada.birthDate,
-          padreId: null,
-          madreId: null,
-        },
-      ]);
-
-      setShowPersonModal(false);
-      setNewPerson({ nombre: "", apellido: "", fecha: "" });
-    } catch (error) {
-      console.error("Error al crear persona:", error);
-      alert("Hubo un error al crear la persona en el servidor.");
-    }
-  };
-
-  // guardar relación
-  const saveRelation = () => {
-    if (
-      !nodes.find((n) => n.id === newRelation.persona1Id) ||
-      !nodes.find((n) => n.id === newRelation.persona2Id)
-    ) {
-      alert("Alguno de los IDs no existe");
-      return;
-    }
-
-    const newEdge = {
-      id: `e${edges.length + 1}`,
-      source: newRelation.persona1Id,
-      target: newRelation.persona2Id,
-      type: "straight",
-      style: { stroke: newRelation.tipo === "padre-hijo" ? "blue" : "red" },
-    };
-
-    setEdges([...edges, newEdge]);
-    setShowRelationModal(false);
-    setNewRelation({ tipo: "padre-hijo", persona1Id: "", persona2Id: "" });
-
-    setRelacionesData((prev) => [
-      ...prev,
-      {
-        tipo: newRelation.tipo,
-        persona1Id: newRelation.persona1Id,
-        persona2Id: newRelation.persona2Id,
-      },
-    ]);
-
-    // Y actualizá padreId o madreId del hijo en personasData
-    setPersonasData((prev) =>
-      prev.map((p) =>
-        p.id === newRelation.persona2Id
-          ? {
-              ...p,
-              padreId:
-                newRelation.tipo === "padre-hijo"
-                  ? newRelation.persona1Id
-                  : p.padreId,
-              madreId:
-                newRelation.tipo === "madre-hijo"
-                  ? newRelation.persona1Id
-                  : p.madreId,
-            }
-          : p
-      )
-    );
-  };
-
-  const handleNodesChange = (changes) => {
-    setNodes((nds) => applyNodeChanges(changes, nds));
-  };
-
-  const personasMap = Object.fromEntries(
-    personasData.map((p) => [String(p.id), p])
+  // map para lookup rápido
+  const personasMap = useMemo(
+    () => Object.fromEntries(personasData.map((p) => [String(p.id), p])),
+    [personasData]
   );
 
+  // --- cargar datos iniciales ---
   async function fetchTreePeople(id) {
     try {
       const dataPeople = await getTreePeople(id);
       const dataRelationship = await getTreeRelationships(id);
+      console.log("relaciones", dataRelationship);
 
       const relaciones = dataRelationship.map((r) => {
         let tipo = r.tipo?.toLowerCase().trim();
-        if (tipo === "parent") tipo = "padre-hijo"; // normaliza
+        if (tipo === "parent") tipo = "padre-hijo"; // normaliza si hace falta
         return { ...r, tipo };
       });
 
-      const data = { personas: dataPeople, relaciones: relaciones };
+      const data = { personas: dataPeople, relaciones };
 
-      // Update state with fetched data if available
       if (data && data.personas && data.relaciones) {
         setPersonasData(data.personas);
         setRelacionesData(data.relaciones);
 
+        // crear nodes y edges
         const posiciones = generarPosiciones(data.personas, data.relaciones);
 
         const newNodes = data.personas.map((p) => ({
@@ -588,14 +350,14 @@ export default function TreeGraph({ treeId }) {
               p.fechaNacimiento || "?"
             })`,
           },
-          position: posiciones[p.id] || { x: 0, y: 0 },
+          position: posiciones[p.id] || { x: Math.random() * 600, y: Math.random() * 400 },
         }));
 
         const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
         const newEdges = data.relaciones.map((r, index) => ({
           id: `e${index}`,
-          source: r.persona1Id,
-          target: r.persona2Id,
+          source: String(r.persona1Id),
+          target: String(r.persona2Id),
           style: { stroke: colorMap[r.tipo] || "black" },
           type: "straight",
         }));
@@ -609,269 +371,316 @@ export default function TreeGraph({ treeId }) {
   }
 
   useEffect(() => {
-    const fetchData = async () => {
-      await fetchTreePeople(treeId);
-    };
-    fetchData();
+    if (treeId) fetchTreePeople(treeId);
   }, [treeId]);
 
+  // ordenar arbol: recalcula posiciones y actualiza nodes
+  function ordenarArbol(pers = personasData, rels = relacionesData) {
+    const posiciones = generarPosiciones(pers, rels);
+    setNodes((prev) =>
+      prev.map((n) => ({
+        ...n,
+        position: posiciones[n.id] || n.position,
+      }))
+    );
+  }
+
+  // ejecutar orden automáticamente cuando cambian personas/relaciones
+  useEffect(() => {
+    ordenarArbol();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [personasData, relacionesData]);
+
+  // click en nodo -> foco + abrir sidebar
+  function handleNodeClick(event, node) {
+    const id = String(node.id);
+    setFocusedPerson(id);
+    setShowSidebar(true);
+    setActivePlus(null); // cerrar mini-card si estaba abierto
+    // actualizar editing values
+    const p = personasMap[id];
+    setEditingPersonValues({
+      nombre: p?.nombre || "",
+      apellido: p?.apellido || "",
+      fechaNacimiento: p?.fechaNacimiento || "",
+    });
+  }
+
+  // click fuera (wrapper) cierra sidebar y mini-card
+  function handleWrapperClick(e) {
+    // evitar cerrar si clicueo dentro mini-card o sidebar (propagación)
+    if (!wrapperRef.current) return;
+    const wrapper = wrapperRef.current;
+    if (!wrapper.contains(e.target)) {
+      setShowSidebar(false);
+      setFocusedPerson(null);
+      setActivePlus(null);
+    }
+  }
+
+  useEffect(() => {
+    window.addEventListener("click", handleWrapperClick);
+    return () => window.removeEventListener("click", handleWrapperClick);
+  }, []);
+
+  // toggle mini-card bajo nodo
+  function togglePlusForNode(nodeId, e) {
+    e.stopPropagation();
+    if (activePlus === nodeId) setActivePlus(null);
+    else setActivePlus(nodeId);
+  }
+
+  // abrir formulario para crear persona (desde mini-card)
+  function openCreatePersonModal(tipo, basePersonId) {
+    setRelationToCreate({ tipo, basePersonId });
+    setShowCreatePersonModal(true);
+    setActivePlus(null);
+  }
+
+  // crear persona y vincular al árbol + relación
+  const handleCreatePersonAndLink = async () => {
+    try {
+      const payload = {
+        firstName: createPersonValues.nombre,
+        lastName: createPersonValues.apellido,
+        birthDate: createPersonValues.fecha || null,
+        gender: null,
+      };
+      const personasCreadas = await createPeople([payload]);
+      const personaCreada = personasCreadas[0];
+      // agregar membership
+      await addTreeMemberships([{ personId: personaCreada.id }], treeId);
+
+      // actualizar estado local
+      const nuevaPersona = {
+        id: personaCreada.id,
+        nombre: personaCreada.firstName,
+        apellido: personaCreada.lastName,
+        fechaNacimiento: personaCreada.birthDate,
+        padreId: null,
+        madreId: null,
+      };
+      setPersonasData((prev) => [...prev, nuevaPersona]);
+
+      // crear relación localmente (frontend) según relationToCreate
+      if (relationToCreate) {
+        const { tipo, basePersonId } = relationToCreate;
+        const newRel = {
+          tipo,
+          persona1Id: basePersonId,
+          persona2Id: personaCreada.id,
+        };
+        // si tipo es padre-hijo y queremos que personaCreada sea hijo, persona1=padre, persona2=hijo (tal como tu UI usa)
+        setRelacionesData((prev) => [...prev, newRel]);
+      }
+
+      setShowCreatePersonModal(false);
+      setCreatePersonValues({ nombre: "", apellido: "", fecha: "" });
+      setRelationToCreate(null);
+
+      // re-ordenar
+      ordenarArbol();
+    } catch (err) {
+      console.error("Error creating person:", err);
+      alert("No se pudo crear la persona.");
+    }
+  };
+
+  // eliminar persona localmente (y relaciones asociadas)
+  function eliminarPersonaLocal(personId) {
+    setPersonasData((prev) => prev.filter((p) => String(p.id) !== String(personId)));
+    setRelacionesData((prev) =>
+      prev.filter((r) => !(String(r.persona1Id) === String(personId) || String(r.persona2Id) === String(personId)))
+    );
+    setNodes((prev) => prev.filter((n) => String(n.id) !== String(personId)));
+    setEdges((prev) => prev.filter((e) => e.source !== String(personId) && e.target !== String(personId)));
+
+    if (focusedPerson === String(personId)) {
+      setShowSidebar(false);
+      setFocusedPerson(null);
+    }
+
+    ordenarArbol();
+  }
+
+  // eliminar relación localmente
+  function eliminarRelacionLocal(rel) {
+    setRelacionesData((prev) =>
+      prev.filter(
+        (r) =>
+          !(
+            String(r.persona1Id) === String(rel.persona1Id) &&
+            String(r.persona2Id) === String(rel.persona2Id) &&
+            r.tipo === rel.tipo
+          )
+      )
+    );
+    ordenarArbol();
+  }
+
+  // guardar edición persona (sidebar)
+  function guardarEdicionPersona() {
+    if (!focusedPerson) return;
+    setPersonasData((prev) =>
+      prev.map((p) =>
+        String(p.id) === String(focusedPerson)
+          ? { ...p, nombre: editingPersonValues.nombre, apellido: editingPersonValues.apellido, fechaNacimiento: editingPersonValues.fechaNacimiento }
+          : p
+      )
+    );
+    // actualizar nodo label
+    setNodes((prev) =>
+      prev.map((n) =>
+        n.id === String(focusedPerson)
+          ? { ...n, data: { label: `${focusedPerson}: ${editingPersonValues.nombre} ${editingPersonValues.apellido} (${editingPersonValues.fechaNacimiento || "?"})` } }
+          : n
+      )
+    );
+  }
+
+  // cuando clickeás otra persona en modo foco, cambia el foco
+  function handleClickInSidebarPerson(targetId) {
+    setFocusedPerson(String(targetId));
+    // actualizar editing values
+    const p = personasMap[String(targetId)];
+    setEditingPersonValues({
+      nombre: p?.nombre || "",
+      apellido: p?.apellido || "",
+      fechaNacimiento: p?.fechaNacimiento || "",
+    });
+  }
+
+  // --- renderizado ---
   return (
     <ReactFlowProvider>
-      <div className="h-full w-full relative">
-        {nodes.length === 0 && (
-          <input type="file" accept=".ged" onChange={handleFile} />
-        )}
-        <button onClick={() => setModoFoco(!modoFoco)}>
-          {modoFoco ? "Ver árbol completo" : "Ver modo foco"}
-        </button>
-        <button onClick={() => setShowPersonModal(true)}>
-          Agregar persona
-        </button>
-        <button onClick={() => setShowRelationModal(true)}>
-          Agregar relación
-        </button>
-        <button onClick={() => setShowEditModal(true)}>Editar persona</button>
-        <button
-          onClick={() => {
-            const nuevasPosiciones = generarPosiciones(
-              personasData,
-              relacionesData
-            ); // tu función
-            const nodesActualizados = nodes.map((n) => ({
-              ...n,
-              position: nuevasPosiciones[n.id] || n.position,
+      <div className="h-full w-full relative" ref={wrapperRef} style={{ height: "100vh" }}>
+        {/* Input file solo si no hay nodos (igual que antes) */}
+        {nodes.length === 0 && <input type="file" accept=".ged" onChange={(e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          if (nodes.length > 0) {
+            alert("Ya hay personas cargadas. Limpia antes de cargar otro GEDCOM.");
+            return;
+          }
+          leerGedcom(file, (personas, relaciones) => {
+            setPersonasData(personas);
+            setRelacionesData(relaciones);
+            const posiciones = generarPosiciones(personas, relaciones);
+            const newNodes = personas.map((p) => ({
+              id: String(p.id),
+              data: { label: `${p.id}: ${p.nombre} ${p.apellido} (${p.fechaNacimiento || "?"})` },
+              position: posiciones[p.id] || { x: 0, y: 0 },
             }));
-            setNodes(nodesActualizados);
-          }}
-        >
-          Ordenar árbol
-        </button>
-        <div className="reactflow-wrapper">
-          {modoFoco && focoId ? (
-            <ReactFlow
-              nodes={vistaFoco.nodes}
-              edges={vistaFoco.edges}
-              onNodeClick={(e, node) => setFocoId(node.id)}
-              fitView
-            >
-              <MiniMap />
-              <Controls />
-              <Background />
-            </ReactFlow>
-          ) : (
-            <ReactFlow
-              nodes={nodes}
-              edges={edges}
-              onNodesChange={handleNodesChange}
-              fitView
-              nodesDraggable={true}
-              nodesConnectable={false}
-              elementsSelectable={true}
-            >
-              <MiniMap />
-              <Controls />
-              <Background />
-            </ReactFlow>
-          )}
-        </div>
-        // MODAL DE EDITAR!!
-        {showEditModal && (
-          <ModalSimple
-            title="Editar persona"
-            onClose={() => {
-              setShowEditModal(false);
-              setPersonaEditando(null); // resetear al salir
-            }}
-            onSubmit={() => {}}
+            const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
+            const newEdges = relaciones.map((r, index) => ({
+              id: `e${index}`,
+              source: r.persona1Id,
+              target: r.persona2Id,
+              style: { stroke: colorMap[r.tipo] || "black" },
+              type: "straight",
+            }));
+            setNodes(newNodes);
+            setEdges(newEdges);
+          });
+        }} />}
+
+        {/* ReactFlow */}
+        <div className="reactflow-wrapper" style={{ width: "100%", height: "100%" }}>
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            onNodeClick={handleNodeClick}
+            onNodesChange={(changes) => setNodes((nds) => applyNodeChanges(changes, nds))}
+            fitView
+            nodesDraggable={true}
+            nodesConnectable={false}
+            elementsSelectable={true}
           >
-            {!personaEditando ? (
+            <MiniMap />
+            <Controls />
+            <Background />
+          </ReactFlow>
+        </div>
+
+        {/* Mini-card inline ("+") - se posiciona con CSS absolute bajo el nodo */}
+        {activePlus && (() => {
+          const node = nodes.find((n) => n.id === String(activePlus));
+          if (!node) return null;
+          // calcular posición relativa del wrapper (asumimos wrapperRef ocupa toda la viewport)
+          const left = (node.position?.x || 0) + window.innerWidth / 2; // fallback sencillo (puede ajustarse con API project si necesitas precisión)
+          const top = (node.position?.y || 0) + window.innerHeight / 2 + 60;
+          // Nota: si querés precisión absoluta con pan/zoom de ReactFlow, conviene usar la API de ReactFlow (project) — lo dejo simple por ahora.
+          return (
+            <div
+              className="mini-card"
+              style={{
+                position: "absolute",
+                left: left,
+                top: top,
+                zIndex: 50,
+                background: "white",
+                border: "1px solid #ccc",
+                padding: 8,
+                borderRadius: 6,
+                boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ marginBottom: 6, fontWeight: "bold" }}>Agregar relación</div>
+              <button style={{ display: "block", marginBottom: 6 }} onClick={() => openCreatePersonModal("padre-hijo", activePlus)}>Agregar hijo</button>
+              <button style={{ display: "block", marginBottom: 6 }} onClick={() => openCreatePersonModal("padre-hijo", activePlus)}>Agregar padre</button>
+              <button style={{ display: "block" }} onClick={() => openCreatePersonModal("conyuge", activePlus)}>Agregar cónyuge</button>
+            </div>
+          );
+        })()}
+
+        {/* + pequeño que aparece (render virtual) - en realidad lo activamos por click derecho sobre nodo */}
+        {/* Para simplicidad, renderizamos un overlay "plus" cerca del nodo seleccionado en nodes */}
+        {focusedPerson && (
+          <div style={{ position: "absolute", left: 10, bottom: 10, zIndex: 30 }}>
+            {/* botón para abrir crear persona global (está oculto en la UI anterior, ahora disponible aquí) */}
+            <button onClick={() => { setRelationToCreate(null); setShowCreatePersonModal(true); }}>
+              Crear persona nueva
+            </button>
+          </div>
+        )}
+
+        {/* Sidebar (se abre/cierra) */}
+        {showSidebar && focusedPerson && (
+          <Sidebar
+            persona={personasMap[focusedPerson]}
+            relaciones={relacionesData.filter(r => r.persona1Id === focusedPerson || r.persona2Id === focusedPerson)}
+            onClose={() => { setShowSidebar(false); setFocusedPerson(null); }}
+            onEditPerson={() => setShowEditPersonModal(true)}
+            onEliminarRelacion={eliminarRelacionLocal}
+            onEditarRelacion={(r) => { setSelectedRelation(r); setShowRelationEditor(true); }}
+            onAgregarRelacion={(id) => togglePlusForNode(id, { stopPropagation: () => {} })}
+            onOrdenarArbol={() => ordenarArbol()}
+            onClickPerson={handleClickInSidebarPerson}
+          >
+            {(showCreatePersonModal || showEditPersonModal) && (
               <>
-                <input
-                  placeholder="ID de la persona"
-                  value={idParaEditar}
-                  onChange={(e) => setIdParaEditar(e.target.value)}
-                />
-                <button onClick={cargarPersonaPorId}>Cargar</button>
-              </>
-            ) : (
-              <>
-                <input
-                  placeholder="Nombre"
-                  value={editValues.nombre}
-                  onChange={(e) =>
-                    setEditValues({ ...editValues, nombre: e.target.value })
-                  }
-                />
-                <input
-                  placeholder="Apellido"
-                  value={editValues.apellido}
-                  onChange={(e) =>
-                    setEditValues({ ...editValues, apellido: e.target.value })
-                  }
-                />
-                <input
-                  placeholder="Fecha nacimiento (YYYY-MM-DD)"
-                  value={editValues.fechaNacimiento}
-                  onChange={(e) =>
-                    setEditValues({
-                      ...editValues,
-                      fechaNacimiento: e.target.value,
-                    })
-                  }
-                />
-
-                <button onClick={guardarEdicion}>Guardar</button>
-                <button
-                  onClick={() => setVerRelaciones(!verRelaciones)}
-                  style={{ marginLeft: "10px" }}
-                >
-                  {verRelaciones ? "Ocultar relaciones" : "Ver relaciones"}
-                </button>
-                <button
-                  onClick={eliminarPersona}
-                  style={{
-                    marginTop: "10px",
-                    backgroundColor: "#fdd",
-                    color: "red",
-                  }}
-                >
-                  Eliminar persona
-                </button>
-
-                {verRelaciones && (
-                  <div style={{ marginTop: "15px" }}>
-                    <h4>Relaciones</h4>
-                    {relacionesData
-                      .filter(
-                        (r) =>
-                          r.persona1Id === personaEditando.id ||
-                          r.persona2Id === personaEditando.id
-                      )
-                      .map((r, i) => {
-                        const p1 = personasMap[String(r.persona1Id)];
-                        const p2 = personasMap[String(r.persona2Id)];
-
-                        const nombre1 = p1
-                          ? `${p1.nombre} ${p1.apellido}`
-                          : `ID ${r.persona1Id}`;
-                        const nombre2 = p2
-                          ? `${p2.nombre} ${p2.apellido}`
-                          : `ID ${r.persona2Id}`;
-
-                        return (
-                          <div
-                            key={i}
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              marginBottom: "5px",
-                            }}
-                          >
-                            <span>
-                              {r.tipo}: {nombre1} → {nombre2}
-                            </span>
-                            <button
-                              onClick={() => eliminarRelacion(r)}
-                              style={{ color: "red" }}
-                            >
-                              ❌
-                            </button>
-                          </div>
-                        );
-                      })}
-                  </div>
+                {showCreatePersonModal && (
+                  <FormCreatePerson
+                    modo="crear"
+                    values={createPersonValues}
+                    setValues={setCreatePersonValues}
+                    onSubmit={handleCreatePersonAndLink}
+                    onCancel={() => setShowCreatePersonModal(false)}
+                  />
+                )}
+                {showEditPersonModal && (
+                  <FormCreatePerson
+                    modo="editar"
+                    values={editingPersonValues}
+                    setValues={setEditingPersonValues}
+                    onSubmit={guardarEdicionPersona}
+                    onCancel={() => setShowEditPersonModal(false)}
+                  />
                 )}
               </>
             )}
-          </ModalSimple>
-        )}
-        {/* Modal Persona */}
-        {showPersonModal && (
-          <Modal
-            title="Agregar Persona"
-            onClose={() => setShowPersonModal(false)}
-            onSubmit={savePerson}
-          >
-            <input
-              placeholder="Nombre"
-              value={newPerson.nombre}
-              onChange={(e) =>
-                setNewPerson({ ...newPerson, nombre: e.target.value })
-              }
-            />
-            <input
-              placeholder="Apellido"
-              value={newPerson.apellido}
-              onChange={(e) =>
-                setNewPerson({ ...newPerson, apellido: e.target.value })
-              }
-            />
-            <input
-              placeholder="Fecha nacimiento (YYYY-MM-DD)"
-              value={newPerson.fecha}
-              onChange={(e) =>
-                setNewPerson({ ...newPerson, fecha: e.target.value })
-              }
-            />
-          </Modal>
-        )}
-        {/* Modal Relación */}
-        {showRelationModal && (
-          <Modal
-            title="Agregar Relación"
-            onClose={() => setShowRelationModal(false)}
-            onSubmit={saveRelation}
-          >
-            <select
-              value={newRelation.tipo}
-              onChange={(e) =>
-                setNewRelation({ ...newRelation, tipo: e.target.value })
-              }
-            >
-              <option value="padre-hijo">Padre - Hijo</option>
-              <option value="madre-hijo">Madre - Hijo</option>
-            </select>
-            <input
-              placeholder="ID Padre/Madre"
-              value={newRelation.persona1Id}
-              onChange={(e) =>
-                setNewRelation({ ...newRelation, persona1Id: e.target.value })
-              }
-            />
-            <input
-              placeholder="ID Hijo"
-              value={newRelation.persona2Id}
-              onChange={(e) =>
-                setNewRelation({ ...newRelation, persona2Id: e.target.value })
-              }
-            />
-          </Modal>
-        )}
-        {modoFoco && (
-          <div
-            className="sidebar"
-            style={{
-              position: "absolute",
-              right: 0,
-              top: 0,
-              width: "200px",
-              background: "#f0f0f0",
-              height: "100vh",
-              overflowY: "auto",
-              padding: "10px",
-            }}
-          >
-            <h3>Elegir foco</h3>
-            {personasData.map((p) => (
-              <div
-                key={p.id}
-                style={{ cursor: "pointer", marginBottom: "5px" }}
-                onClick={() => setFocoId(p.id)}
-              >
-                {p.nombre} {p.apellido}
-              </div>
-            ))}
-          </div>
+          </Sidebar>
         )}
       </div>
     </ReactFlowProvider>

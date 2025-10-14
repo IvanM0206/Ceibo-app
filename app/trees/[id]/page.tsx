@@ -96,12 +96,6 @@ export default function TreeViewPage({
                   <Download className="h-4 w-4 mr-2" />
                   Export
                 </Button>
-                <Button size="sm" asChild>
-                  <Link href={`/trees/${id}/edit`}>
-                    <Edit className="h-4 w-4 mr-2 text-white" />
-                    Edit Tree
-                  </Link>
-                </Button>
               </div>
             </div>
           </div>
@@ -117,6 +111,7 @@ export default function TreeViewPage({
               </div>
 
               {/* Sidebar */}
+              {/*
               <div className="w-80 border-l border-border bg-card p-6 overflow-y-auto">
                 <Card>
                   <CardHeader>
@@ -175,9 +170,10 @@ export default function TreeViewPage({
                       </Button>
                     </div>
                   </CardContent>
-                </Card>
+                </Card>*/}
 
                 {/* Legend */}
+                {/*
                 <Card className="mt-6">
                   <CardHeader>
                     <CardTitle>Legend</CardTitle>
@@ -205,7 +201,7 @@ export default function TreeViewPage({
                     </div>
                   </CardContent>
                 </Card>
-              </div>
+              </div>*/}
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center">
