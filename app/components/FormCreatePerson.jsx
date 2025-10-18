@@ -17,7 +17,7 @@ export default function FormCreatePerson({
       <input
         type="text"
         placeholder="Nombre"
-        value={values.nombre || ""}
+        value={values.nombre || undefined}
         onChange={(e) => setValues({ ...values, nombre: e.target.value })}
         style={{
           padding: 6,
@@ -29,7 +29,7 @@ export default function FormCreatePerson({
       <input
         type="text"
         placeholder="Apellido"
-        value={values.apellido || ""}
+        value={values.apellido || undefined}
         onChange={(e) => setValues({ ...values, apellido: e.target.value })}
         style={{
           padding: 6,
@@ -41,7 +41,7 @@ export default function FormCreatePerson({
       <input
         type="date"
         placeholder="Fecha de nacimiento"
-        value={values.fechaNacimiento || ""}
+        value={values.fechaNacimiento || undefined}
         onChange={(e) =>
           setValues({ ...values, fechaNacimiento: e.target.value })
         }
@@ -53,8 +53,8 @@ export default function FormCreatePerson({
       />
 
       <select
-        value={values.sexo || ""}
-        onChange={(e) => setValues({ ...values, sexo: e.target.value })}
+        value={values.genero || undefined}
+        onChange={(e) => setValues({ ...values, genero: e.target.value })}
         style={{
           padding: 6,
           borderRadius: 4,
@@ -62,9 +62,9 @@ export default function FormCreatePerson({
         }}
       >
         <option value="">Seleccionar sexo</option>
-        <option value="M">Masculino</option>
-        <option value="F">Femenino</option>
-        <option value="Otro">Otro</option>
+        <option value="Male">Masculino</option>
+        <option value="Female">Femenino</option>
+        <option value="Other">Otro</option>
       </select>
 
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>

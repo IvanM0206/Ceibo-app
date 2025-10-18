@@ -37,4 +37,16 @@ router.post("/search", async (req, res) => {
   }
 });
 
+router.put("/modify", async (req, res) => {
+  try{
+    const data = await supabase.from("people").update(req.body).eq('id', req.body.id).select();
+    console.log("data", data);
+    res.json(data);
+  }
+  catch(err){
+    console.error("Error in /modify:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+})
+
 export default router;

@@ -10,85 +10,12 @@ import Link from "next/link"
 interface SearchResultsProps {
   filters: any
   hasSearched: boolean
+  results: any[] // 👈 acá recibís los resultados reales desde afuera
 }
 
-// Mock search results
-const mockResults = [
-  {
-    id: "550e8400-e29b-41d4-a716-446655440001",
-    firstName: "John",
-    lastName: "Smith",
-    gender: "Male",
-    birthDate: "1920-05-15",
-    birthPlace: "New York, NY",
-    deathDate: "1995-12-03",
-    deathPlace: "Boston, MA",
-    isLiving: false,
-    treeName: "Smith Family Tree",
-    treeId: "660e8400-e29b-41d4-a716-446655440001",
-    matchScore: 95,
-    matchReasons: ["Exact name match", "Birth place match"],
-  },
-  {
-    id: "550e8400-e29b-41d4-a716-446655440003",
-    firstName: "Robert",
-    lastName: "Smith",
-    gender: "Male",
-    birthDate: "1950-03-10",
-    birthPlace: "Boston, MA",
-    isLiving: true,
-    treeName: "Smith Family Tree",
-    treeId: "660e8400-e29b-41d4-a716-446655440001",
-    matchScore: 87,
-    matchReasons: ["Last name match", "Birth place match"],
-  },
-  {
-    id: "550e8400-e29b-41d4-a716-446655440005",
-    firstName: "Michael",
-    lastName: "Smith",
-    gender: "Male",
-    birthDate: "1975-07-20",
-    birthPlace: "Boston, MA",
-    isLiving: true,
-    treeName: "Smith Family Tree",
-    treeId: "660e8400-e29b-41d4-a716-446655440001",
-    matchScore: 82,
-    matchReasons: ["Last name match", "Birth place match"],
-  },
-  {
-    id: "550e8400-e29b-41d4-a716-446655440002",
-    firstName: "Mary",
-    lastName: "Johnson",
-    gender: "Female",
-    birthDate: "1925-08-22",
-    birthPlace: "Boston, MA",
-    deathDate: "2010-03-18",
-    deathPlace: "Boston, MA",
-    isLiving: false,
-    treeName: "Johnson Family Tree",
-    treeId: "660e8400-e29b-41d4-a716-446655440002",
-    matchScore: 78,
-    matchReasons: ["Birth place match"],
-  },
-]
-
-export function SearchResults({ filters, hasSearched }: SearchResultsProps) {
-  const filteredResults = hasSearched ? mockResults : []
-
-  if (!hasSearched) {
-    return (
-      <Card className="text-center py-12">
-        <CardContent>
-          <Search className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-          <CardTitle className="mb-2">Ready to Search</CardTitle>
-          <p className="text-muted-foreground">
-            Use the filters on the left to search for people across your family trees. You can search by name, dates,
-            places, and other criteria.
-          </p>
-        </CardContent>
-      </Card>
-    )
-  }
+export function SearchResults({ filters, hasSearched, results }: SearchResultsProps) {
+  // ✅ Si ya buscó, usamos los resultados reales; si no, no mostramos nada
+  const filteredResults = hasSearched ? results : []
 
   return (
     <div className="space-y-6">
@@ -150,47 +77,53 @@ export function SearchResults({ filters, hasSearched }: SearchResultsProps) {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <h3 className="text-lg font-semibold text-foreground">
-                        {person.firstName} {person.lastName}
+                        {person.first_name} {person.last_name}
                       </h3>
-                      <Badge variant={person.isLiving ? "default" : "secondary"}>
+                      <Badge variant={person.is_living ? "default" : "secondary"}>
                         {person.isLiving ? "Living" : "Deceased"}
                       </Badge>
-                      <Badge variant="outline">{person.gender}</Badge>
-                      <div className="flex items-center gap-1">
-                        <div className="w-2 h-2 bg-primary rounded-full"></div>
-                        <span className="text-xs text-muted-foreground">{person.matchScore}% match</span>
-                      </div>
+                      {person.gender && <Badge variant="outline">{person.gender}</Badge>}
+                      {person.matchScore && (
+                        <div className="flex items-center gap-1">
+                          <div className="w-2 h-2 bg-primary rounded-full"></div>
+                          <span className="text-xs text-muted-foreground">{person.matchScore}% match</span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="space-y-2 mb-3">
-                      {person.birthDate && (
+                      {person.birth_date && (
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <Calendar className="h-4 w-4" />
-                          <span>Born: {new Date(person.birthDate).toLocaleDateString()}</span>
-                          {person.birthPlace && <span>in {person.birthPlace}</span>}
+                          <span>Born: {new Date(person.birth_date).toLocaleDateString()}</span>
+                          {person.birth_place && <span>in {person.birth_place}</span>}
                         </div>
                       )}
-                      {person.deathDate && (
+                      {person.death_date && (
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <Calendar className="h-4 w-4" />
-                          <span>Died: {new Date(person.deathDate).toLocaleDateString()}</span>
-                          {person.deathPlace && <span>in {person.deathPlace}</span>}
+                          <span>Died: {new Date(person.death_date).toLocaleDateString()}</span>
+                          {person.death_place && <span>in {person.death_place}</span>}
                         </div>
                       )}
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <TreePine className="h-4 w-4" />
-                        <span>From: {person.treeName}</span>
-                      </div>
+                      {person.treeName && (
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <TreePine className="h-4 w-4" />
+                          <span>From: {person.treeName}</span>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="text-xs text-muted-foreground">Match reasons:</span>
-                      {person.matchReasons.map((reason, index) => (
-                        <Badge key={index} variant="outline" className="text-xs">
-                          {reason}
-                        </Badge>
-                      ))}
-                    </div>
+                    {person.matchReasons && person.matchReasons.length > 0 && (
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className="text-xs text-muted-foreground">Match reasons:</span>
+                        {person.matchReasons.map((reason: string, index: number) => (
+                          <Badge key={index} variant="outline" className="text-xs">
+                            {reason}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -201,12 +134,14 @@ export function SearchResults({ filters, hasSearched }: SearchResultsProps) {
                       View
                     </Link>
                   </Button>
-                  <Button size="sm" variant="outline" asChild>
-                    <Link href={`/trees/${person.treeId}`}>
-                      <TreePine className="h-3 w-3 mr-1" />
-                      Tree
-                    </Link>
-                  </Button>
+                  {person.treeId && (
+                    <Button size="sm" variant="outline" asChild>
+                      <Link href={`/trees/${person.treeId}`}>
+                        <TreePine className="h-3 w-3 mr-1" />
+                        Tree
+                      </Link>
+                    </Button>
+                  )}
                 </div>
               </div>
             </CardContent>
@@ -226,27 +161,6 @@ export function SearchResults({ filters, hasSearched }: SearchResultsProps) {
             <Button variant="outline" className="bg-transparent">
               Clear All Filters
             </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Pagination */}
-      {filteredResults.length > 0 && (
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
-                Showing {filteredResults.length} of {filteredResults.length} results
-              </p>
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" disabled className="bg-transparent">
-                  Previous
-                </Button>
-                <Button variant="outline" size="sm" disabled className="bg-transparent">
-                  Next
-                </Button>
-              </div>
-            </div>
           </CardContent>
         </Card>
       )}

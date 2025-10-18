@@ -24,6 +24,7 @@ import { getTreePeople } from "../services/get-trees";
 import { getTreeRelationships } from "../services/get-relationships";
 import { createPeople } from "../services/add-people";
 import { addTreeMemberships } from "../services/add-people-to-tree";
+import { modifyPerson } from "../services/modify-person";
 
 // --- helpers (tu código adaptado) ---
 function generarPosiciones(personas, relaciones) {
@@ -180,7 +181,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
   // Nodo foco
   nodes.push({
     id: foco.id,
-    data: { label: `${foco.id}: ${foco.nombre} ${foco.apellido}` },
+    data: { label: `${foco.nombre} ${foco.apellido}` },
     position: { x: 300, y: 300 },
   });
 
@@ -188,7 +189,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
   padres.forEach((p, i) => {
     nodes.push({
       id: p.id,
-      data: { label: `${p.id}: ${p.nombre} ${p.apellido}` },
+      data: { label: `${p.nombre} ${p.apellido}` },
       position: { x: 200 + i * 200, y: 100 },
     });
     edges.push({
@@ -204,7 +205,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
   hijos.forEach((h, i) => {
     nodes.push({
       id: h.id,
-      data: { label: `${h.id}: ${h.nombre} ${h.apellido}` },
+      data: { label: `${h.nombre} ${h.apellido}` },
       position: { x: 200 + i * 200, y: 500 },
     });
     edges.push({
@@ -221,7 +222,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
     const offset = (i + 1) * 200;
     nodes.push({
       id: h.id,
-      data: { label: `${h.id}: ${h.nombre} ${h.apellido}` },
+      data: { label: `${h.nombre} ${h.apellido}` },
       position: { x: 300 + offset, y: 300 },
     });
 
@@ -248,7 +249,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
     const offset = (i + 1) * 200;
     nodes.push({
       id: c.id,
-      data: { label: `${c.id}: ${c.nombre} ${c.apellido}` },
+      data: { label: `${c.nombre} ${c.apellido}` },
       position: { x: 300 - offset, y: 300 },
     });
 
@@ -270,7 +271,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
   sinRelaciones.forEach((p, i) => {
     nodes.push({
       id: p.id,
-      data: { label: `${p.id}: ${p.nombre} ${p.apellido}` },
+      data: { label: `${p.nombre} ${p.apellido}` },
       position: { x: 50, y: 100 + i * 150 },
     });
   });
@@ -308,9 +309,10 @@ export default function TreeGraph({ treeId }) {
 
   // editar persona en sidebar
   const [editingPersonValues, setEditingPersonValues] = useState({
-    nombre: "",
-    apellido: "",
-    fechaNacimiento: "",
+    nombre: undefined,
+    apellido: undefined,
+    fechaNacimiento: undefined,
+    genero: undefined
   });
   const [showRelationEditor, setShowRelationEditor] = useState(false);
   const [selectedRelation, setSelectedRelation] = useState(null);
@@ -346,9 +348,7 @@ export default function TreeGraph({ treeId }) {
         const newNodes = data.personas.map((p) => ({
           id: String(p.id),
           data: {
-            label: `${p.id}: ${p.nombre} ${p.apellido} (${
-              p.fechaNacimiento || "?"
-            })`,
+            label: `${p.nombre} ${p.apellido}`,
           },
           position: posiciones[p.id] || { x: Math.random() * 600, y: Math.random() * 400 },
         }));
@@ -400,9 +400,10 @@ export default function TreeGraph({ treeId }) {
     // actualizar editing values
     const p = personasMap[id];
     setEditingPersonValues({
-      nombre: p?.nombre || "",
-      apellido: p?.apellido || "",
-      fechaNacimiento: p?.fechaNacimiento || "",
+      nombre: p?.nombre || undefined,
+      apellido: p?.apellido || undefined,
+      fechaNacimiento: p?.fechaNacimiento || undefined,
+      genero: p?.genero || undefined
     });
   }
 
@@ -521,21 +522,55 @@ export default function TreeGraph({ treeId }) {
   // guardar edición persona (sidebar)
   function guardarEdicionPersona() {
     if (!focusedPerson) return;
-    setPersonasData((prev) =>
-      prev.map((p) =>
+
+    const payload = {
+      id: String(focusedPerson),
+      first_name: editingPersonValues.nombre,
+      last_name: editingPersonValues.apellido,
+      birth_date: editingPersonValues.fechaNacimiento,
+      gender: editingPersonValues.genero
+    };
+
+    // borrar campos cuyo valor sea exactamente null
+    Object.keys(payload).forEach((key) => {
+      if (payload[key] === undefined) delete payload[key];
+    });
+
+    // Llamado a la función que se encargará de persistir en la base de datos.
+    // Implementa `updatePerson(personId, payload)` en tus services.
+    modifyPerson(payload)
+      .then((updatedPerson) => {
+      const personToUse = updatedPerson || { id: String(focusedPerson), ...payload };
+
+      // actualizar estado local con la respuesta del servidor (o con el payload si no devuelve)
+      setPersonasData((prev) =>
+        prev.map((p) =>
         String(p.id) === String(focusedPerson)
-          ? { ...p, nombre: editingPersonValues.nombre, apellido: editingPersonValues.apellido, fechaNacimiento: editingPersonValues.fechaNacimiento }
+          ? { ...p, ...personToUse }
           : p
-      )
-    );
-    // actualizar nodo label
-    setNodes((prev) =>
-      prev.map((n) =>
-        n.id === String(focusedPerson)
-          ? { ...n, data: { label: `${focusedPerson}: ${editingPersonValues.nombre} ${editingPersonValues.apellido} (${editingPersonValues.fechaNacimiento || "?"})` } }
+        )
+      );
+
+      // actualizar nodo label
+      setNodes((prev) =>
+        prev.map((n) =>
+        String(n.id) === String(focusedPerson)
+          ? {
+            ...n,
+            data: {
+            label: `${personToUse.nombre} ${personToUse.apellido}`,
+            },
+          }
           : n
-      )
-    );
+        )
+      );
+
+      setShowEditPersonModal(false);
+      })
+      .catch((err) => {
+      console.error("Error updating person:", err);
+      alert("No se pudo guardar la persona.");
+      });
   }
 
   // cuando clickeás otra persona en modo foco, cambia el foco
@@ -544,9 +579,10 @@ export default function TreeGraph({ treeId }) {
     // actualizar editing values
     const p = personasMap[String(targetId)];
     setEditingPersonValues({
-      nombre: p?.nombre || "",
-      apellido: p?.apellido || "",
-      fechaNacimiento: p?.fechaNacimiento || "",
+      nombre: p?.nombre || undefined,
+      apellido: p?.apellido || undefined,
+      fechaNacimiento: p?.fechaNacimiento || undefined,
+      genero: p?.genero || undefined
     });
   }
 
@@ -568,7 +604,7 @@ export default function TreeGraph({ treeId }) {
             const posiciones = generarPosiciones(personas, relaciones);
             const newNodes = personas.map((p) => ({
               id: String(p.id),
-              data: { label: `${p.id}: ${p.nombre} ${p.apellido} (${p.fechaNacimiento || "?"})` },
+              data: { label: `${p.nombre} ${p.apellido}` },
               position: posiciones[p.id] || { x: 0, y: 0 },
             }));
             const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };

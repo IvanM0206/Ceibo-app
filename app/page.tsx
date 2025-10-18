@@ -48,7 +48,6 @@ export default function HomePage() {
               <Link href="/trees/new">Create New Tree</Link>
             </Button>
             <Button size="lg" variant="outline" className="text-lg px-8 bg-transparent" asChild>
-              <Link href="/demo">View Demo Tree</Link>
             </Button>
           </div>
         </div>

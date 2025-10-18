@@ -42,19 +42,23 @@ export default function SearchPage() {
     gender: "any",
     isLiving: "any"
   })
-  const [hasSearched, setHasSearched] = useState(false)
-  const [showAdvanced, setShowAdvanced] = useState(false)
+  const [hasSearched, setHasSearched] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [searchResults, setSearchResults] = useState([]);
 
   const handleFilterChange = (key: keyof SearchFilters, value: string | string[]) => {
     setFilters((prev) => ({ ...prev, [key]: value }))
   }
 
   const handleSearch = async () => {
-    setHasSearched(true)
-    console.log("Searching with filters:", filters)
+    setHasSearched(true);
+    console.log("Searching with filters:", filters);
     try {
+      setIsLoading(true);
       const data = await searchPeople(filters);
-      console.log(data);
+      setSearchResults(data);
+      setIsLoading(false);
     } catch (err) {
       console.error(err);
     }
@@ -272,10 +276,33 @@ export default function SearchPage() {
             </Card>
 
             {/* Results */}
-            {hasSearched && (
+            {hasSearched && !isLoading && (
               <div className="mt-6">
-                <SearchResults filters={filters} hasSearched={hasSearched} />
+                <SearchResults filters={filters} hasSearched={hasSearched} results={searchResults} />
               </div>
+            )}
+
+            {isLoading && (
+              <div className="flex flex-col items-center justify-center py-10 text-center">
+                <div className="relative w-10 h-10">
+                  <div className="absolute inset-0 rounded-full border-4 border-primary/30"></div>
+                  <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
+                </div>
+                <p className="mt-4 text-sm text-muted-foreground">Loading...</p>
+              </div>
+            )}
+
+            {!hasSearched && (
+              <Card className="text-center py-12">
+                <CardContent>
+                  <Search className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+                  <CardTitle className="mb-2">Ready to Search</CardTitle>
+                  <p className="text-muted-foreground">
+                    Use the filters on the top to search for people across our database. You can search by name, dates,
+                    places, and other criteria.
+                  </p>
+                </CardContent>
+              </Card>
             )}
           </div>
         )}
