@@ -10,6 +10,6 @@ export async function getTreeRelationships(treeId: string) {
     body: JSON.stringify({ treeId }),
   });
 
-  if (!res.ok) throw new Error("Error al obtener personas");
+  if (!res.ok) throw new Error("Error al obtener relaciones");
   return res.json();
 }

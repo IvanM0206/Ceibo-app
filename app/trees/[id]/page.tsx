@@ -9,6 +9,7 @@ import { StrictMode, use } from "react";
 import TreeGraph from "../../components/TreeGraph.jsx";
 import { useState, useEffect } from "react";
 import { getTreeData } from "../../services/get-trees";
+import Loading from "@/app/components/Loading";
 
 export default function TreeViewPage({
   params,
@@ -205,7 +206,7 @@ export default function TreeViewPage({
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center">
-              <p className="text-muted-foreground">Loading tree data...</p>
+              <Loading></Loading>
             </div>
           )}
         </div>

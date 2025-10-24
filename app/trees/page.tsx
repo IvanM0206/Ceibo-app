@@ -7,6 +7,7 @@ import { Plus, TreePine, Eye } from "lucide-react"
 import Link from "next/link"
 import { fetchTrees } from "../services/get-trees"
 import { useEffect, useState } from "react"
+import Loading from "../components/Loading"
 
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleDateString("es-ES"); 
@@ -117,7 +118,8 @@ export default function TreesPage() {
 
         {/* Empty State */}
         {trees.length === 0 && (
-          <Card className="text-center py-12">
+          <Loading></Loading>
+          /*<Card className="text-center py-12">
             <CardContent>
               <TreePine className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
               <CardTitle className="mb-2">No Family Trees Found</CardTitle>
@@ -128,7 +130,7 @@ export default function TreesPage() {
                 <Link className="text-white" href="/trees/new">Create First Tree</Link>
               </Button>
             </CardContent>
-          </Card>
+          </Card>*/
         )}
       </div>
     </div>

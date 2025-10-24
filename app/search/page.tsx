@@ -14,6 +14,7 @@ import { SavedSearches } from "@/components/saved-searches"
 import { Search, Filter, BookmarkPlus, ArrowLeft, ChevronDown } from "lucide-react"
 import Link from "next/link"
 import { searchPeople } from "../services/get-people"
+import Loading from "../components/Loading"
 
 interface SearchFilters {
   firstName?: string
@@ -283,13 +284,7 @@ export default function SearchPage() {
             )}
 
             {isLoading && (
-              <div className="flex flex-col items-center justify-center py-10 text-center">
-                <div className="relative w-10 h-10">
-                  <div className="absolute inset-0 rounded-full border-4 border-primary/30"></div>
-                  <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
-                </div>
-                <p className="mt-4 text-sm text-muted-foreground">Loading...</p>
-              </div>
+              <Loading></Loading>
             )}
 
             {!hasSearched && (

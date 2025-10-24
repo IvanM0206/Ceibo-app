@@ -3,7 +3,7 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 // GET árboles
 export async function fetchTrees() {
   const res = await fetch(`${API_URL}/trees`);
-  if (!res.ok) throw new Error("Error al obtener personas");
+  if (!res.ok) throw new Error("Error al obtener árboles");
   return res.json();
 }
 
@@ -18,7 +18,7 @@ export async function getTreeData(treeId: string) {
     body: JSON.stringify({ treeId }),
   });
 
-  if (!res.ok) throw new Error("Error al obtener personas");
+  if (!res.ok) throw new Error("Error al obtener data del árbol");
   return res.json();
 }
 

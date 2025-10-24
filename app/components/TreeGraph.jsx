@@ -1,6 +1,6 @@
 // TreeGraph.jsx
 import React, { useEffect, useState, useRef, useMemo } from "react";
-import '@fortawesome/fontawesome-free/css/all.min.css';
+import "@fortawesome/fontawesome-free/css/all.min.css";
 
 import FormCreatePerson from "../components/FormCreatePerson";
 import Sidebar from "../components/Sidebar";
@@ -25,6 +25,8 @@ import { getTreeRelationships } from "../services/get-relationships";
 import { createPeople } from "../services/add-people";
 import { addTreeMemberships } from "../services/add-people-to-tree";
 import { modifyPerson } from "../services/modify-person";
+import { addRelationship } from "../services/add-relationships";
+import { deleteRelationship } from "../services/delete-relationship";
 
 // --- helpers (tu código adaptado) ---
 function generarPosiciones(personas, relaciones) {
@@ -123,7 +125,8 @@ function obtenerHermanos(foco, personas, relaciones) {
 function obtenerConyuges(foco, personas, relaciones) {
   const hijos = relaciones
     .filter(
-      (r) => r.tipo?.includes("hijo") && String(r.persona1Id) === String(foco.id)
+      (r) =>
+        r.tipo?.includes("hijo") && String(r.persona1Id) === String(foco.id)
     )
     .map((r) => personas.find((p) => String(p.id) === String(r.persona2Id)))
     .filter(Boolean);
@@ -298,9 +301,20 @@ export default function TreeGraph({ treeId }) {
   const [showCreatePersonModal, setShowCreatePersonModal] = useState(false);
   const [showEditPersonModal, setShowEditPersonModal] = useState(false);
   const [createPersonValues, setCreatePersonValues] = useState({
-    nombre: "",
-    apellido: "",
-    fecha: "",
+    firstName: "",
+    middleName: "",
+    lastName: "",
+    birthDate: "",
+    gender: "",
+    birthPlace: "",
+    deathDate: "",
+    deathPlace: "",
+    isLiving: false,
+    notes: "",
+    residencePlace: "",
+    academicLevel: "",
+    occupation: "",
+    maidenName: "",
   });
   const [relationToCreate, setRelationToCreate] = useState(null); // { tipo, basePersonId }
 
@@ -309,10 +323,19 @@ export default function TreeGraph({ treeId }) {
 
   // editar persona en sidebar
   const [editingPersonValues, setEditingPersonValues] = useState({
-    nombre: undefined,
-    apellido: undefined,
-    fechaNacimiento: undefined,
-    genero: undefined
+    firstName: undefined,
+    middleName: undefined,
+    lastName: undefined,
+    birthDate: undefined,
+    gender: undefined,
+    birthPlace: undefined,
+    deathDate: undefined,
+    deathPlace: undefined,
+    isLiving: undefined,
+    notes: undefined,
+    residencePlace: undefined,
+    academicLevel: undefined,
+    maidenName: undefined,
   });
   const [showRelationEditor, setShowRelationEditor] = useState(false);
   const [selectedRelation, setSelectedRelation] = useState(null);
@@ -350,7 +373,10 @@ export default function TreeGraph({ treeId }) {
           data: {
             label: `${p.nombre} ${p.apellido}`,
           },
-          position: posiciones[p.id] || { x: Math.random() * 600, y: Math.random() * 400 },
+          position: posiciones[p.id] || {
+            x: Math.random() * 600,
+            y: Math.random() * 400,
+          },
         }));
 
         const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
@@ -400,10 +426,19 @@ export default function TreeGraph({ treeId }) {
     // actualizar editing values
     const p = personasMap[id];
     setEditingPersonValues({
-      nombre: p?.nombre || undefined,
-      apellido: p?.apellido || undefined,
-      fechaNacimiento: p?.fechaNacimiento || undefined,
-      genero: p?.genero || undefined
+      firstName: p?.firstName || undefined,
+      middleName: p?.middleName || undefined,
+      lastName: p?.lastName || undefined,
+      birthDate: p?.birthDate || undefined,
+      gender: p?.gender || undefined,
+      birthPlace: p?.birthPlace || undefined,
+      deathDate: p?.deathDate || undefined,
+      deathPlace: p?.deathPlace || undefined,
+      isLiving: p?.isLiving || false,
+      notes: p?.notes || undefined,
+      residencePlace: p?.residencePlace || undefined,
+      academicLevel: p?.academicLevel || undefined,
+      maidenName: p?.maidenName || undefined,
     });
   }
 
@@ -442,15 +477,47 @@ export default function TreeGraph({ treeId }) {
   const handleCreatePersonAndLink = async () => {
     try {
       const payload = {
-        firstName: createPersonValues.nombre,
-        lastName: createPersonValues.apellido,
-        birthDate: createPersonValues.fecha || null,
-        gender: null,
+        first_name: createPersonValues.firstName,
+        middle_name: createPersonValues.middleName,
+        last_name: createPersonValues.lastName,
+        birth_date: createPersonValues.birthDate,
+        gender: createPersonValues.gender,
+        birth_place: createPersonValues.birthPlace,
+        death_date: createPersonValues.deathDate,
+        death_place: createPersonValues.deathPlace,
+        is_living: createPersonValues.isLiving,
+        notes: createPersonValues.notes,
+        residence_place: createPersonValues.residencePlace,
+        academic_level: createPersonValues.academicLevel,
+        occupation: createPersonValues.occupation,
+        maiden_name: createPersonValues.maidenName,
       };
+
+      const { tipo, basePersonId } = relationToCreate;
+
       const personasCreadas = await createPeople([payload]);
       const personaCreada = personasCreadas[0];
       // agregar membership
+
       await addTreeMemberships([{ personId: personaCreada.id }], treeId);
+
+      if (tipo == "hijo") {
+        await addRelationship([
+          {
+            personOneId: basePersonId,
+            personTwoId: personaCreada.id,
+            relationshipType: tipo,
+          },
+        ]);
+      } else {
+        await addRelationship([
+          {
+            personOneId: personaCreada.id,
+            personTwoId: basePersonId,
+            relationshipType: tipo,
+          },
+        ]);
+      }
 
       // actualizar estado local
       const nuevaPersona = {
@@ -476,7 +543,22 @@ export default function TreeGraph({ treeId }) {
       }
 
       setShowCreatePersonModal(false);
-      setCreatePersonValues({ nombre: "", apellido: "", fecha: "" });
+      setCreatePersonValues({
+        firstName: "",
+        middleName: "",
+        lastName: "",
+        birthDate: "",
+        gender: "",
+        birthPlace: "",
+        deathDate: "",
+        deathPlace: "",
+        isLiving: false,
+        notes: "",
+        residencePlace: "",
+        academicLevel: "",
+        occupation: "",
+        maidenName: "",
+      });
       setRelationToCreate(null);
 
       // re-ordenar
@@ -489,12 +571,24 @@ export default function TreeGraph({ treeId }) {
 
   // eliminar persona localmente (y relaciones asociadas)
   function eliminarPersonaLocal(personId) {
-    setPersonasData((prev) => prev.filter((p) => String(p.id) !== String(personId)));
+    setPersonasData((prev) =>
+      prev.filter((p) => String(p.id) !== String(personId))
+    );
     setRelacionesData((prev) =>
-      prev.filter((r) => !(String(r.persona1Id) === String(personId) || String(r.persona2Id) === String(personId)))
+      prev.filter(
+        (r) =>
+          !(
+            String(r.persona1Id) === String(personId) ||
+            String(r.persona2Id) === String(personId)
+          )
+      )
     );
     setNodes((prev) => prev.filter((n) => String(n.id) !== String(personId)));
-    setEdges((prev) => prev.filter((e) => e.source !== String(personId) && e.target !== String(personId)));
+    setEdges((prev) =>
+      prev.filter(
+        (e) => e.source !== String(personId) && e.target !== String(personId)
+      )
+    );
 
     if (focusedPerson === String(personId)) {
       setShowSidebar(false);
@@ -505,7 +599,10 @@ export default function TreeGraph({ treeId }) {
   }
 
   // eliminar relación localmente
-  function eliminarRelacionLocal(rel) {
+  async function eliminarRelacionLocal(rel) {
+    console.log("rel", rel);
+    await deleteRelationship(rel);
+
     setRelacionesData((prev) =>
       prev.filter(
         (r) =>
@@ -525,10 +622,20 @@ export default function TreeGraph({ treeId }) {
 
     const payload = {
       id: String(focusedPerson),
-      first_name: editingPersonValues.nombre,
-      last_name: editingPersonValues.apellido,
-      birth_date: editingPersonValues.fechaNacimiento,
-      gender: editingPersonValues.genero
+      first_name: editingPersonValues.firstName,
+      middle_name: editingPersonValues.middleName,
+      last_name: editingPersonValues.lastName,
+      birth_date: editingPersonValues.birthDate,
+      gender: editingPersonValues.gender,
+      birth_place: editingPersonValues.birthPlace,
+      death_date: editingPersonValues.deathDate,
+      death_place: editingPersonValues.deathPlace,
+      is_living: editingPersonValues.isLiving,
+      notes: editingPersonValues.notes,
+      residence_place: editingPersonValues.residencePlace,
+      academic_level: editingPersonValues.academicLevel,
+      occupation: editingPersonValues.occupation,
+      maiden_name: editingPersonValues.maidenName,
     };
 
     // borrar campos cuyo valor sea exactamente null
@@ -540,36 +647,40 @@ export default function TreeGraph({ treeId }) {
     // Implementa `updatePerson(personId, payload)` en tus services.
     modifyPerson(payload)
       .then((updatedPerson) => {
-      const personToUse = updatedPerson || { id: String(focusedPerson), ...payload };
+        console.log(updatedPerson);
+        const personToUse = updatedPerson || {
+          id: String(focusedPerson),
+          ...payload,
+        };
 
-      // actualizar estado local con la respuesta del servidor (o con el payload si no devuelve)
-      setPersonasData((prev) =>
-        prev.map((p) =>
-        String(p.id) === String(focusedPerson)
-          ? { ...p, ...personToUse }
-          : p
-        )
-      );
+        // actualizar estado local con la respuesta del servidor (o con el payload si no devuelve)
+        setPersonasData((prev) =>
+          prev.map((p) =>
+            String(p.id) === String(focusedPerson)
+              ? { ...p, ...personToUse }
+              : p
+          )
+        );
 
-      // actualizar nodo label
-      setNodes((prev) =>
-        prev.map((n) =>
-        String(n.id) === String(focusedPerson)
-          ? {
-            ...n,
-            data: {
-            label: `${personToUse.nombre} ${personToUse.apellido}`,
-            },
-          }
-          : n
-        )
-      );
+        // actualizar nodo label
+        setNodes((prev) =>
+          prev.map((n) =>
+            String(n.id) === String(focusedPerson)
+              ? {
+                  ...n,
+                  data: {
+                    label: `${personToUse.first_name} ${personToUse.last_name}`,
+                  },
+                }
+              : n
+          )
+        );
 
-      setShowEditPersonModal(false);
+        setShowEditPersonModal(false);
       })
       .catch((err) => {
-      console.error("Error updating person:", err);
-      alert("No se pudo guardar la persona.");
+        console.error("Error updating person:", err);
+        alert("No se pudo guardar la persona.");
       });
   }
 
@@ -579,103 +690,154 @@ export default function TreeGraph({ treeId }) {
     // actualizar editing values
     const p = personasMap[String(targetId)];
     setEditingPersonValues({
-      nombre: p?.nombre || undefined,
-      apellido: p?.apellido || undefined,
-      fechaNacimiento: p?.fechaNacimiento || undefined,
-      genero: p?.genero || undefined
+      firstName: p?.firstName || undefined,
+      middleName: p?.middleName || undefined,
+      lastName: p?.lastName || undefined,
+      birthDate: p?.birthDate || undefined,
+      gender: p?.gender || undefined,
+      birthPlace: p?.birthPlace || undefined,
+      deathDate: p?.deathDate || undefined,
+      deathPlace: p?.deathPlace || undefined,
+      isLiving: p?.isLiving || false,
+      notes: p?.notes || undefined,
+      residencePlace: p?.residencePlace || undefined,
+      academicLevel: p?.academicLevel || undefined,
+      occupation: p?.occupation || undefined,
+      maidenName: p?.maidenName || undefined,
     });
   }
 
   // --- renderizado ---
   return (
     <ReactFlowProvider>
-      <div className="h-full w-full relative" ref={wrapperRef} style={{ height: "100vh" }}>
+      <div
+        className="h-full w-full relative"
+        ref={wrapperRef}
+        style={{ height: "100vh" }}
+      >
         {/* Input file solo si no hay nodos (igual que antes) */}
-        {nodes.length === 0 && <input type="file" accept=".ged" onChange={(e) => {
-          const file = e.target.files[0];
-          if (!file) return;
-          if (nodes.length > 0) {
-            alert("Ya hay personas cargadas. Limpia antes de cargar otro GEDCOM.");
-            return;
-          }
-          leerGedcom(file, (personas, relaciones) => {
-            setPersonasData(personas);
-            setRelacionesData(relaciones);
-            const posiciones = generarPosiciones(personas, relaciones);
-            const newNodes = personas.map((p) => ({
-              id: String(p.id),
-              data: { label: `${p.nombre} ${p.apellido}` },
-              position: posiciones[p.id] || { x: 0, y: 0 },
-            }));
-            const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
-            const newEdges = relaciones.map((r, index) => ({
-              id: `e${index}`,
-              source: r.persona1Id,
-              target: r.persona2Id,
-              style: { stroke: colorMap[r.tipo] || "black" },
-              type: "straight",
-            }));
-            setNodes(newNodes);
-            setEdges(newEdges);
-          });
-        }} />}
+        {nodes.length === 0 && (
+          <input
+            type="file"
+            accept=".ged"
+            onChange={(e) => {
+              const file = e.target.files[0];
+              if (!file) return;
+              if (nodes.length > 0) {
+                alert(
+                  "Ya hay personas cargadas. Limpia antes de cargar otro GEDCOM."
+                );
+                return;
+              }
+              leerGedcom(file, (personas, relaciones) => {
+                setPersonasData(personas);
+                setRelacionesData(relaciones);
+                const posiciones = generarPosiciones(personas, relaciones);
+                const newNodes = personas.map((p) => ({
+                  id: String(p.id),
+                  data: { label: `${p.nombre} ${p.apellido}` },
+                  position: posiciones[p.id] || { x: 0, y: 0 },
+                }));
+                const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
+                const newEdges = relaciones.map((r, index) => ({
+                  id: `e${index}`,
+                  source: r.persona1Id,
+                  target: r.persona2Id,
+                  style: { stroke: colorMap[r.tipo] || "black" },
+                  type: "straight",
+                }));
+                setNodes(newNodes);
+                setEdges(newEdges);
+              });
+            }}
+          />
+        )}
 
         {/* ReactFlow */}
-        <div className="reactflow-wrapper" style={{ width: "100%", height: "100%" }}>
+        <div
+          className="reactflow-wrapper"
+          style={{ width: "100%", height: "100%" }}
+        >
           <ReactFlow
             nodes={nodes}
             edges={edges}
             onNodeClick={handleNodeClick}
-            onNodesChange={(changes) => setNodes((nds) => applyNodeChanges(changes, nds))}
+            onNodesChange={(changes) =>
+              setNodes((nds) => applyNodeChanges(changes, nds))
+            }
             fitView
             nodesDraggable={true}
             nodesConnectable={false}
             elementsSelectable={true}
           >
-            <MiniMap />
             <Controls />
             <Background />
           </ReactFlow>
         </div>
 
         {/* Mini-card inline ("+") - se posiciona con CSS absolute bajo el nodo */}
-        {activePlus && (() => {
-          const node = nodes.find((n) => n.id === String(activePlus));
-          if (!node) return null;
-          // calcular posición relativa del wrapper (asumimos wrapperRef ocupa toda la viewport)
-          const left = (node.position?.x || 0) + window.innerWidth / 2; // fallback sencillo (puede ajustarse con API project si necesitas precisión)
-          const top = (node.position?.y || 0) + window.innerHeight / 2 + 60;
-          // Nota: si querés precisión absoluta con pan/zoom de ReactFlow, conviene usar la API de ReactFlow (project) — lo dejo simple por ahora.
-          return (
-            <div
-              className="mini-card"
-              style={{
-                position: "absolute",
-                left: left,
-                top: top,
-                zIndex: 50,
-                background: "white",
-                border: "1px solid #ccc",
-                padding: 8,
-                borderRadius: 6,
-                boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div style={{ marginBottom: 6, fontWeight: "bold" }}>Agregar relación</div>
-              <button style={{ display: "block", marginBottom: 6 }} onClick={() => openCreatePersonModal("padre-hijo", activePlus)}>Agregar hijo</button>
-              <button style={{ display: "block", marginBottom: 6 }} onClick={() => openCreatePersonModal("padre-hijo", activePlus)}>Agregar padre</button>
-              <button style={{ display: "block" }} onClick={() => openCreatePersonModal("conyuge", activePlus)}>Agregar cónyuge</button>
-            </div>
-          );
-        })()}
+        {activePlus &&
+          (() => {
+            const node = nodes.find((n) => n.id === String(activePlus));
+            if (!node) return null;
+            // calcular posición relativa del wrapper (asumimos wrapperRef ocupa toda la viewport)
+            const left = (node.position?.x || 0) + window.innerWidth / 2; // fallback sencillo (puede ajustarse con API project si necesitas precisión)
+            const top = (node.position?.y || 0) + window.innerHeight / 2 + 60;
+            // Nota: si querés precisión absoluta con pan/zoom de ReactFlow, conviene usar la API de ReactFlow (project) — lo dejo simple por ahora.
+            return (
+              <div
+                className="mini-card"
+                style={{
+                  position: "absolute",
+                  left: left,
+                  top: top,
+                  zIndex: 50,
+                  background: "white",
+                  border: "1px solid #ccc",
+                  padding: 8,
+                  borderRadius: 6,
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div style={{ marginBottom: 6, fontWeight: "bold" }}>
+                  Agregar relación
+                </div>
+                <button
+                  style={{ display: "block", marginBottom: 6 }}
+                  onClick={() => openCreatePersonModal("hijo", activePlus)}
+                >
+                  Agregar hijo
+                </button>
+                <button
+                  style={{ display: "block", marginBottom: 6 }}
+                  onClick={() => openCreatePersonModal("padre", activePlus)}
+                >
+                  Agregar padre
+                </button>
+                <button
+                  style={{ display: "block" }}
+                  onClick={() => openCreatePersonModal("conyuge", activePlus)}
+                >
+                  Agregar cónyuge
+                </button>
+              </div>
+            );
+          })()}
 
         {/* + pequeño que aparece (render virtual) - en realidad lo activamos por click derecho sobre nodo */}
         {/* Para simplicidad, renderizamos un overlay "plus" cerca del nodo seleccionado en nodes */}
         {focusedPerson && (
-          <div style={{ position: "absolute", left: 10, bottom: 10, zIndex: 30 }}>
+          <div
+            style={{ position: "absolute", left: 10, bottom: 10, zIndex: 30 }}
+          >
             {/* botón para abrir crear persona global (está oculto en la UI anterior, ahora disponible aquí) */}
-            <button onClick={() => { setRelationToCreate(null); setShowCreatePersonModal(true); }}>
+            <button
+              onClick={() => {
+                setRelationToCreate(null);
+                setShowCreatePersonModal(true);
+              }}
+            >
               Crear persona nueva
             </button>
           </div>
@@ -685,12 +847,25 @@ export default function TreeGraph({ treeId }) {
         {showSidebar && focusedPerson && (
           <Sidebar
             persona={personasMap[focusedPerson]}
-            relaciones={relacionesData.filter(r => r.persona1Id === focusedPerson || r.persona2Id === focusedPerson)}
-            onClose={() => { setShowSidebar(false); setFocusedPerson(null); }}
+            relaciones={relacionesData.filter(
+              (r) =>
+                r.persona1Id === focusedPerson || r.persona2Id === focusedPerson
+            )}
+            onClose={() => {
+              setShowSidebar(false);
+              setFocusedPerson(null);
+              setShowCreatePersonModal(false);
+              setShowEditPersonModal(false);
+            }}
             onEditPerson={() => setShowEditPersonModal(true)}
             onEliminarRelacion={eliminarRelacionLocal}
-            onEditarRelacion={(r) => { setSelectedRelation(r); setShowRelationEditor(true); }}
-            onAgregarRelacion={(id) => togglePlusForNode(id, { stopPropagation: () => {} })}
+            onEditarRelacion={(r) => {
+              setSelectedRelation(r);
+              setShowRelationEditor(true);
+            }}
+            onAgregarRelacion={(id) =>
+              togglePlusForNode(id, { stopPropagation: () => {} })
+            }
             onOrdenarArbol={() => ordenarArbol()}
             onClickPerson={handleClickInSidebarPerson}
           >

@@ -4,7 +4,7 @@ export async function addTreeMemberships(
   people: { personId: string }[],
   treeId: string
 ) {
-  const formattedPeople = people.map((p) => ({
+  const formattedData = people.map((p) => ({
     tree_id: treeId,
     person_id: p.personId,
   }));
@@ -12,7 +12,7 @@ export async function addTreeMemberships(
   const res = await fetch(`${API_URL}/trees/add_memberships`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ people: formattedPeople }),
+    body: JSON.stringify({ data: formattedData }),
   });
 
   if (!res.ok) {

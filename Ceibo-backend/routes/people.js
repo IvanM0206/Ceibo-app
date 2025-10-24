@@ -41,7 +41,7 @@ router.put("/modify", async (req, res) => {
   try{
     const data = await supabase.from("people").update(req.body).eq('id', req.body.id).select();
     console.log("data", data);
-    res.json(data);
+    res.json(data.data[0]);
   }
   catch(err){
     console.error("Error in /modify:", err);

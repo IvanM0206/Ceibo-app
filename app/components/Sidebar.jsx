@@ -142,7 +142,8 @@ export default function Sidebar({
             {relaciones.length === 0 && <div>No tiene relaciones</div>}
             {relaciones.map((r, i) => {
               const otherId = String(r.persona1Id) === String(persona.id) ? String(r.persona2Id) : String(r.persona1Id);
-              const other = relaciones.find(p => String(p.id) === otherId);
+              const other = relaciones.find((p) => String(p.id) === otherId);
+              console.log("other", other, "relaciones", relaciones);
               return (
                 <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderBottom: "1px solid #eee" }}>
                   <div style={{ cursor: "pointer" }} onClick={() => onClickPerson(otherId)}>

@@ -16,7 +16,7 @@ export default function FormCreatePerson({
   };
 
   return (
-    <div style={containerStyle}>
+    <div>
       <h2 style={titleStyle}>
         {isEditar ? "Editar persona" : "Crear persona"}
       </h2>
@@ -25,24 +25,24 @@ export default function FormCreatePerson({
       <div style={formGridStyle}>
         <FormInput
           label="Nombre"
-          value={values.nombre || ""}
-          onChange={(e) => handleChange("nombre", e.target.value)}
+          value={values.firstName || ""}
+          onChange={(e) => handleChange("firstName", e.target.value)}
         />
         <FormInput
           label="Apellido"
-          value={values.apellido || ""}
-          onChange={(e) => handleChange("apellido", e.target.value)}
+          value={values.lastName || ""}
+          onChange={(e) => handleChange("lastName", e.target.value)}
         />
         <FormInput
           label="Fecha de nacimiento"
           type="date"
-          value={values.fechaNacimiento || ""}
-          onChange={(e) => handleChange("fechaNacimiento", e.target.value)}
+          value={values.birthDate || ""}
+          onChange={(e) => handleChange("birthDate", e.target.value)}
         />
         <FormSelect
           label="Sexo"
-          value={values.genero || ""}
-          onChange={(e) => handleChange("genero", e.target.value)}
+          value={values.gender || ""}
+          onChange={(e) => handleChange("gender", e.target.value)}
           options={[
             { value: "", label: "Seleccionar" },
             { value: "Male", label: "Masculino" },
@@ -54,20 +54,20 @@ export default function FormCreatePerson({
 
       {/* Botones */}
       <div style={buttonContainerStyle}>
-        <button onClick={onSubmit} style={{ ...buttonBase, ...buttonGreen }}>
-          {isEditar ? "Guardar cambios" : "Crear y vincular"}
-        </button>
-
-        <button onClick={onCancel} style={{ ...buttonBase, ...buttonGray }}>
-          Cancelar
-        </button>
-
         <button
           type="button"
           onClick={() => setShowExtraModal(true)}
           style={{ ...buttonBase, ...buttonBlue }}
         >
-          Editar más
+          <i className="fa-solid fa-pen"></i> Editar más
+        </button>
+
+        <button onClick={onSubmit} style={{ ...buttonBase, ...buttonGreen }}>
+          {isEditar ? "Guardar" : "Agregar"}
+        </button>
+
+        <button onClick={onCancel} style={{ ...buttonBase, ...buttonGray }}>
+          Cancelar
         </button>
       </div>
 
@@ -81,73 +81,71 @@ export default function FormCreatePerson({
 
             <div style={formGridStyle}>
               <FormInput
-                label="Nombre completo"
-                value={values.nombreCompleto || ""}
-                onChange={(e) =>
-                  handleChange("nombreCompleto", e.target.value)
-                }
+                label="Primer nombre"
+                value={values.firstName || ""}
+                onChange={(e) => handleChange("firstName", e.target.value)}
+              />
+              <FormInput
+                label="Segundo nombre"
+                value={values.middleName || ""}
+                onChange={(e) => handleChange("middleName", e.target.value)}
+              />
+              <FormInput
+                label="Apellido"
+                value={values.lastName || ""}
+                onChange={(e) => handleChange("lastName", e.target.value)}
               />
               <FormInput
                 label="Lugar de nacimiento"
-                value={values.lugarNacimiento || ""}
-                onChange={(e) =>
-                  handleChange("lugarNacimiento", e.target.value)
-                }
+                value={values.birthPlace || ""}
+                onChange={(e) => handleChange("birthPlace", e.target.value)}
               />
               <FormCheckbox
                 label="Vive actualmente"
-                checked={values.vive || false}
-                onChange={(e) => handleChange("vive", e.target.checked)}
+                checked={values.isLiving || false}
+                onChange={(e) => handleChange("isLiving", e.target.checked)}
               />
               <FormInput
                 label="Fecha de defunción"
                 type="date"
-                value={values.fechaDefuncion || ""}
-                onChange={(e) =>
-                  handleChange("fechaDefuncion", e.target.value)
-                }
+                value={values.deathDate || ""}
+                onChange={(e) => handleChange("deathDate", e.target.value)}
               />
               <FormInput
                 label="Lugar de defunción"
-                value={values.lugarDefuncion || ""}
-                onChange={(e) =>
-                  handleChange("lugarDefuncion", e.target.value)
-                }
-              />
-              <FormInput
-                label="Nombres alternativos"
-                value={values.nombresAlternativos || ""}
-                onChange={(e) =>
-                  handleChange("nombresAlternativos", e.target.value)
-                }
+                value={values.deathPlace || ""}
+                onChange={(e) => handleChange("deathPlace", e.target.value)}
               />
               <FormInput
                 label="Lugar de residencia"
-                value={values.lugarResidencia || ""}
-                onChange={(e) =>
-                  handleChange("lugarResidencia", e.target.value)
-                }
+                value={values.residencePlace || ""}
+                onChange={(e) => handleChange("residencePlace", e.target.value)}
               />
               <FormInput
                 label="Nivel educativo"
-                value={values.nivelEducativo || ""}
-                onChange={(e) =>
-                  handleChange("nivelEducativo", e.target.value)
-                }
+                value={values.academicLevel || ""}
+                onChange={(e) => handleChange("academicLevel", e.target.value)}
               />
               <FormInput
                 label="Ocupación"
-                value={values.ocupacion || ""}
-                onChange={(e) => handleChange("ocupacion", e.target.value)}
+                value={values.occupation || ""}
+                onChange={(e) => handleChange("occupation", e.target.value)}
               />
               <FormTextArea
                 label="Descripción / notas"
-                value={values.descripcion || ""}
-                onChange={(e) => handleChange("descripcion", e.target.value)}
+                value={values.notes || ""}
+                onChange={(e) => handleChange("notes", e.target.value)}
               />
             </div>
 
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 20 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 8,
+                marginTop: 20,
+              }}
+            >
               <button
                 onClick={() => setShowExtraModal(false)}
                 style={{ ...buttonBase, ...buttonGray }}
@@ -168,12 +166,7 @@ function FormInput({ label, type = "text", value, onChange }) {
   return (
     <div style={fieldContainer}>
       <label style={labelStyle}>{label}</label>
-      <input
-        type={type}
-        value={value}
-        onChange={onChange}
-        style={inputStyle}
-      />
+      <input type={type} value={value} onChange={onChange} style={inputStyle} />
     </div>
   );
 }
@@ -189,7 +182,13 @@ function FormSelect({ label, value, onChange, options }) {
           className={className}
           value={value}
           onChange={onChange}
-          style={{ ...inputStyle, WebkitAppearance: "none", MozAppearance: "none", appearance: "none", paddingRight: 36 }}
+          style={{
+            ...inputStyle,
+            WebkitAppearance: "none",
+            MozAppearance: "none",
+            appearance: "none",
+            paddingRight: 36,
+          }}
         >
           {options.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -240,7 +239,9 @@ function FormSelect({ label, value, onChange, options }) {
 
 function FormCheckbox({ label, checked, onChange }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4 }}>
+    <div
+      style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4 }}
+    >
       <input type="checkbox" checked={checked} onChange={onChange} />
       <span style={{ fontSize: 14, color: "#333" }}>{label}</span>
     </div>
@@ -261,17 +262,6 @@ function FormTextArea({ label, value, onChange }) {
 }
 
 /* ---------- Estilos ---------- */
-const containerStyle = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 16,
-  padding: 20,
-  borderRadius: 10,
-  backgroundColor: "#fff",
-  boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
-  width: "100%",
-  maxWidth: 450,
-};
 
 const titleStyle = {
   fontSize: 20,
@@ -314,16 +304,16 @@ const buttonContainerStyle = {
   display: "flex",
   gap: 8,
   marginTop: 8,
-  flexWrap: "wrap",
 };
 
 const buttonBase = {
-  padding: "8px 12px",
+  padding: "10px 10px",
   borderRadius: 6,
   border: "none",
   cursor: "pointer",
   fontSize: 14,
   fontWeight: 500,
+  gap: 4,
   transition: "background-color 0.2s ease, transform 0.1s ease",
 };
 

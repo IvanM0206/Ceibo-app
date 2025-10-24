@@ -54,18 +54,33 @@ router.post("/add", async (req, res) => {
 
 // Crear pertenencias
 router.post("/add_memberships", async (req, res) => {
-  const people = req.body.people;
-  if (!Array.isArray(people) || people.length === 0) {
+  const dataMembership = req.body.data;
+  if (!Array.isArray(dataMembership) || dataMembership.length === 0) {
     return res.status(400).json({ error: "Debe enviar un array de personas" });
   }
 
   const { data, error } = await supabase
     .from("tree_memberships")
-    .insert(people)
+    .insert(dataMembership)
     .select();
 
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 });
+
+router.delete("/delete_people", async (req, res) => {
+  const peopleToDelete = req.body.people;
+  const treeId = req.body.treeId;
+  
+  const { data, error } = await supabase
+    .from("tree_memberships")
+    .eq("tree_id", treeId)
+    .delete()
+    .in("person_id", peopleToDelete)
+    .select()
+  
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data);
+})
 
 export default router;

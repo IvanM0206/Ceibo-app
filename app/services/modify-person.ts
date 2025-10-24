@@ -1,10 +1,19 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function modifyPerson(data:{
-    id: String,
-    nombre: String,
-    apellido: String,
-    fechaDeNacimiento: any
+    id: string;
+    firstName?: string;
+    middleName?: string;
+    lastName?: string;
+    maidenName?: string;
+    suffix?: string;
+    gender?: "Male" | "Female" | "Unknown";
+    birthDate?: string;
+    birthPlace?: string;
+    deathDate?: string;
+    deathPlace?: string;
+    isLiving?: boolean;
+    notes?: string;
 }) {
     const res = await fetch(`${API_URL}/people/modify`, {
         method: "PUT",
