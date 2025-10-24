@@ -41,7 +41,7 @@ export default function PersonDetailPage({ params }: { params: { id: string } })
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Button variant="ghost" size="sm" asChild>
-                <Link href="/people" className="flex items-center gap-2">
+                <Link href="/search" className="flex items-center gap-2">
                   <ArrowLeft className="h-4 w-4" />
                   Back to People
                 </Link>
@@ -186,7 +186,7 @@ export default function PersonDetailPage({ params }: { params: { id: string } })
             </Card>
 
             {/* Sources */}
-            <Card>
+            {/*<Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <FileText className="h-5 w-5" />
@@ -215,7 +215,7 @@ export default function PersonDetailPage({ params }: { params: { id: string } })
                   Add Source
                 </Button>
               </CardContent>
-            </Card>
+            </Card>*/}
 
             {/* Metadata */}
             <Card>
