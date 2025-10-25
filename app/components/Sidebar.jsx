@@ -1,6 +1,6 @@
 // Sidebar.jsx
 import React from "react";
-import '@fortawesome/fontawesome-free/css/all.min.css';
+import "@fortawesome/fontawesome-free/css/all.min.css";
 
 export default function Sidebar({
   persona,
@@ -8,15 +8,13 @@ export default function Sidebar({
   onClose,
   onEditPerson,
   onEliminarRelacion,
-  onEditarRelacion,
   onAgregarRelacion,
   onOrdenarArbol,
   onClickPerson,
-  onVerMas, // callback para "Ver más"
+  activePlus,
+  openCreatePersonModal,
   children,
 }) {
-  if (!persona) return null;
-
   return (
     <div
       className="sidebar-left"
@@ -36,7 +34,14 @@ export default function Sidebar({
       onClick={(e) => e.stopPropagation()}
     >
       {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 12,
+        }}
+      >
         <button
           onClick={onClose}
           style={{
@@ -45,7 +50,7 @@ export default function Sidebar({
             color: "red",
             fontSize: 18,
             cursor: "pointer",
-            padding: "6px 0px"
+            padding: "6px 0px",
           }}
           title="Cerrar"
         >
@@ -59,12 +64,25 @@ export default function Sidebar({
       ) : (
         <>
           {/* Perfil */}
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              marginBottom: 16,
+            }}
+          >
             {persona.fotoPerfil ? (
               <img
                 src={persona.fotoPerfil}
                 alt="Foto de perfil"
-                style={{ width: 100, height: 100, borderRadius: "50%", objectFit: "cover", border: "2px solid #ddd" }}
+                style={{
+                  width: 100,
+                  height: 100,
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                  border: "2px solid #ddd",
+                }}
               />
             ) : (
               <i
@@ -83,13 +101,21 @@ export default function Sidebar({
               />
             )}
             <div>
-              <div style={{ fontSize: 18, fontWeight: "600" }}>{persona.nombre} {persona.apellido}</div>
+              <div style={{ fontSize: 18, fontWeight: "600" }}>
+                {persona.nombre} {persona.apellido}
+              </div>
               <div style={{ fontSize: 14, color: "#666" }}>
-                <i className="fa-solid fa-cake-candles" style={{ marginRight: 6 }}></i>
+                <i
+                  className="fa-solid fa-cake-candles"
+                  style={{ marginRight: 6 }}
+                ></i>
                 {persona.fechaNacimiento || "Desconocida"}
               </div>
               <div style={{ fontSize: 14, color: "#666" }}>
-                <i className="fa-solid fa-venus-mars" style={{ marginRight: 6 }}></i>
+                <i
+                  className="fa-solid fa-venus-mars"
+                  style={{ marginRight: 6 }}
+                ></i>
                 {persona.sexo || "Desconocido"}
               </div>
             </div>
@@ -109,28 +135,10 @@ export default function Sidebar({
                 fontSize: 14,
                 display: "flex",
                 alignItems: "center",
-                gap: 4
+                gap: 4,
               }}
             >
               <i className="fa-solid fa-pen"></i> Editar
-            </button>
-
-            <button
-              onClick={onVerMas}
-              style={{
-                padding: "6px 10px",
-                background: "transparent",
-                color: "#007bff",
-                border: "none",
-                borderRadius: 6,
-                cursor: "pointer",
-                fontSize: 14,
-                display: "flex",
-                alignItems: "center",
-                gap: 4
-              }}
-            >
-              <i className="fa-solid fa-add"></i> Ver más
             </button>
           </div>
 
@@ -141,27 +149,44 @@ export default function Sidebar({
             <h4 style={{ marginBottom: 6 }}>Relaciones</h4>
             {relaciones.length === 0 && <div>No tiene relaciones</div>}
             {relaciones.map((r, i) => {
-              const otherId = String(r.persona1Id) === String(persona.id) ? String(r.persona2Id) : String(r.persona1Id);
+              const otherId =
+                String(r.persona1Id) === String(persona.id)
+                  ? String(r.persona2Id)
+                  : String(r.persona1Id);
               const other = relaciones.find((p) => String(p.id) === otherId);
-              console.log("other", other, "relaciones", relaciones);
               return (
-                <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderBottom: "1px solid #eee" }}>
-                  <div style={{ cursor: "pointer" }} onClick={() => onClickPerson(otherId)}>
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: "6px 0",
+                    borderBottom: "1px solid #eee",
+                  }}
+                >
+                  <div
+                    style={{ cursor: "pointer" }}
+                    onClick={() => onClickPerson(otherId)}
+                  >
                     <div style={{ fontWeight: "600" }}>{r.tipo}</div>
-                    <div style={{ fontSize: 12 }}>{other ? `${other.nombre} ${other.apellido}` : `ID ${otherId}`}</div>
+                    <div style={{ fontSize: 12 }}>
+                      {other
+                        ? `${other.nombre} ${other.apellido}`
+                        : `ID ${otherId}`}
+                    </div>
                   </div>
                   <div>
                     <button
-                      onClick={() => onEditarRelacion(r)}
-                      title="Editar relación"
-                      style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: 16, marginRight: 6, color: "#007bff" }}
-                    >
-                      <i className="fa-solid fa-pen"></i>
-                    </button>
-                    <button
                       onClick={() => onEliminarRelacion(r)}
                       title="Eliminar relación"
-                      style={{ background: "transparent", border: "none", cursor: "pointer", color: "red", fontSize: 16 }}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                        color: "red",
+                        fontSize: 16,
+                      }}
                     >
                       <i className="fa-solid fa-trash"></i>
                     </button>
@@ -171,22 +196,85 @@ export default function Sidebar({
             })}
           </div>
 
-          <hr style={{ margin: "12px 0" }} />
-
           {/* Acciones adicionales */}
-          <div>
+          <div style={{ marginTop: 12 }}>
+            {/* Botón principal más pequeño */}
             <button
               onClick={() => onAgregarRelacion(persona.id)}
-              style={{ padding: "6px 10px", background: "#28a745", color: "white", border: "none", borderRadius: 6, cursor: "pointer" }}
+              style={{
+                padding: "6px 12px",
+                background: "#28a745",
+                color: "#fff",
+                border: "none",
+                borderRadius: 6,
+                cursor: "pointer",
+                fontSize: 14,
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+              }}
             >
-              <i className="fa-solid fa-plus"></i> Agregar relación
+              <i className="fa-solid fa-plus"></i>
+              <span>Agregar relación</span>
             </button>
-            <button
-              onClick={onOrdenarArbol}
-              style={{ marginLeft: 8, padding: "6px 10px", background: "#6c757d", color: "white", border: "none", borderRadius: 6, cursor: "pointer" }}
-            >
-              <i className="fa-solid fa-rotate"></i> Ordenar árbol
-            </button>
+
+            {/* Subopciones de relación */}
+            {persona.id === activePlus && (
+              <div
+                style={{
+                  marginTop: 8,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 6,
+                }}
+              >
+                <button
+                  onClick={() => openCreatePersonModal("hijo", activePlus)}
+                  style={{
+                    background: "#f8f9fa",
+                    border: "1px solid #ccc",
+                    borderRadius: 6,
+                    padding: "6px 10px",
+                    cursor: "pointer",
+                    textAlign: "left",
+                    fontSize: 14,
+                    color: "#333",
+                  }}
+                >
+                  Agregar hijo
+                </button>
+                <button
+                  onClick={() => openCreatePersonModal("padre", activePlus)}
+                  style={{
+                    background: "#f8f9fa",
+                    border: "1px solid #ccc",
+                    borderRadius: 6,
+                    padding: "6px 10px",
+                    cursor: "pointer",
+                    textAlign: "left",
+                    fontSize: 14,
+                    color: "#333",
+                  }}
+                >
+                  Agregar padre
+                </button>
+                <button
+                  onClick={() => openCreatePersonModal("conyuge", activePlus)}
+                  style={{
+                    background: "#f8f9fa",
+                    border: "1px solid #ccc",
+                    borderRadius: 6,
+                    padding: "6px 10px",
+                    cursor: "pointer",
+                    textAlign: "left",
+                    fontSize: 14,
+                    color: "#333",
+                  }}
+                >
+                  Agregar cónyuge
+                </button>
+              </div>
+            )}
           </div>
         </>
       )}

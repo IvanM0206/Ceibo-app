@@ -3,6 +3,8 @@ import React, { useEffect, useState, useRef, useMemo } from "react";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 
 import FormCreatePerson from "../components/FormCreatePerson";
+import FormEditPerson from "../components/FormEditPerson";
+
 import Sidebar from "../components/Sidebar";
 
 import "@xyflow/react/dist/style.css";
@@ -339,6 +341,8 @@ export default function TreeGraph({ treeId }) {
   });
   const [showRelationEditor, setShowRelationEditor] = useState(false);
   const [selectedRelation, setSelectedRelation] = useState(null);
+
+  const [showFloatingButton, setShowFloatingButton] = useState(true);
 
   // map para lookup rápido
   const personasMap = useMemo(
@@ -756,7 +760,7 @@ export default function TreeGraph({ treeId }) {
         {/* ReactFlow */}
         <div
           className="reactflow-wrapper"
-          style={{ width: "100%", height: "100%" }}
+          style={{ width: "100vw", height: "100vh", position: "relative" }}
         >
           <ReactFlow
             nodes={nodes}
@@ -769,61 +773,60 @@ export default function TreeGraph({ treeId }) {
             nodesDraggable={true}
             nodesConnectable={false}
             elementsSelectable={true}
+            style={{ width: "100%", height: "100%" }} // ReactFlow ocupa toda la pantalla
           >
-            <Controls />
-            <Background />
+            {/* Controls arriba */}
+            <Controls
+              style={{
+                top: 10,
+                right: 10,
+                left: "auto",
+                bottom: "auto",
+              }}
+            />
           </ReactFlow>
-        </div>
 
-        {/* Mini-card inline ("+") - se posiciona con CSS absolute bajo el nodo */}
-        {activePlus &&
-          (() => {
-            const node = nodes.find((n) => n.id === String(activePlus));
-            if (!node) return null;
-            // calcular posición relativa del wrapper (asumimos wrapperRef ocupa toda la viewport)
-            const left = (node.position?.x || 0) + window.innerWidth / 2; // fallback sencillo (puede ajustarse con API project si necesitas precisión)
-            const top = (node.position?.y || 0) + window.innerHeight / 2 + 60;
-            // Nota: si querés precisión absoluta con pan/zoom de ReactFlow, conviene usar la API de ReactFlow (project) — lo dejo simple por ahora.
-            return (
-              <div
-                className="mini-card"
-                style={{
-                  position: "absolute",
-                  left: left,
-                  top: top,
-                  zIndex: 50,
-                  background: "white",
-                  border: "1px solid #ccc",
-                  padding: 8,
-                  borderRadius: 6,
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-                }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div style={{ marginBottom: 6, fontWeight: "bold" }}>
-                  Agregar relación
-                </div>
-                <button
-                  style={{ display: "block", marginBottom: 6 }}
-                  onClick={() => openCreatePersonModal("hijo", activePlus)}
-                >
-                  Agregar hijo
-                </button>
-                <button
-                  style={{ display: "block", marginBottom: 6 }}
-                  onClick={() => openCreatePersonModal("padre", activePlus)}
-                >
-                  Agregar padre
-                </button>
-                <button
-                  style={{ display: "block" }}
-                  onClick={() => openCreatePersonModal("conyuge", activePlus)}
-                >
-                  Agregar cónyuge
-                </button>
-              </div>
-            );
-          })()}
+          {/* Botón flotante para crear persona */}
+          {showFloatingButton && (
+            <button
+              onClick={() => {
+                setShowSidebar(true); // abrir Sidebar
+                setFocusedPerson(null); // nadie en foco
+                setShowCreatePersonModal(true); // abrir form de creación
+              }}
+              style={{
+                position: "absolute",
+                bottom: 150,
+                right: 20,
+                width: 50,
+                height: 50,
+                borderRadius: "50%",
+                border: "none",
+                backgroundColor: "#28a745",
+                color: "white",
+                fontSize: 24,
+                cursor: "pointer",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              title="Agregar persona"
+            >
+              <i className="fa-solid fa-plus"></i>
+            </button>
+          )}
+
+          {/* Form de crear persona */}
+          {showCreatePersonModal && (
+            <FormCreatePerson
+              values={createPersonValues}
+              setValues={setCreatePersonValues}
+              onSubmit={handleCreatePersonAndLink}
+              onCancel={() => setShowCreatePersonModal(false)}
+            />
+          )}
+        </div>
 
         {/* + pequeño que aparece (render virtual) - en realidad lo activamos por click derecho sobre nodo */}
         {/* Para simplicidad, renderizamos un overlay "plus" cerca del nodo seleccionado en nodes */}
@@ -844,13 +847,18 @@ export default function TreeGraph({ treeId }) {
         )}
 
         {/* Sidebar (se abre/cierra) */}
-        {showSidebar && focusedPerson && (
+        {showSidebar && (
           <Sidebar
-            persona={personasMap[focusedPerson]}
-            relaciones={relacionesData.filter(
-              (r) =>
-                r.persona1Id === focusedPerson || r.persona2Id === focusedPerson
-            )}
+            persona={focusedPerson ? personasMap[focusedPerson] : null}
+            relaciones={
+              focusedPerson
+                ? relacionesData.filter(
+                    (r) =>
+                      r.persona1Id === focusedPerson ||
+                      r.persona2Id === focusedPerson
+                  )
+                : []
+            }
             onClose={() => {
               setShowSidebar(false);
               setFocusedPerson(null);
@@ -868,21 +876,21 @@ export default function TreeGraph({ treeId }) {
             }
             onOrdenarArbol={() => ordenarArbol()}
             onClickPerson={handleClickInSidebarPerson}
+            activePlus={activePlus}
+            openCreatePersonModal={openCreatePersonModal}
           >
             {(showCreatePersonModal || showEditPersonModal) && (
               <>
                 {showCreatePersonModal && (
                   <FormCreatePerson
-                    modo="crear"
                     values={createPersonValues}
                     setValues={setCreatePersonValues}
                     onSubmit={handleCreatePersonAndLink}
                     onCancel={() => setShowCreatePersonModal(false)}
                   />
                 )}
-                {showEditPersonModal && (
-                  <FormCreatePerson
-                    modo="editar"
+                {showEditPersonModal && focusedPerson && (
+                  <FormEditPerson
                     values={editingPersonValues}
                     setValues={setEditingPersonValues}
                     onSubmit={guardarEdicionPersona}
