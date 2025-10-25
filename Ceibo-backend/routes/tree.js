@@ -42,10 +42,10 @@ router.post("/people", async (req, res) => {
 
 // Crear árbol
 router.post("/add", async (req, res) => {
-  const { treeId, treeName, description, rootPersonId, isPublic } = req.body;
+  const dataTree = req.body;
   const { data, error } = await supabase
     .from("family_trees")
-    .insert([{ treeId, treeName, description, rootPersonId, isPublic }])
+    .insert([dataTree])
     .select();
 
   if (error) return res.status(500).json({ error: error.message });
@@ -71,16 +71,16 @@ router.post("/add_memberships", async (req, res) => {
 router.delete("/delete_people", async (req, res) => {
   const peopleToDelete = req.body.people;
   const treeId = req.body.treeId;
-  
+
   const { data, error } = await supabase
     .from("tree_memberships")
     .eq("tree_id", treeId)
     .delete()
     .in("person_id", peopleToDelete)
-    .select()
-  
+    .select();
+
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
-})
+});
 
 export default router;

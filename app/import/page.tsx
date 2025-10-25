@@ -1,9 +1,21 @@
-import { GedcomImporter } from "@/components/gedcom-importer"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Upload, FileText, AlertCircle, CheckCircle } from "lucide-react"
-import Link from "next/link"
+import { GedcomImporter } from "@/app/components/GedcomImporter";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  ArrowLeft,
+  Upload,
+  FileText,
+  AlertCircle,
+  CheckCircle,
+} from "lucide-react";
+import Link from "next/link";
 
 // Mock import history data
 const mockImportHistory = [
@@ -38,7 +50,7 @@ const mockImportHistory = [
     status: "failed" as const,
     errorMessage: "Invalid GEDCOM format: Missing required header information",
   },
-]
+];
 
 export default function ImportPage() {
   return (
@@ -54,8 +66,12 @@ export default function ImportPage() {
               </Link>
             </Button>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">GEDCOM Import</h1>
-              <p className="text-muted-foreground mt-1">Import existing family trees from GEDCOM files</p>
+              <h1 className="text-3xl font-bold text-foreground">
+                GEDCOM Import
+              </h1>
+              <p className="text-muted-foreground mt-1">
+                Import existing family trees from GEDCOM files
+              </p>
             </div>
           </div>
         </div>
@@ -72,8 +88,9 @@ export default function ImportPage() {
                   Import GEDCOM File
                 </CardTitle>
                 <CardDescription>
-                  Upload a GEDCOM (.ged) file to automatically create or update your family tree. GEDCOM is the standard
-                  format used by most genealogy software.
+                  Upload a GEDCOM (.ged) file to automatically create or update
+                  your family tree. GEDCOM is the standard format used by most
+                  genealogy software.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -88,7 +105,9 @@ export default function ImportPage() {
                   <FileText className="h-5 w-5" />
                   Import History
                 </CardTitle>
-                <CardDescription>View your previous GEDCOM imports and their status</CardDescription>
+                <CardDescription>
+                  View your previous GEDCOM imports and their status
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -102,15 +121,21 @@ export default function ImportPage() {
                           <FileText className="h-5 w-5 text-muted-foreground" />
                         </div>
                         <div>
-                          <div className="font-medium text-foreground">{importRecord.filename}</div>
+                          <div className="font-medium text-foreground">
+                            {importRecord.filename}
+                          </div>
                           {importRecord.treeName && (
-                            <div className="text-sm text-muted-foreground">→ {importRecord.treeName}</div>
+                            <div className="text-sm text-muted-foreground">
+                              → {importRecord.treeName}
+                            </div>
                           )}
                           <div className="text-xs text-muted-foreground">
                             {new Date(importRecord.importDate).toLocaleString()}
                           </div>
                           {importRecord.errorMessage && (
-                            <div className="text-xs text-destructive mt-1">{importRecord.errorMessage}</div>
+                            <div className="text-xs text-destructive mt-1">
+                              {importRecord.errorMessage}
+                            </div>
                           )}
                         </div>
                       </div>
@@ -118,9 +143,12 @@ export default function ImportPage() {
                         <div className="text-right text-sm">
                           {importRecord.status === "completed" && (
                             <>
-                              <div className="text-foreground">{importRecord.peopleImported} people</div>
+                              <div className="text-foreground">
+                                {importRecord.peopleImported} people
+                              </div>
                               <div className="text-muted-foreground">
-                                {importRecord.relationshipsImported} relationships
+                                {importRecord.relationshipsImported}{" "}
+                                relationships
                               </div>
                             </>
                           )}
@@ -130,14 +158,19 @@ export default function ImportPage() {
                             importRecord.status === "completed"
                               ? "default"
                               : importRecord.status === "failed"
-                                ? "destructive"
-                                : "secondary"
+                              ? "destructive"
+                              : "secondary"
                           }
                           className="flex items-center gap-1"
                         >
-                          {importRecord.status === "completed" && <CheckCircle className="h-3 w-3" />}
-                          {importRecord.status === "failed" && <AlertCircle className="h-3 w-3" />}
-                          {importRecord.status.charAt(0).toUpperCase() + importRecord.status.slice(1)}
+                          {importRecord.status === "completed" && (
+                            <CheckCircle className="h-3 w-3" />
+                          )}
+                          {importRecord.status === "failed" && (
+                            <AlertCircle className="h-3 w-3" />
+                          )}
+                          {importRecord.status.charAt(0).toUpperCase() +
+                            importRecord.status.slice(1)}
                         </Badge>
                       </div>
                     </div>
@@ -155,15 +188,20 @@ export default function ImportPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">What is GEDCOM?</h4>
+                  <h4 className="font-medium text-foreground mb-2">
+                    What is GEDCOM?
+                  </h4>
                   <p className="text-sm text-muted-foreground">
-                    GEDCOM (GEnealogical Data COMmunication) is a standard file format for exchanging genealogical data
-                    between different family tree software programs.
+                    GEDCOM (GEnealogical Data COMmunication) is a standard file
+                    format for exchanging genealogical data between different
+                    family tree software programs.
                   </p>
                 </div>
 
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">Supported Data</h4>
+                  <h4 className="font-medium text-foreground mb-2">
+                    Supported Data
+                  </h4>
                   <ul className="text-sm text-muted-foreground space-y-1">
                     <li>• Individual records (names, dates, places)</li>
                     <li>• Family relationships (parents, children, spouses)</li>
@@ -174,7 +212,9 @@ export default function ImportPage() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">File Requirements</h4>
+                  <h4 className="font-medium text-foreground mb-2">
+                    File Requirements
+                  </h4>
                   <ul className="text-sm text-muted-foreground space-y-1">
                     <li>• File extension: .ged</li>
                     <li>• Maximum size: 50MB</li>
@@ -191,9 +231,14 @@ export default function ImportPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Export your family trees to GEDCOM format to share with other genealogy software or family members.
+                  Export your family trees to GEDCOM format to share with other
+                  genealogy software or family members.
                 </p>
-                <Button variant="outline" className="w-full bg-transparent" asChild>
+                <Button
+                  variant="outline"
+                  className="w-full bg-transparent"
+                  asChild
+                >
                   <Link href="/export">Export Trees</Link>
                 </Button>
               </CardContent>
@@ -205,13 +250,22 @@ export default function ImportPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Having trouble with your GEDCOM import? Check our help documentation or contact support.
+                  Having trouble with your GEDCOM import? Check our help
+                  documentation or contact support.
                 </p>
                 <div className="space-y-2">
-                  <Button variant="outline" size="sm" className="w-full bg-transparent">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full bg-transparent"
+                  >
                     View Help Guide
                   </Button>
-                  <Button variant="outline" size="sm" className="w-full bg-transparent">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full bg-transparent"
+                  >
                     Contact Support
                   </Button>
                 </div>
@@ -221,5 +275,5 @@ export default function ImportPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }
