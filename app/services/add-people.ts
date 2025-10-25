@@ -3,35 +3,40 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 // POST varias personas
 export async function createPeople(
   people: {
-    id: string;
-    firstName?: string;
-    middleName?: string;
-    lastName?: string;
-    maidenName?: string;
-    suffix?: string;
+    first_name?: string;
+    middle_name?: string;
+    last_name?: string;
+    maiden_name?: string;
     gender?: "Male" | "Female" | "Unknown";
-    birthDate?: string;
-    birthPlace?: string;
-    deathDate?: string;
-    deathPlace?: string;
-    isLiving?: boolean;
+    birth_date?: string;
+    birth_place?: string;
+    death_date?: string;
+    death_place?: string;
+    is_living?: boolean;
     notes?: string;
+    residence_place?: string;
+    academic_level?: string;
+    occupation?: string;
   }[]
 ) {
+
   const formattedPeople = people.map((p) => ({
-    first_name: p.firstName,
-    middle_name: p.middleName,
-    last_name: p.lastName,
-    maiden_name: p.maidenName,
-    suffix: p.suffix,
-    gender: p.gender,
-    birth_date: p.birthDate,
-    birth_place: p.birthPlace,
-    death_date: p.deathDate,
-    death_place: p.deathPlace,
-    is_living: p.isLiving ?? true,
-    notes: p.notes,
-  }));
+  first_name: p.first_name || null,
+  middle_name: p.middle_name || null,
+  last_name: p.last_name || null,
+  maiden_name: p.maiden_name || null,
+  gender: p.gender || "Unknown",
+  birth_date: p.birth_date || null,
+  birth_place: p.birth_place || null,
+  death_date: p.death_date || null,
+  death_place: p.death_place || null,
+  is_living: p.is_living ?? true,
+  notes: p.notes || null,
+  residence_place: p.residence_place || null,
+  academic_level: p.academic_level || null,
+  occupation: p.occupation || null,
+}));
+
 
   const res = await fetch(`${API_URL}/people/add`, {
     method: "POST",

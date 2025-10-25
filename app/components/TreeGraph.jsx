@@ -343,6 +343,8 @@ export default function TreeGraph({ treeId }) {
   const [selectedRelation, setSelectedRelation] = useState(null);
 
   const [showFloatingButton, setShowFloatingButton] = useState(true);
+  const [sidebarOpenedFromCreateButton, setSidebarOpenedFromCreateButton] =
+    useState(false);
 
   // map para lookup rápido
   const personasMap = useMemo(
@@ -426,6 +428,7 @@ export default function TreeGraph({ treeId }) {
     const id = String(node.id);
     setFocusedPerson(id);
     setShowSidebar(true);
+    setSidebarOpenedFromCreateButton(false);
     setActivePlus(null); // cerrar mini-card si estaba abierto
     // actualizar editing values
     const p = personasMap[id];
@@ -497,33 +500,50 @@ export default function TreeGraph({ treeId }) {
         maiden_name: createPersonValues.maidenName,
       };
 
-      const { tipo, basePersonId } = relationToCreate;
+      console.log("persona", payload);
 
       const personasCreadas = await createPeople([payload]);
       const personaCreada = personasCreadas[0];
-      // agregar membership
 
+      // Agregar al árbol
       await addTreeMemberships([{ personId: personaCreada.id }], treeId);
 
-      if (tipo == "hijo") {
-        await addRelationship([
-          {
-            personOneId: basePersonId,
-            personTwoId: personaCreada.id,
-            relationshipType: tipo,
-          },
-        ]);
-      } else {
-        await addRelationship([
-          {
-            personOneId: personaCreada.id,
-            personTwoId: basePersonId,
-            relationshipType: tipo,
-          },
-        ]);
+      // Crear vínculo solo si hay uno que crear
+      if (
+        relationToCreate &&
+        relationToCreate.tipo &&
+        relationToCreate.basePersonId
+      ) {
+        const { tipo, basePersonId } = relationToCreate;
+
+        if (tipo === "hijo") {
+          await addRelationship([
+            {
+              personOneId: basePersonId,
+              personTwoId: personaCreada.id,
+              relationshipType: tipo,
+            },
+          ]);
+        } else {
+          await addRelationship([
+            {
+              personOneId: personaCreada.id,
+              personTwoId: basePersonId,
+              relationshipType: tipo,
+            },
+          ]);
+        }
+
+        // Crear relación localmente
+        const newRel = {
+          tipo,
+          persona1Id: tipo === "hijo" ? basePersonId : personaCreada.id,
+          persona2Id: tipo === "hijo" ? personaCreada.id : basePersonId,
+        };
+        setRelacionesData((prev) => [...prev, newRel]);
       }
 
-      // actualizar estado local
+      // Agregar persona localmente
       const nuevaPersona = {
         id: personaCreada.id,
         nombre: personaCreada.firstName,
@@ -534,18 +554,7 @@ export default function TreeGraph({ treeId }) {
       };
       setPersonasData((prev) => [...prev, nuevaPersona]);
 
-      // crear relación localmente (frontend) según relationToCreate
-      if (relationToCreate) {
-        const { tipo, basePersonId } = relationToCreate;
-        const newRel = {
-          tipo,
-          persona1Id: basePersonId,
-          persona2Id: personaCreada.id,
-        };
-        // si tipo es padre-hijo y queremos que personaCreada sea hijo, persona1=padre, persona2=hijo (tal como tu UI usa)
-        setRelacionesData((prev) => [...prev, newRel]);
-      }
-
+      // Limpiar formularios y estado
       setShowCreatePersonModal(false);
       setCreatePersonValues({
         firstName: "",
@@ -565,7 +574,6 @@ export default function TreeGraph({ treeId }) {
       });
       setRelationToCreate(null);
 
-      // re-ordenar
       ordenarArbol();
     } catch (err) {
       console.error("Error creating person:", err);
@@ -793,6 +801,7 @@ export default function TreeGraph({ treeId }) {
                 setShowSidebar(true); // abrir Sidebar
                 setFocusedPerson(null); // nadie en foco
                 setShowCreatePersonModal(true); // abrir form de creación
+                setSidebarOpenedFromCreateButton(true);
               }}
               style={{
                 position: "absolute",
@@ -886,7 +895,12 @@ export default function TreeGraph({ treeId }) {
                     values={createPersonValues}
                     setValues={setCreatePersonValues}
                     onSubmit={handleCreatePersonAndLink}
-                    onCancel={() => setShowCreatePersonModal(false)}
+                    onCancel={() => {
+                      setShowCreatePersonModal(false);
+                      if (sidebarOpenedFromCreateButton) {
+                        setShowSidebar(false);
+                      }
+                    }}
                   />
                 )}
                 {showEditPersonModal && focusedPerson && (
