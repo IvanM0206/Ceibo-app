@@ -7,6 +7,7 @@ export default function Sidebar({
   relaciones,
   onClose,
   onEditPerson,
+  onDeletePeople,
   onEliminarRelacion,
   onAgregarRelacion,
   onOrdenarArbol,
@@ -15,6 +16,7 @@ export default function Sidebar({
   openCreatePersonModal,
   children,
 }) {
+  console.log("persona seleccionada", persona);
   return (
     <div
       className="sidebar-left"
@@ -102,27 +104,27 @@ export default function Sidebar({
             )}
             <div>
               <div style={{ fontSize: 18, fontWeight: "600" }}>
-                {persona.nombre} {persona.apellido}
+                {persona.first_name} {persona.last_name}
               </div>
               <div style={{ fontSize: 14, color: "#666" }}>
                 <i
                   className="fa-solid fa-cake-candles"
                   style={{ marginRight: 6 }}
                 ></i>
-                {persona.fechaNacimiento || "Desconocida"}
+                {persona.birth_date || "Desconocida"}
               </div>
               <div style={{ fontSize: 14, color: "#666" }}>
                 <i
                   className="fa-solid fa-venus-mars"
                   style={{ marginRight: 6 }}
                 ></i>
-                {persona.sexo || "Desconocido"}
+                {persona.gender || "Desconocido"}
               </div>
             </div>
           </div>
 
           {/* Acciones sobre la persona */}
-          <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
+          <div style={{ marginTop: 8, display: "flex", gap: 5 }}>
             <button
               onClick={onEditPerson}
               style={{
@@ -139,6 +141,23 @@ export default function Sidebar({
               }}
             >
               <i className="fa-solid fa-pen"></i> Editar
+            </button>
+            <button
+              onClick={onDeletePeople}
+              style={{
+                padding: "6px 10px",
+                background: "transparent",
+                color: "red",
+                border: "none",
+                borderRadius: 6,
+                cursor: "pointer",
+                fontSize: 14,
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
+              }}
+            >
+              <i className="fa-solid fa-trash"></i> Eliminar
             </button>
           </div>
 

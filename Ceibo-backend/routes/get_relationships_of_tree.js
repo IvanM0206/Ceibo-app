@@ -19,15 +19,5 @@ export async function getPeopleOfTree(treeId) {
     p_tree_id: treeId
   });
   if (error) throw error;
-  return data.map(r => ({
-    id: r.id,
-    nombre: r.first_name,
-    apellido: r.last_name,
-    segundoNombre: r.middle_name,
-    apellidoSoltera: r.maiden_name,
-    fechaNacimiento: r.birth_date,
-    genero: r.gender,
-    arbolId: r.tree_id
-  }));
-
+  return data;
 }

@@ -29,6 +29,7 @@ import { addTreeMemberships } from "../services/add-people-to-tree";
 import { modifyPerson } from "../services/modify-person";
 import { addRelationship } from "../services/add-relationships";
 import { deleteRelationship } from "../services/delete-relationship";
+import { deletePeopleFromTree } from "../services/delete-people";
 
 // --- helpers (tu código adaptado) ---
 function generarPosiciones(personas, relaciones) {
@@ -186,7 +187,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
   // Nodo foco
   nodes.push({
     id: foco.id,
-    data: { label: `${foco.nombre} ${foco.apellido}` },
+    data: { label: `${foco.first_name} ${foco.last_name}` },
     position: { x: 300, y: 300 },
   });
 
@@ -194,7 +195,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
   padres.forEach((p, i) => {
     nodes.push({
       id: p.id,
-      data: { label: `${p.nombre} ${p.apellido}` },
+      data: { label: `${p.first_name} ${p.last_name}` },
       position: { x: 200 + i * 200, y: 100 },
     });
     edges.push({
@@ -210,7 +211,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
   hijos.forEach((h, i) => {
     nodes.push({
       id: h.id,
-      data: { label: `${h.nombre} ${h.apellido}` },
+      data: { label: `${h.first_name} ${h.last_name}` },
       position: { x: 200 + i * 200, y: 500 },
     });
     edges.push({
@@ -227,7 +228,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
     const offset = (i + 1) * 200;
     nodes.push({
       id: h.id,
-      data: { label: `${h.nombre} ${h.apellido}` },
+      data: { label: `${h.first_name} ${h.last_name}` },
       position: { x: 300 + offset, y: 300 },
     });
 
@@ -254,7 +255,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
     const offset = (i + 1) * 200;
     nodes.push({
       id: c.id,
-      data: { label: `${c.nombre} ${c.apellido}` },
+      data: { label: `${c.first_name} ${c.last_name}` },
       position: { x: 300 - offset, y: 300 },
     });
 
@@ -276,7 +277,7 @@ function construirVistaFoco(focoId, personas, relaciones) {
   sinRelaciones.forEach((p, i) => {
     nodes.push({
       id: p.id,
-      data: { label: `${p.nombre} ${p.apellido}` },
+      data: { label: `${p.first_name} ${p.last_name}` },
       position: { x: 50, y: 100 + i * 150 },
     });
   });
@@ -377,7 +378,7 @@ export default function TreeGraph({ treeId }) {
         const newNodes = data.personas.map((p) => ({
           id: String(p.id),
           data: {
-            label: `${p.nombre} ${p.apellido}`,
+            label: `${p.first_name} ${p.last_name}`,
           },
           position: posiciones[p.id] || {
             x: Math.random() * 600,
@@ -524,7 +525,7 @@ export default function TreeGraph({ treeId }) {
               relationshipType: tipo,
             },
           ]);
-        } else {
+        } else if (tipo === "padre") {
           await addRelationship([
             {
               personOneId: personaCreada.id,
@@ -608,6 +609,17 @@ export default function TreeGraph({ treeId }) {
     }
 
     ordenarArbol();
+  }
+
+  function deletePeople(treeId, personId) {
+    deletePeopleFromTree([personId], treeId)
+      .then(() => {
+        eliminarPersonaLocal(personId);
+      })
+      .catch((err) => {
+        console.error("Error deleting person:", err);
+        alert("No se pudo borrar la persona.");
+      });
   }
 
   // eliminar relación localmente
@@ -874,6 +886,9 @@ export default function TreeGraph({ treeId }) {
               setShowCreatePersonModal(false);
               setShowEditPersonModal(false);
             }}
+            onDeletePeople={() => {
+              deletePeople(treeId, String(focusedPerson));
+            }}
             onEditPerson={() => setShowEditPersonModal(true)}
             onEliminarRelacion={eliminarRelacionLocal}
             onEditarRelacion={(r) => {
@@ -894,7 +909,13 @@ export default function TreeGraph({ treeId }) {
                   <FormCreatePerson
                     values={createPersonValues}
                     setValues={setCreatePersonValues}
-                    onSubmit={handleCreatePersonAndLink}
+                    onSubmit={() => {
+                      handleCreatePersonAndLink;
+                      setShowCreatePersonModal(false);
+                      if (sidebarOpenedFromCreateButton) {
+                        setShowSidebar(false);
+                      }
+                    }}
                     onCancel={() => {
                       setShowCreatePersonModal(false);
                       if (sidebarOpenedFromCreateButton) {

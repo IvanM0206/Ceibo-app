@@ -74,8 +74,8 @@ router.delete("/delete_people", async (req, res) => {
 
   const { data, error } = await supabase
     .from("tree_memberships")
-    .eq("tree_id", treeId)
     .delete()
+    .eq("tree_id", treeId)
     .in("person_id", peopleToDelete)
     .select();
 
