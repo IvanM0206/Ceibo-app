@@ -2,6 +2,7 @@ import React, { useState } from "react";
 
 export default function BasePersonForm({
   title,
+  oldValues,
   values,
   setValues,
   onSubmit,
@@ -30,28 +31,28 @@ export default function BasePersonForm({
         <div style={formGridStyle}>
           <FormInput
             label="Nombre"
-            value={values.firstName || ""}
+            value={values.firstName || oldValues.first_name}
             onChange={(e) => handleChange("firstName", e.target.value)}
           />
           <FormInput
             label="Segundo nombre"
-            value={values.middleName || ""}
+            value={values.middleName || oldValues.middle_name}
             onChange={(e) => handleChange("middleName", e.target.value)}
           />
           <FormInput
             label="Apellido"
-            value={values.lastName || ""}
+            value={values.lastName || oldValues.last_name}
             onChange={(e) => handleChange("lastName", e.target.value)}
           />
           <FormInput
             label="Fecha de nacimiento"
             type="date"
-            value={values.birthDate || ""}
+            value={values.birthDate || oldValues.birth_date}
             onChange={(e) => handleChange("birthDate", e.target.value)}
           />
           <FormSelect
             label="Sexo"
-            value={values.gender || ""}
+            value={values.gender || oldValues.gender}
             onChange={(e) => handleChange("gender", e.target.value)}
             options={[
               { value: "", label: "Seleccionar" },
@@ -93,17 +94,21 @@ export default function BasePersonForm({
               checked={values.isLiving || false}
               onChange={(e) => handleChange("isLiving", e.target.checked)}
             />
-            <FormInput
-              label="Fecha de defunción"
-              type="date"
-              value={values.deathDate || ""}
-              onChange={(e) => handleChange("deathDate", e.target.value)}
-            />
-            <FormInput
-              label="Lugar de defunción"
-              value={values.deathPlace || ""}
-              onChange={(e) => handleChange("deathPlace", e.target.value)}
-            />
+            {!values.isLiving && (
+              <FormInput
+                label="Fecha de defunción"
+                type="date"
+                value={values.deathDate || ""}
+                onChange={(e) => handleChange("deathDate", e.target.value)}
+              />
+            )}
+            {!values.isLiving && (
+              <FormInput
+                label="Lugar de defunción"
+                value={values.deathPlace || ""}
+                onChange={(e) => handleChange("deathPlace", e.target.value)}
+              />
+            )}
             <FormInput
               label="Lugar de residencia"
               value={values.residencePlace || ""}
@@ -251,7 +256,7 @@ const titleStyle = {
 };
 const formGridStyle = { display: "flex", flexDirection: "column", gap: 10 };
 const fieldContainer = { display: "flex", flexDirection: "column", gap: 4 };
-const labelStyle = { fontSize: 13, color: "#555", fontWeight: 500 };
+const labelStyle = { fontSize: 13, color: "#555", fontWeight: 1000 };
 const inputStyle = {
   padding: "8px 10px",
   borderRadius: 6,

@@ -841,6 +841,14 @@ export default function TreeGraph({ treeId }) {
           {/* Form de crear persona */}
           {showCreatePersonModal && (
             <FormCreatePerson
+              oldValues={{
+                birth_date: "",
+                first_name: "",
+                last_name: "",
+                middle_name: "",
+                maiden_name: "",
+                gender: "",
+              }}
               values={createPersonValues}
               setValues={setCreatePersonValues}
               onSubmit={handleCreatePersonAndLink}
@@ -907,6 +915,14 @@ export default function TreeGraph({ treeId }) {
               <>
                 {showCreatePersonModal && (
                   <FormCreatePerson
+                    oldValues={{
+                      birth_date: "",
+                      first_name: "",
+                      last_name: "",
+                      middle_name: "",
+                      maiden_name: "",
+                      gender: "",
+                    }}
                     values={createPersonValues}
                     setValues={setCreatePersonValues}
                     onSubmit={() => {
@@ -926,6 +942,9 @@ export default function TreeGraph({ treeId }) {
                 )}
                 {showEditPersonModal && focusedPerson && (
                   <FormEditPerson
+                    oldValues={
+                      focusedPerson ? personasMap[focusedPerson] : null
+                    }
                     values={editingPersonValues}
                     setValues={setEditingPersonValues}
                     onSubmit={guardarEdicionPersona}
