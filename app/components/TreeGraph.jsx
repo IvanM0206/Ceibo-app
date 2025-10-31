@@ -493,6 +493,11 @@ export default function TreeGraph({ treeId }) {
           relationshipType: relationToCreate.relationshipType,
         },
       ]);
+      agregarRelacionLocal(
+        relationToCreate.basePersonId,
+        relationToCreate.personId,
+        relationToCreate.relationshipType
+      );
     } else if (relationToCreate.relationshipType === "padre") {
       await addRelationship([
         {
@@ -501,7 +506,31 @@ export default function TreeGraph({ treeId }) {
           relationshipType: relationToCreate.relationshipType,
         },
       ]);
+      agregarRelacionLocal(
+        relationToCreate.personId,
+        relationToCreate.basePersonId,
+        relationToCreate.relationshipType
+      );
     }
+  }
+
+  function agregarRelacionLocal(persona1Id, persona2Id, tipo) {
+    const newRel = {
+      tipo,
+      persona1Id,
+      persona2Id,
+    };
+    setRelacionesData((prev) => [...prev, newRel]);
+    setEdges((prev) => [
+      ...prev,
+      {
+        id: `e${relacionesData.length}`,
+        source: persona1Id,
+        target: persona2Id,
+        style: { stroke: "blue" },
+        type: "straight",
+      },
+    ]);
   }
 
   // crear persona y vincular al árbol + relación
@@ -565,18 +594,39 @@ export default function TreeGraph({ treeId }) {
           persona2Id: tipo === "hijo" ? personaCreada.id : basePersonId,
         };
         setRelacionesData((prev) => [...prev, newRel]);
+        setEdges((prev) => [
+          ...prev,
+          {
+            id: `e${relacionesData.length}`,
+            source: tipo === "hijo" ? basePersonId : personaCreada.id,
+            target: tipo === "hijo" ? personaCreada.id : basePersonId,
+            style: { stroke: "blue" },
+            type: "straight",
+          },
+        ]);
       }
 
       // Agregar persona localmente
       const nuevaPersona = {
         id: personaCreada.id,
-        nombre: personaCreada.firstName,
-        apellido: personaCreada.lastName,
-        fechaNacimiento: personaCreada.birthDate,
+        nombre: personaCreada.first_name,
+        apellido: personaCreada.last_name,
+        fechaNacimiento: personaCreada.birth_date,
         padreId: null,
         madreId: null,
       };
+
       setPersonasData((prev) => [...prev, nuevaPersona]);
+      setNodes((prev) => [
+        ...prev,
+        {
+          id: String(personaCreada.id),
+          data: {
+            label: `${nuevaPersona.nombre} ${nuevaPersona.apellido}`,
+          },
+          position: { x: 0, y: 0 },
+        },
+      ]);
 
       // Limpiar formularios y estado
       setShowCreatePersonModal(false);
@@ -657,6 +707,15 @@ export default function TreeGraph({ treeId }) {
             String(r.persona1Id) === String(rel.persona1Id) &&
             String(r.persona2Id) === String(rel.persona2Id) &&
             r.tipo === rel.tipo
+          )
+      )
+    );
+    setEdges((prev) =>
+      prev.filter(
+        (r) =>
+          !(
+            String(r.source) === String(rel.persona1Id) &&
+            String(r.target) === String(rel.persona2Id)
           )
       )
     );
