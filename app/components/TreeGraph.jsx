@@ -484,7 +484,25 @@ export default function TreeGraph({ treeId }) {
     setActivePlus(null);
   }
 
-  function agregarRelacionConExistente() {}
+  async function agregarRelacionConExistente() {
+    if (relationToCreate.relationshipType === "hijo") {
+      await addRelationship([
+        {
+          personOneId: relationToCreate.basePersonId,
+          personTwoId: relationToCreate.personId,
+          relationshipType: relationToCreate.relationshipType,
+        },
+      ]);
+    } else if (relationToCreate.relationshipType === "padre") {
+      await addRelationship([
+        {
+          personOneId: relationToCreate.personId,
+          personTwoId: relationToCreate.basePersonId,
+          relationshipType: relationToCreate.relationshipType,
+        },
+      ]);
+    }
+  }
 
   // crear persona y vincular al árbol + relación
   const handleCreatePersonAndLink = async () => {
@@ -977,6 +995,7 @@ export default function TreeGraph({ treeId }) {
                 setValues={setRelationToCreate}
                 onSubmit={() => {
                   console.log("relación creada:", relationToCreate);
+                  agregarRelacionConExistente();
                   setShowCreateRelationshipForm(false);
                 }}
                 onCancel={() => setShowCreateRelationshipForm(false)}
