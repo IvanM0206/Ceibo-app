@@ -10,13 +10,13 @@ export default function Sidebar({
   onDeletePeople,
   onEliminarRelacion,
   onAgregarRelacion,
+  onAgregarRelacionConExistente,
   onOrdenarArbol,
   onClickPerson,
   activePlus,
   openCreatePersonModal,
   children,
 }) {
-  console.log("persona seleccionada", persona);
   return (
     <div
       className="sidebar-left"
@@ -248,6 +248,22 @@ export default function Sidebar({
                 }}
               >
                 <button
+                  onClick={() => onAgregarRelacionConExistente(activePlus)}
+                  style={{
+                    background: "#c1daf3ff",
+                    border: "1px solid #ccc",
+                    borderRadius: 6,
+                    padding: "6px 10px",
+                    cursor: "pointer",
+                    textAlign: "left",
+                    fontSize: 14,
+                    color: "#333",
+                  }}
+                >
+                  Agregar con persona del árbol
+                </button>
+
+                <button
                   onClick={() => openCreatePersonModal("hijo", activePlus)}
                   style={{
                     background: "#f8f9fa",
@@ -276,21 +292,6 @@ export default function Sidebar({
                   }}
                 >
                   Agregar padre
-                </button>
-                <button
-                  onClick={() => openCreatePersonModal("conyuge", activePlus)}
-                  style={{
-                    background: "#f8f9fa",
-                    border: "1px solid #ccc",
-                    borderRadius: 6,
-                    padding: "6px 10px",
-                    cursor: "pointer",
-                    textAlign: "left",
-                    fontSize: 14,
-                    color: "#333",
-                  }}
-                >
-                  Agregar cónyuge
                 </button>
               </div>
             )}

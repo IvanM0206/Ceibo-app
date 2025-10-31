@@ -3,7 +3,6 @@ import React from "react";
 import BasePersonForm from "./BasePersonForm";
 
 export default function FormEditPerson({
-  oldValues,
   values,
   setValues,
   onSubmit,
@@ -12,7 +11,6 @@ export default function FormEditPerson({
   return (
     <BasePersonForm
       title="Editar persona"
-      oldValues={oldValues}
       values={values}
       setValues={setValues}
       onSubmit={onSubmit}

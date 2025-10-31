@@ -30,6 +30,7 @@ import { modifyPerson } from "../services/modify-person";
 import { addRelationship } from "../services/add-relationships";
 import { deleteRelationship } from "../services/delete-relationship";
 import { deletePeopleFromTree } from "../services/delete-people";
+import CreateRelationshipForm from "../components/FormCreateRelationship";
 
 // --- helpers (tu código adaptado) ---
 function generarPosiciones(personas, relaciones) {
@@ -303,6 +304,8 @@ export default function TreeGraph({ treeId }) {
   // modales
   const [showCreatePersonModal, setShowCreatePersonModal] = useState(false);
   const [showEditPersonModal, setShowEditPersonModal] = useState(false);
+  const [showCreateRelationshipForm, setShowCreateRelationshipForm] =
+    useState(false);
   const [createPersonValues, setCreatePersonValues] = useState({
     firstName: "",
     middleName: "",
@@ -480,6 +483,8 @@ export default function TreeGraph({ treeId }) {
     setShowCreatePersonModal(true);
     setActivePlus(null);
   }
+
+  function agregarRelacionConExistente() {}
 
   // crear persona y vincular al árbol + relación
   const handleCreatePersonAndLink = async () => {
@@ -841,14 +846,6 @@ export default function TreeGraph({ treeId }) {
           {/* Form de crear persona */}
           {showCreatePersonModal && (
             <FormCreatePerson
-              oldValues={{
-                birth_date: "",
-                first_name: "",
-                last_name: "",
-                middle_name: "",
-                maiden_name: "",
-                gender: "",
-              }}
               values={createPersonValues}
               setValues={setCreatePersonValues}
               onSubmit={handleCreatePersonAndLink}
@@ -906,6 +903,12 @@ export default function TreeGraph({ treeId }) {
             onAgregarRelacion={(id) =>
               togglePlusForNode(id, { stopPropagation: () => {} })
             }
+            onAgregarRelacionConExistente={(basePersonId) => {
+              console.log("lll", basePersonId);
+              setShowCreateRelationshipForm(true);
+              setRelationToCreate({ basePersonId });
+              setShowSidebar(false);
+            }}
             onOrdenarArbol={() => ordenarArbol()}
             onClickPerson={handleClickInSidebarPerson}
             activePlus={activePlus}
@@ -915,18 +918,10 @@ export default function TreeGraph({ treeId }) {
               <>
                 {showCreatePersonModal && (
                   <FormCreatePerson
-                    oldValues={{
-                      birth_date: "",
-                      first_name: "",
-                      last_name: "",
-                      middle_name: "",
-                      maiden_name: "",
-                      gender: "",
-                    }}
                     values={createPersonValues}
                     setValues={setCreatePersonValues}
-                    onSubmit={() => {
-                      handleCreatePersonAndLink;
+                    onSubmit={async () => {
+                      await handleCreatePersonAndLink();
                       setShowCreatePersonModal(false);
                       if (sidebarOpenedFromCreateButton) {
                         setShowSidebar(false);
@@ -942,9 +937,6 @@ export default function TreeGraph({ treeId }) {
                 )}
                 {showEditPersonModal && focusedPerson && (
                   <FormEditPerson
-                    oldValues={
-                      focusedPerson ? personasMap[focusedPerson] : null
-                    }
                     values={editingPersonValues}
                     setValues={setEditingPersonValues}
                     onSubmit={guardarEdicionPersona}
@@ -954,6 +946,43 @@ export default function TreeGraph({ treeId }) {
               </>
             )}
           </Sidebar>
+        )}
+        {showCreateRelationshipForm && (
+          <div
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "100vw",
+              height: "100vh",
+              background: "rgba(0, 0, 0, 0.5)", // fondo semitransparente
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 9999, // muy por encima del árbol y la sidebar
+            }}
+          >
+            <div
+              style={{
+                background: "white",
+                borderRadius: 8,
+                padding: 20,
+                width: 400,
+                boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
+              }}
+            >
+              <CreateRelationshipForm
+                peopleList={personasData}
+                values={relationToCreate}
+                setValues={setRelationToCreate}
+                onSubmit={() => {
+                  console.log("relación creada:", relationToCreate);
+                  setShowCreateRelationshipForm(false);
+                }}
+                onCancel={() => setShowCreateRelationshipForm(false)}
+              />
+            </div>
+          </div>
         )}
       </div>
     </ReactFlowProvider>

@@ -2,7 +2,6 @@ import React, { useState } from "react";
 
 export default function BasePersonForm({
   title,
-  oldValues,
   values,
   setValues,
   onSubmit,
@@ -31,28 +30,28 @@ export default function BasePersonForm({
         <div style={formGridStyle}>
           <FormInput
             label="Nombre"
-            value={values.firstName || oldValues.first_name}
+            value={values.firstName || ""}
             onChange={(e) => handleChange("firstName", e.target.value)}
           />
           <FormInput
             label="Segundo nombre"
-            value={values.middleName || oldValues.middle_name}
+            value={values.middleName || ""}
             onChange={(e) => handleChange("middleName", e.target.value)}
           />
           <FormInput
             label="Apellido"
-            value={values.lastName || oldValues.last_name}
+            value={values.lastName || ""}
             onChange={(e) => handleChange("lastName", e.target.value)}
           />
           <FormInput
             label="Fecha de nacimiento"
             type="date"
-            value={values.birthDate || oldValues.birth_date}
+            value={values.birthDate || ""}
             onChange={(e) => handleChange("birthDate", e.target.value)}
           />
           <FormSelect
             label="Sexo"
-            value={values.gender || oldValues.gender}
+            value={values.gender || ""}
             onChange={(e) => handleChange("gender", e.target.value)}
             options={[
               { value: "", label: "Seleccionar" },
@@ -91,7 +90,7 @@ export default function BasePersonForm({
             />
             <FormCheckbox
               label="Vive actualmente"
-              checked={values.isLiving || false}
+              checked={values.isLiving && true}
               onChange={(e) => handleChange("isLiving", e.target.checked)}
             />
             {!values.isLiving && (
@@ -256,7 +255,7 @@ const titleStyle = {
 };
 const formGridStyle = { display: "flex", flexDirection: "column", gap: 10 };
 const fieldContainer = { display: "flex", flexDirection: "column", gap: 4 };
-const labelStyle = { fontSize: 13, color: "#555", fontWeight: 1000 };
+const labelStyle = { fontSize: 13, color: "#555", fontWeight: 500 };
 const inputStyle = {
   padding: "8px 10px",
   borderRadius: 6,
