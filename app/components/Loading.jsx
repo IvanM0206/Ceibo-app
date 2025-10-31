@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 export default function Loading() {
   return (
@@ -7,7 +7,7 @@ export default function Loading() {
         <div className="absolute inset-0 rounded-full border-4 border-primary/30"></div>
         <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
       </div>
-      <p className="mt-4 text-sm text-muted-foreground">Loading...</p>
+      <p className="mt-4 text-sm text-muted-foreground">Cargando...</p>
     </div>
-  )
+  );
 }

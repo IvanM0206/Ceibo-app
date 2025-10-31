@@ -411,7 +411,7 @@ export function GedcomImporter() {
 
   return (
     <div className="space-y-6">
-      {/* File Upload */}
+      {/* Subida de archivo */}
       {!selectedFile && (
         <div
           className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
@@ -426,10 +426,10 @@ export function GedcomImporter() {
         >
           <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
           <h3 className="text-lg font-medium text-foreground mb-2">
-            Upload GEDCOM File
+            Subir archivo GEDCOM
           </h3>
           <p className="text-muted-foreground mb-4">
-            Drag and drop your .ged file here, or click to browse
+            Arrastrá y soltá tu archivo .ged aquí, o hacé clic para buscarlo
           </p>
           <Input
             type="file"
@@ -439,12 +439,12 @@ export function GedcomImporter() {
             id="gedcom-file"
           />
           <Button variant="outline" className="cursor-pointer bg-transparent">
-            <Label htmlFor="gedcom-file">Choose File</Label>
+            <Label htmlFor="gedcom-file">Elegir archivo</Label>
           </Button>
         </div>
       )}
 
-      {/* Selected File */}
+      {/* Archivo seleccionado */}
       {selectedFile && !isImporting && !importComplete && (
         <Card>
           <CardContent className="p-4">
@@ -472,28 +472,28 @@ export function GedcomImporter() {
         </Card>
       )}
 
-      {/* Import Options */}
+      {/* Opciones de importación */}
       {selectedFile && !isImporting && !importComplete && (
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Import Destination</Label>
+            <Label>Destino de importación</Label>
             <Select value={targetTree} onValueChange={setTargetTree}>
               <SelectTrigger>
-                <SelectValue placeholder="Choose where to import..." />
+                <SelectValue placeholder="Elegí dónde importar..." />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="new">Create New Tree</SelectItem>
+                <SelectItem value="new">Crear nuevo árbol</SelectItem>
 
                 {loadingTrees && (
                   <div className="px-3 py-2 text-sm text-muted-foreground">
-                    Loading trees...
+                    Cargando árboles...
                   </div>
                 )}
 
                 {!loadingTrees &&
                   trees.map((tree) => (
                     <SelectItem key={tree.id} value={tree.id}>
-                      {tree.name || "Unnamed Tree"}
+                      {tree.name || "Árbol sin nombre"}
                     </SelectItem>
                   ))}
               </SelectContent>
@@ -502,12 +502,12 @@ export function GedcomImporter() {
 
           {targetTree === "new" && (
             <div className="space-y-2">
-              <Label htmlFor="newTreeName">New Tree Name</Label>
+              <Label htmlFor="newTreeName">Nombre del nuevo árbol</Label>
               <Input
                 id="newTreeName"
                 value={newTreeName}
                 onChange={(e) => setNewTreeName(e.target.value)}
-                placeholder="Enter name for new family tree..."
+                placeholder="Ingresá un nombre para el nuevo árbol familiar..."
               />
             </div>
           )}
@@ -519,19 +519,19 @@ export function GedcomImporter() {
             }
             className="w-full"
           >
-            Start Import
+            Iniciar importación
           </Button>
         </div>
       )}
 
-      {/* Import Progress */}
+      {/* Progreso de importación */}
       {isImporting && importProgress && (
         <Card>
           <CardContent className="p-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-medium text-foreground">
-                  Importing GEDCOM File
+                  Importando archivo GEDCOM
                 </h3>
                 <div className="text-sm text-muted-foreground">
                   {importProgress.progress}%
@@ -547,7 +547,7 @@ export function GedcomImporter() {
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <div className="font-medium text-foreground">
-                    People Processed
+                    Personas procesadas
                   </div>
                   <div className="text-2xl font-bold text-primary">
                     {importProgress.peopleProcessed}
@@ -555,7 +555,7 @@ export function GedcomImporter() {
                 </div>
                 <div>
                   <div className="font-medium text-foreground">
-                    Relationships Processed
+                    Relaciones procesadas
                   </div>
                   <div className="text-2xl font-bold text-primary">
                     {importProgress.relationshipsProcessed}
@@ -567,8 +567,8 @@ export function GedcomImporter() {
                 <Alert>
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription>
-                    {importProgress.errors.length} warning(s) encountered during
-                    import.
+                    Se encontraron {importProgress.errors.length} advertencia(s)
+                    durante la importación.
                   </AlertDescription>
                 </Alert>
               )}
@@ -577,25 +577,25 @@ export function GedcomImporter() {
         </Card>
       )}
 
-      {/* Import Complete */}
+      {/* Importación completa */}
       {importComplete && importProgress && (
         <Card>
           <CardContent className="p-6">
             <div className="text-center space-y-4">
               <CheckCircle className="h-16 w-16 text-primary mx-auto" />
               <h3 className="text-xl font-bold text-foreground">
-                Import Completed Successfully!
+                ¡Importación completada con éxito!
               </h3>
               <p className="text-muted-foreground">
-                Your GEDCOM file has been imported with{" "}
-                {importProgress.peopleProcessed} people and{" "}
-                {importProgress.relationshipsProcessed} relationships.
+                Tu archivo GEDCOM fue importado con{" "}
+                {importProgress.peopleProcessed} personas y{" "}
+                {importProgress.relationshipsProcessed} relaciones.
               </p>
 
               <div className="flex gap-4 justify-center">
                 <Button asChild>
                   <a href="/trees/660e8400-e29b-41d4-a716-446655440001">
-                    View Family Tree
+                    Ver árbol familiar
                   </a>
                 </Button>
                 <Button
@@ -603,7 +603,7 @@ export function GedcomImporter() {
                   onClick={resetImporter}
                   className="bg-transparent"
                 >
-                  Import Another File
+                  Importar otro archivo
                 </Button>
               </div>
             </div>

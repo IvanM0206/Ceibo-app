@@ -12,7 +12,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +57,7 @@ export default function LoginPage() {
 
           <div>
             <Label htmlFor="password" className="text-sm font-medium">
-              Password
+              Contraseña
             </Label>
             <Input
               id="password"
@@ -71,21 +70,17 @@ export default function LoginPage() {
             />
           </div>
 
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={isSubmitting}
-          >
+          <Button type="submit" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? "Signing in..." : "Sign In"}
           </Button>
         </form>
 
         <div className="mt-4 flex justify-between text-sm text-gray-500">
           <Link href="/forgot-password" className="hover:text-gray-700">
-            Forgot password?
+            ¿Olvidaste tu contraseña?
           </Link>
           <Link href="/signup" className="hover:text-gray-700">
-            Create account
+            Crear cuenta
           </Link>
         </div>
       </div>

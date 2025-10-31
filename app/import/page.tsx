@@ -55,22 +55,22 @@ const mockImportHistory = [
 export default function ImportPage() {
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
+      {/* Encabezado */}
       <header className="border-b border-border bg-card">
         <div className="container mx-auto px-4 py-6">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="sm" asChild>
               <Link href="/" className="flex items-center gap-2">
                 <ArrowLeft className="h-4 w-4" />
-                Back to Home
+                Volver al inicio
               </Link>
             </Button>
             <div>
               <h1 className="text-3xl font-bold text-foreground">
-                GEDCOM Import
+                Importar GEDCOM
               </h1>
               <p className="text-muted-foreground mt-1">
-                Import existing family trees from GEDCOM files
+                Importá árboles genealógicos existentes desde archivos GEDCOM
               </p>
             </div>
           </div>
@@ -79,18 +79,18 @@ export default function ImportPage() {
 
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Import Section */}
+          {/* Sección de Importación */}
           <div className="lg:col-span-2">
             <Card className="mb-8">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Upload className="h-5 w-5" />
-                  Import GEDCOM File
+                  Importar archivo GEDCOM
                 </CardTitle>
                 <CardDescription>
-                  Upload a GEDCOM (.ged) file to automatically create or update
-                  your family tree. GEDCOM is the standard format used by most
-                  genealogy software.
+                  Subí un archivo GEDCOM (.ged) para crear o actualizar
+                  automáticamente tu árbol genealógico. GEDCOM es el formato
+                  estándar usado por la mayoría del software genealógico.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -98,15 +98,15 @@ export default function ImportPage() {
               </CardContent>
             </Card>
 
-            {/* Import History */}
+            {/* Historial de importaciones */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <FileText className="h-5 w-5" />
-                  Import History
+                  Historial de importaciones
                 </CardTitle>
                 <CardDescription>
-                  View your previous GEDCOM imports and their status
+                  Consultá tus importaciones GEDCOM anteriores y su estado
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -144,11 +144,10 @@ export default function ImportPage() {
                           {importRecord.status === "completed" && (
                             <>
                               <div className="text-foreground">
-                                {importRecord.peopleImported} people
+                                {importRecord.peopleImported} personas
                               </div>
                               <div className="text-muted-foreground">
-                                {importRecord.relationshipsImported}{" "}
-                                relationships
+                                {importRecord.relationshipsImported} relaciones
                               </div>
                             </>
                           )}
@@ -180,46 +179,46 @@ export default function ImportPage() {
             </Card>
           </div>
 
-          {/* Information Sidebar */}
+          {/* Barra lateral informativa */}
           <div className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>About GEDCOM</CardTitle>
+                <CardTitle>Acerca de GEDCOM</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
                   <h4 className="font-medium text-foreground mb-2">
-                    What is GEDCOM?
+                    ¿Qué es GEDCOM?
                   </h4>
                   <p className="text-sm text-muted-foreground">
-                    GEDCOM (GEnealogical Data COMmunication) is a standard file
-                    format for exchanging genealogical data between different
-                    family tree software programs.
+                    GEDCOM (GEnealogical Data COMmunication) es un formato
+                    estándar para intercambiar datos genealógicos entre
+                    distintos programas de árboles familiares.
                   </p>
                 </div>
 
                 <div>
                   <h4 className="font-medium text-foreground mb-2">
-                    Supported Data
+                    Datos compatibles
                   </h4>
                   <ul className="text-sm text-muted-foreground space-y-1">
-                    <li>• Individual records (names, dates, places)</li>
-                    <li>• Family relationships (parents, children, spouses)</li>
-                    <li>• Life events (birth, death, marriage)</li>
-                    <li>• Sources and citations</li>
-                    <li>• Notes and additional information</li>
+                    <li>• Registros individuales (nombres, fechas, lugares)</li>
+                    <li>• Relaciones familiares (padres, hijos, cónyuges)</li>
+                    <li>• Eventos vitales (nacimiento, muerte, matrimonio)</li>
+                    <li>• Fuentes y citas</li>
+                    <li>• Notas e información adicional</li>
                   </ul>
                 </div>
 
                 <div>
                   <h4 className="font-medium text-foreground mb-2">
-                    File Requirements
+                    Requisitos del archivo
                   </h4>
                   <ul className="text-sm text-muted-foreground space-y-1">
-                    <li>• File extension: .ged</li>
-                    <li>• Maximum size: 50MB</li>
-                    <li>• GEDCOM version 5.5 or later</li>
-                    <li>• UTF-8 or ANSI encoding</li>
+                    <li>• Extensión del archivo: .ged</li>
+                    <li>• Tamaño máximo: 50MB</li>
+                    <li>• Versión GEDCOM 5.5 o superior</li>
+                    <li>• Codificación UTF-8 o ANSI</li>
                   </ul>
                 </div>
               </CardContent>
@@ -227,31 +226,31 @@ export default function ImportPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Export Options</CardTitle>
+                <CardTitle>Opciones de exportación</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Export your family trees to GEDCOM format to share with other
-                  genealogy software or family members.
+                  Exportá tus árboles genealógicos al formato GEDCOM para
+                  compartirlos con otros programas o familiares.
                 </p>
                 <Button
                   variant="outline"
                   className="w-full bg-transparent"
                   asChild
                 >
-                  <Link href="/export">Export Trees</Link>
+                  <Link href="/export">Exportar árboles</Link>
                 </Button>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle>Need Help?</CardTitle>
+                <CardTitle>¿Necesitás ayuda?</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Having trouble with your GEDCOM import? Check our help
-                  documentation or contact support.
+                  ¿Tenés problemas con la importación GEDCOM? Consultá la guía
+                  de ayuda o contactá al soporte técnico.
                 </p>
                 <div className="space-y-2">
                   <Button
@@ -259,14 +258,14 @@ export default function ImportPage() {
                     size="sm"
                     className="w-full bg-transparent"
                   >
-                    View Help Guide
+                    Ver guía de ayuda
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     className="w-full bg-transparent"
                   >
-                    Contact Support
+                    Contactar soporte
                   </Button>
                 </div>
               </CardContent>

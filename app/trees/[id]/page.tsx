@@ -60,7 +60,7 @@ export default function TreeViewPage({
                 <Button variant="ghost" size="sm" asChild>
                   <Link href="/trees" className="flex items-center gap-2">
                     <ArrowLeft className="h-4 w-4" />
-                    Back to Trees
+                    Volver
                   </Link>
                 </Button>
 
@@ -78,24 +78,24 @@ export default function TreeViewPage({
                         {baseTreeData.isPublic ? "Public" : "Private"}
                       </Badge>
                       <span className="text-sm text-muted-foreground">
-                        {baseTreeData.peopleCount} people •{" "}
-                        {baseTreeData.generationsCount} generations
+                        {baseTreeData.peopleCount} personas •{" "}
+                        {baseTreeData.generationsCount} generaciones
                       </span>
                     </div>
                   </div>
                 ) : (
-                  <div>Loading...</div>
+                  <div>Cargando...</div>
                 )}
               </div>
 
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm">
                   <Share className="h-4 w-4 mr-2" />
-                  Share
+                  Compartir
                 </Button>
                 <Button variant="outline" size="sm">
                   <Download className="h-4 w-4 mr-2" />
-                  Export
+                  Exportar
                 </Button>
               </div>
             </div>
@@ -173,8 +173,8 @@ export default function TreeViewPage({
                   </CardContent>
                 </Card>*/}
 
-                {/* Legend */}
-                {/*
+              {/* Legend */}
+              {/*
                 <Card className="mt-6">
                   <CardHeader>
                     <CardTitle>Legend</CardTitle>

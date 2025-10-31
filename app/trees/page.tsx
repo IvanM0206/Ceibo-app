@@ -1,40 +1,46 @@
-"use client"
+"use client";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Plus, TreePine, Eye } from "lucide-react"
-import Link from "next/link"
-import { fetchTrees } from "../services/get-trees"
-import { useEffect, useState } from "react"
-import Loading from "../components/Loading"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Plus, TreePine, Eye } from "lucide-react";
+import Link from "next/link";
+import { fetchTrees } from "../services/get-trees";
+import { useEffect, useState } from "react";
+import Loading from "../components/Loading";
 
 function formatDate(dateString: string) {
-  return new Date(dateString).toLocaleDateString("es-ES"); 
+  return new Date(dateString).toLocaleDateString("es-ES");
 }
 
-
 export default function TreesPage() {
-
   const [trees, setTrees] = useState<any[]>([]);
 
   const getTrees = () => {
-  fetchTrees().then((data) => {
-    const formatted = data.map((tree: any) => ({
-      id: tree.id,
-      name: tree.name,
-      description: tree.description,
-      rootPersonId: tree.root_person_id,
-      isPublic: tree.is_public,
-      createdAt: formatDate(tree.created_at),
-      updatedAt: formatDate(tree.updated_at),
-      peopleCount: 8,
-      generationsCount: 4,
-    }));
-    setTrees(formatted);
-    console.log("Trees", data);
-  }).catch((err) => console.log(err));
-  }
+    fetchTrees()
+      .then((data) => {
+        const formatted = data.map((tree: any) => ({
+          id: tree.id,
+          name: tree.name,
+          description: tree.description,
+          rootPersonId: tree.root_person_id,
+          isPublic: tree.is_public,
+          createdAt: formatDate(tree.created_at),
+          updatedAt: formatDate(tree.updated_at),
+          peopleCount: 8,
+          generationsCount: 4,
+        }));
+        setTrees(formatted);
+        console.log("Trees", data);
+      })
+      .catch((err) => console.log(err));
+  };
 
   useEffect(() => {
     getTrees();
@@ -42,18 +48,22 @@ export default function TreesPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
+      {/* Encabezado */}
       <header className="border-b border-border bg-card">
         <div className="container mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Family Trees</h1>
-              <p className="text-muted-foreground mt-1">Manage and visualize your family genealogy</p>
+              <h1 className="text-3xl font-bold text-foreground">
+                Árboles Familiares
+              </h1>
+              <p className="text-muted-foreground mt-1">
+                Gestioná y mirá tu árbol genealógico
+              </p>
             </div>
             <Button className="gap-2" asChild>
               <Link href="/trees/new">
                 <Plus className="h-4 w-4" />
-                Create New Tree
+                Crear Árbol Nuevo
               </Link>
             </Button>
           </div>
@@ -61,7 +71,7 @@ export default function TreesPage() {
       </header>
 
       <div className="container mx-auto px-4 py-8">
-        {/* Trees Grid */}
+        {/* Cuadrícula de Árboles */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {trees.map((tree) => (
             <Card key={tree.id} className="hover:shadow-lg transition-shadow">
@@ -74,8 +84,10 @@ export default function TreesPage() {
                     <div>
                       <CardTitle className="text-lg">{tree.name}</CardTitle>
                       <div className="flex items-center gap-2 mt-1">
-                        <Badge variant={tree.isPublic ? "default" : "secondary"}>
-                          {tree.isPublic ? "Public" : "Private"}
+                        <Badge
+                          variant={tree.isPublic ? "default" : "secondary"}
+                        >
+                          {tree.isPublic ? "Público" : "Privado"}
                         </Badge>
                       </div>
                     </div>
@@ -83,32 +95,45 @@ export default function TreesPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <CardDescription className="mb-4">{tree.description}</CardDescription>
+                <CardDescription className="mb-4">
+                  {tree.description}
+                </CardDescription>
 
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-primary">{tree.peopleCount}</div>
-                    <div className="text-sm text-muted-foreground">People</div>
+                    <div className="text-2xl font-bold text-primary">
+                      {tree.peopleCount}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Personas
+                    </div>
                   </div>
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-primary">{tree.generationsCount}</div>
-                    <div className="text-sm text-muted-foreground">Generations</div>
+                    <div className="text-2xl font-bold text-primary">
+                      {tree.generationsCount}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Generaciones
+                    </div>
                   </div>
                 </div>
 
                 <div className="text-xs text-muted-foreground mb-4">
-                  Last updated: {tree.updatedAt}
+                  Última actualización: {tree.updatedAt}
                 </div>
 
                 <div className="flex gap-2">
                   <Button size="sm" asChild>
-                    <Link href={`/trees/${tree.id}`} className="flex items-center gap-1">
+                    <Link
+                      href={`/trees/${tree.id}`}
+                      className="flex items-center gap-1"
+                    >
                       <Eye className="h-3 w-3" />
-                      View Tree
+                      Ver Árbol
                     </Link>
                   </Button>
                   <Button size="sm" variant="outline" asChild>
-                    <Link href={`/trees/${tree.id}/edit`}>Edit</Link>
+                    <Link href={`/trees/${tree.id}/edit`}>Editar</Link>
                   </Button>
                 </div>
               </CardContent>
@@ -116,23 +141,23 @@ export default function TreesPage() {
           ))}
         </div>
 
-        {/* Empty State */}
+        {/* Si no hay árboles */}
         {trees.length === 0 && (
           <Loading></Loading>
           /*<Card className="text-center py-12">
-            <CardContent>
-              <TreePine className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-              <CardTitle className="mb-2">No Family Trees Found</CardTitle>
-              <CardDescription className="mb-4">
-                Create your first family tree to start building your genealogy.
-              </CardDescription>
-              <Button asChild>
-                <Link className="text-white" href="/trees/new">Create First Tree</Link>
-              </Button>
-            </CardContent>
-          </Card>*/
+        <CardContent>
+          <TreePine className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+          <CardTitle className="mb-2">Todavía no hay Árboles Familiares</CardTitle>
+          <CardDescription className="mb-4">
+            Creá tu primer árbol familiar y empezá a armar tu genealogía.
+          </CardDescription>
+          <Button asChild>
+            <Link className="text-white" href="/trees/new">Crear Primer Árbol</Link>
+          </Button>
+        </CardContent>
+      </Card>*/
         )}
       </div>
     </div>
-  )
+  );
 }
