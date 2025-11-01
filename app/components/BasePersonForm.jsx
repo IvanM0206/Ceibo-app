@@ -32,22 +32,26 @@ export default function BasePersonForm({
             label="Nombre"
             value={values.firstName || ""}
             onChange={(e) => handleChange("firstName", e.target.value)}
+            placeholderText={"Nombre"}
           />
           <FormInput
             label="Segundo nombre"
             value={values.middleName || ""}
             onChange={(e) => handleChange("middleName", e.target.value)}
+            placeholderText={"Segundo nombre"}
           />
           <FormInput
             label="Apellido"
             value={values.lastName || ""}
             onChange={(e) => handleChange("lastName", e.target.value)}
+            placeholderText={"Apellido"}
           />
           <FormInput
             label="Fecha de nacimiento"
             type="date"
             value={values.birthDate || ""}
             onChange={(e) => handleChange("birthDate", e.target.value)}
+            placeholderText={"Fecha de nacimiento"}
           />
           <FormSelect
             label="Sexo"
@@ -87,6 +91,7 @@ export default function BasePersonForm({
               label="Lugar de nacimiento"
               value={values.birthPlace || ""}
               onChange={(e) => handleChange("birthPlace", e.target.value)}
+              placeholderText={"Lugar de nacimiento"}
             />
             <FormCheckbox
               label="Vive actualmente"
@@ -99,6 +104,7 @@ export default function BasePersonForm({
                 type="date"
                 value={values.deathDate || ""}
                 onChange={(e) => handleChange("deathDate", e.target.value)}
+                placeholderText={"Fecha de defunción"}
               />
             )}
             {!values.isLiving && (
@@ -106,22 +112,26 @@ export default function BasePersonForm({
                 label="Lugar de defunción"
                 value={values.deathPlace || ""}
                 onChange={(e) => handleChange("deathPlace", e.target.value)}
+                placeholderText={"Lugar de defunción"}
               />
             )}
             <FormInput
               label="Lugar de residencia"
               value={values.residencePlace || ""}
               onChange={(e) => handleChange("residencePlace", e.target.value)}
+              placeholderText={"Lugar de residencia"}
             />
             <FormInput
               label="Nivel educativo"
               value={values.academicLevel || ""}
               onChange={(e) => handleChange("academicLevel", e.target.value)}
+              placeholderText={"Nivel educativo"}
             />
             <FormInput
               label="Ocupación"
               value={values.occupation || ""}
               onChange={(e) => handleChange("occupation", e.target.value)}
+              placeholderText={"Ocupación"}
             />
             <FormTextArea
               label="Descripción / notas"
@@ -145,11 +155,17 @@ export default function BasePersonForm({
 }
 
 /* ---------- Subcomponentes reutilizables ---------- */
-function FormInput({ label, type = "text", value, onChange }) {
+function FormInput({ label, type = "text", value, onChange, placeholderText }) {
   return (
     <div style={fieldContainer}>
       <label style={labelStyle}>{label}</label>
-      <input type={type} value={value} onChange={onChange} style={inputStyle} />
+      <input
+        type={type}
+        value={value}
+        onChange={onChange}
+        style={inputStyle}
+        placeholder={placeholderText}
+      />
     </div>
   );
 }
