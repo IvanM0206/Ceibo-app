@@ -89,14 +89,12 @@ export default function TreeViewPage({
               </div>
 
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm">
-                  <Share className="h-4 w-4 mr-2" />
-                  Compartir
-                </Button>
+                {/* 
                 <Button variant="outline" size="sm">
                   <Download className="h-4 w-4 mr-2" />
                   Exportar
                 </Button>
+                */}
               </div>
             </div>
           </div>
