@@ -11,7 +11,6 @@ export default function Sidebar({
   onEliminarRelacion,
   onAgregarRelacion,
   onAgregarRelacionConExistente,
-  onOrdenarArbol,
   onClickPerson,
   activePlus,
   openCreatePersonModal,

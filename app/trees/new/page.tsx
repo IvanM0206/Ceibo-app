@@ -50,23 +50,14 @@ export default function NewTreePage() {
     if (!isStep1Valid) return;
     setLoading(true);
     setError(null);
-
-    try {
-      const tree = await createTree(treeName, treeDescription, null, isPublic);
-      setTreeId(tree.id);
-      setStep(2);
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message || "Error al crear el árbol");
-    } finally {
-      setLoading(false);
-    }
+    setStep(2);
+    setLoading(false);
   }
 
   // Crear persona raíz y asociarla
   async function handleCreateRootPerson(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!isStep2Valid || !treeId) return;
+    if (!isStep2Valid) return;
     setLoading(true);
     setError(null);
 
@@ -89,14 +80,20 @@ export default function NewTreePage() {
       if (!personId)
         throw new Error("No se pudo obtener el ID de la persona raíz");
 
-      // Asociar persona raíz al árbol
-      await addTreeMemberships([{ personId }], treeId);
-
       // Actualizar el árbol con el root_person_id
-      await createTree(treeName, treeDescription, personId, isPublic);
+      const tree = await createTree(
+        treeName,
+        treeDescription,
+        personId,
+        isPublic
+      );
+      setTreeId(tree.id);
+
+      // Asociar persona raíz al árbol
+      await addTreeMemberships([{ personId }], tree.id);
 
       // Redirigir al árbol recién creado
-      router.push(`/trees/${treeId}`);
+      router.push(`/trees/${tree.id}`);
     } catch (err: any) {
       console.error(err);
       setError(err.message || "Error al crear persona raíz");

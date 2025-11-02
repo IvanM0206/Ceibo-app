@@ -1,5 +1,11 @@
 // TreeGraph.jsx
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import React, {
+  useEffect,
+  useState,
+  useRef,
+  useMemo,
+  useCallback,
+} from "react";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 
 import FormCreatePerson from "../components/FormCreatePerson";
@@ -15,6 +21,7 @@ import {
   Controls,
   Background,
   applyNodeChanges,
+  useReactFlow,
 } from "@xyflow/react";
 
 import { leerGedcom } from "../utils/gedcom";
@@ -286,6 +293,44 @@ function construirVistaFoco(focoId, personas, relaciones) {
   return { nodes, edges };
 }
 
+function AutoRelayout({ personasData, relacionesData, setNodes, setEdges }) {
+  const rf = useReactFlow();
+
+  const relayout = useCallback(() => {
+    const posiciones = generarPosiciones(personasData, relacionesData);
+
+    const nextNodes = personasData.map((p) => ({
+      id: String(p.id),
+      data: {
+        label: `${p.first_name ?? p.firstName ?? p.nombre ?? ""} ${
+          p.last_name ?? p.lastName ?? p.apellido ?? ""
+        }`.trim(),
+      },
+      position: posiciones[p.id] ?? { x: 0, y: 0 },
+    }));
+
+    const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
+    const nextEdges = relacionesData.map((r, index) => ({
+      id: `e${index}`,
+      source: String(r.persona1Id),
+      target: String(r.persona2Id),
+      type: "straight",
+      style: { stroke: colorMap[r.tipo] ?? "black" },
+    }));
+
+    setNodes(nextNodes);
+    setEdges(nextEdges);
+
+    requestAnimationFrame(() => rf.fitView({ padding: 0.15, duration: 300 }));
+  }, [personasData, relacionesData, rf, setNodes, setEdges]);
+
+  useEffect(() => {
+    relayout();
+  }, [relacionesData, personasData, relayout]);
+
+  return null; // no renderizar
+}
+
 // --- componente principal ---
 export default function TreeGraph({ treeId }) {
   // datos
@@ -409,23 +454,6 @@ export default function TreeGraph({ treeId }) {
   useEffect(() => {
     if (treeId) fetchTreePeople(treeId);
   }, [treeId]);
-
-  // ordenar arbol: recalcula posiciones y actualiza nodes
-  function ordenarArbol(pers = personasData, rels = relacionesData) {
-    const posiciones = generarPosiciones(pers, rels);
-    setNodes((prev) =>
-      prev.map((n) => ({
-        ...n,
-        position: posiciones[n.id] || n.position,
-      }))
-    );
-  }
-
-  // ejecutar orden automáticamente cuando cambian personas/relaciones
-  useEffect(() => {
-    ordenarArbol();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [personasData, relacionesData]);
 
   // click en nodo -> foco + abrir sidebar
   function handleNodeClick(event, node) {
@@ -647,8 +675,6 @@ export default function TreeGraph({ treeId }) {
         maidenName: "",
       });
       setRelationToCreate(null);
-
-      ordenarArbol();
     } catch (err) {
       console.error("Error creating person:", err);
       alert("No se pudo crear la persona.");
@@ -680,8 +706,6 @@ export default function TreeGraph({ treeId }) {
       setShowSidebar(false);
       setFocusedPerson(null);
     }
-
-    ordenarArbol();
   }
 
   function deletePeople(treeId, personId) {
@@ -719,7 +743,6 @@ export default function TreeGraph({ treeId }) {
           )
       )
     );
-    ordenarArbol();
   }
 
   // guardar edición persona (sidebar)
@@ -816,6 +839,13 @@ export default function TreeGraph({ treeId }) {
   // --- renderizado ---
   return (
     <ReactFlowProvider>
+      <AutoRelayout
+        personasData={personasData}
+        relacionesData={relacionesData}
+        setNodes={setNodes}
+        setEdges={setEdges}
+      />
+
       <div
         className="h-full w-full relative"
         ref={wrapperRef}
@@ -986,7 +1016,6 @@ export default function TreeGraph({ treeId }) {
               setRelationToCreate({ basePersonId });
               setShowSidebar(false);
             }}
-            onOrdenarArbol={() => ordenarArbol()}
             onClickPerson={handleClickInSidebarPerson}
             activePlus={activePlus}
             openCreatePersonModal={openCreatePersonModal}
