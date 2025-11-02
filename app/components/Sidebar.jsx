@@ -15,6 +15,7 @@ export default function Sidebar({
   activePlus,
   openCreatePersonModal,
   children,
+  personas,
 }) {
   return (
     <div
@@ -161,59 +162,6 @@ export default function Sidebar({
           </div>
 
           <hr style={{ margin: "12px 0" }} />
-
-          {/* Relaciones */}
-          <div>
-            <h4 style={{ marginBottom: 6 }}>Relaciones</h4>
-            {relaciones.length === 0 && <div>No tiene relaciones</div>}
-            {relaciones.map((r, i) => {
-              const otherId =
-                String(r.persona1Id) === String(persona.id)
-                  ? String(r.persona2Id)
-                  : String(r.persona1Id);
-              const other = relaciones.find((p) => String(p.id) === otherId);
-              return (
-                <div
-                  key={i}
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    padding: "6px 0",
-                    borderBottom: "1px solid #eee",
-                  }}
-                >
-                  <div
-                    style={{ cursor: "pointer" }}
-                    onClick={() => onClickPerson(otherId)}
-                  >
-                    <div style={{ fontWeight: "600" }}>{r.tipo}</div>
-                    <div style={{ fontSize: 12 }}>
-                      {other
-                        ? `${other.nombre} ${other.apellido}`
-                        : `ID ${otherId}`}
-                    </div>
-                  </div>
-                  <div>
-                    <button
-                      onClick={() => onEliminarRelacion(r)}
-                      title="Eliminar relación"
-                      style={{
-                        background: "transparent",
-                        border: "none",
-                        cursor: "pointer",
-                        color: "red",
-                        fontSize: 16,
-                      }}
-                    >
-                      <i className="fa-solid fa-trash"></i>
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
           {/* Acciones adicionales */}
           <div style={{ marginTop: 12 }}>
             {/* Botón principal más pequeño */}
@@ -294,6 +242,81 @@ export default function Sidebar({
                 </button>
               </div>
             )}
+          </div>
+          <hr style={{ margin: "12px 0" }} />
+
+          {/* Relaciones */}
+          <div>
+            <h4 style={{ marginBottom: 6 }}>Relaciones</h4>
+
+            <div
+              style={{
+                maxHeight: 250,
+                overflowY: "auto",
+                border: "1px solid #eee",
+                borderRadius: 6,
+                padding: "4px 8px",
+                background: "#fafafa",
+              }}
+            >
+              {relaciones.length === 0 && <div>No tiene relaciones</div>}
+
+              {relaciones.map((r, i) => {
+                const otherId =
+                  String(r.persona1Id) === String(persona.id)
+                    ? String(r.persona2Id)
+                    : String(r.persona1Id);
+
+                // 🔹 Buscar la otra persona por ID dentro del array `personas`
+                const other = personas.find(
+                  (p) => String(p.id) === String(otherId)
+                );
+
+                // 🔹 Construir el nombre completo de forma segura
+                const nombreCompleto = other
+                  ? `${other.first_name ?? ""} ${other.last_name ?? ""}`.trim()
+                  : "Desconocido";
+
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "6px 0",
+                      borderBottom: "1px solid #eee",
+                    }}
+                  >
+                    <div
+                      style={{ cursor: "pointer" }}
+                      onClick={() => onClickPerson(otherId)}
+                    >
+                      <div style={{ fontWeight: "600", fontSize: 15 }}>
+                        {nombreCompleto}
+                      </div>
+                      <div style={{ fontSize: 13, color: "#555" }}>
+                        {r.tipo}
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => onEliminarRelacion(r)}
+                      title="Eliminar relación"
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                        color: "red",
+                        fontSize: 16,
+                      }}
+                    >
+                      <i className="fa-solid fa-trash"></i>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </>
       )}

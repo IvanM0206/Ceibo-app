@@ -1019,6 +1019,7 @@ export default function TreeGraph({ treeId }) {
             onClickPerson={handleClickInSidebarPerson}
             activePlus={activePlus}
             openCreatePersonModal={openCreatePersonModal}
+            personas={personasData}
           >
             {(showCreatePersonModal || showEditPersonModal) && (
               <>
