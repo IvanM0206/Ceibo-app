@@ -637,9 +637,17 @@ export default function TreeGraph({ treeId }) {
       // Agregar persona localmente
       const nuevaPersona = {
         id: personaCreada.id,
-        nombre: personaCreada.first_name,
-        apellido: personaCreada.last_name,
-        fechaNacimiento: personaCreada.birth_date,
+        first_name: personaCreada.first_name,
+        last_name: personaCreada.last_name,
+        gender: personaCreada.gender,
+        birth_date: personaCreada.birth_date,
+        birth_place: personaCreada.birth_place,
+        death_date: personaCreada.death_date,
+        death_place: personaCreada.death_place,
+        is_living: personaCreada.is_living,
+        residence_place: personaCreada.residence_place,
+        occupation: personaCreada.occupation,
+        maiden_name: personaCreada.maiden_name,
         padreId: null,
         madreId: null,
       };
@@ -650,7 +658,7 @@ export default function TreeGraph({ treeId }) {
         {
           id: String(personaCreada.id),
           data: {
-            label: `${nuevaPersona.nombre} ${nuevaPersona.apellido}`,
+            label: `${nuevaPersona.first_name} ${nuevaPersona.last_name}`,
           },
           position: { x: 0, y: 0 },
         },
