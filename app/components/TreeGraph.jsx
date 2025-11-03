@@ -406,7 +406,7 @@ export default function TreeGraph({ treeId }) {
     try {
       const dataPeople = await getTreePeople(id);
       const dataRelationship = await getTreeRelationships(id);
-      console.log("relaciones", dataRelationship);
+      console.log("personas", dataPeople);
 
       const relaciones = dataRelationship.map((r) => {
         let tipo = r.tipo?.toLowerCase().trim();
@@ -926,6 +926,7 @@ export default function TreeGraph({ treeId }) {
                 setFocusedPerson(null); // nadie en foco
                 setShowCreatePersonModal(true); // abrir form de creación
                 setSidebarOpenedFromCreateButton(true);
+                setTimeout(() => setShowFloatingButton(false), 0);
               }}
               style={{
                 position: "absolute",
@@ -948,16 +949,6 @@ export default function TreeGraph({ treeId }) {
             >
               <i className="fa-solid fa-plus"></i>
             </button>
-          )}
-
-          {/* Form de crear persona */}
-          {showCreatePersonModal && (
-            <FormCreatePerson
-              values={createPersonValues}
-              setValues={setCreatePersonValues}
-              onSubmit={handleCreatePersonAndLink}
-              onCancel={() => setShowCreatePersonModal(false)}
-            />
           )}
         </div>
 
@@ -997,11 +988,31 @@ export default function TreeGraph({ treeId }) {
               setFocusedPerson(null);
               setShowCreatePersonModal(false);
               setShowEditPersonModal(false);
+              setShowFloatingButton(true);
             }}
             onDeletePeople={() => {
               deletePeople(treeId, String(focusedPerson));
             }}
-            onEditPerson={() => setShowEditPersonModal(true)}
+            onEditPerson={() => {
+              setShowEditPersonModal(true);
+              console.log("actual", personasMap[focusedPerson]);
+              setEditingPersonValues({
+                firstName: personasMap[focusedPerson]?.first_name,
+                middleName: personasMap[focusedPerson]?.middle_name,
+                lastName: personasMap[focusedPerson]?.last_name,
+                birthDate: personasMap[focusedPerson]?.birth_date,
+                gender: personasMap[focusedPerson]?.gender,
+                birthPlace: personasMap[focusedPerson]?.birth_place,
+                deathDate: personasMap[focusedPerson]?.death_date,
+                deathPlace: personasMap[focusedPerson]?.death_place,
+                isLiving: personasMap[focusedPerson]?.is_living,
+                notes: personasMap[focusedPerson]?.notes,
+                residencePlace: personasMap[focusedPerson]?.residence_place,
+                academicLevel: personasMap[focusedPerson]?.academic_level,
+                occupation: personasMap[focusedPerson]?.occupation,
+                maidenName: personasMap[focusedPerson]?.maiden_name,
+              });
+            }}
             onEliminarRelacion={eliminarRelacionLocal}
             onEditarRelacion={(r) => {
               setSelectedRelation(r);
@@ -1011,7 +1022,6 @@ export default function TreeGraph({ treeId }) {
               togglePlusForNode(id, { stopPropagation: () => {} })
             }
             onAgregarRelacionConExistente={(basePersonId) => {
-              console.log("lll", basePersonId);
               setShowCreateRelationshipForm(true);
               setRelationToCreate({ basePersonId });
               setShowSidebar(false);
@@ -1032,13 +1042,31 @@ export default function TreeGraph({ treeId }) {
                       setShowCreatePersonModal(false);
                       if (sidebarOpenedFromCreateButton) {
                         setShowSidebar(false);
+                        setShowFloatingButton(true);
                       }
                     }}
                     onCancel={() => {
                       setShowCreatePersonModal(false);
                       if (sidebarOpenedFromCreateButton) {
                         setShowSidebar(false);
+                        setShowFloatingButton(true);
                       }
+                      setCreatePersonValues({
+                        firstName: "",
+                        middleName: "",
+                        lastName: "",
+                        birthDate: "",
+                        gender: "",
+                        birthPlace: "",
+                        deathDate: "",
+                        deathPlace: "",
+                        isLiving: false,
+                        notes: "",
+                        residencePlace: "",
+                        academicLevel: "",
+                        occupation: "",
+                        maidenName: "",
+                      });
                     }}
                   />
                 )}
@@ -1047,7 +1075,24 @@ export default function TreeGraph({ treeId }) {
                     values={editingPersonValues}
                     setValues={setEditingPersonValues}
                     onSubmit={guardarEdicionPersona}
-                    onCancel={() => setShowEditPersonModal(false)}
+                    onCancel={() => {
+                      setShowEditPersonModal(false);
+                      setEditingPersonValues({
+                        firstName: undefined,
+                        middleName: undefined,
+                        lastName: undefined,
+                        birthDate: undefined,
+                        gender: undefined,
+                        birthPlace: undefined,
+                        deathDate: undefined,
+                        deathPlace: undefined,
+                        isLiving: undefined,
+                        notes: undefined,
+                        residencePlace: undefined,
+                        academicLevel: undefined,
+                        maidenName: undefined,
+                      });
+                    }}
                   />
                 )}
               </>

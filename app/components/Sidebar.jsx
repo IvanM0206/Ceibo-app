@@ -1,5 +1,5 @@
 // Sidebar.jsx
-import React from "react";
+import React, { useState } from "react";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 
 export default function Sidebar({
@@ -17,6 +17,9 @@ export default function Sidebar({
   children,
   personas,
 }) {
+  const [showAgregarRelacionButton, setShowAgregarRelacionButton] =
+    useState(true);
+
   return (
     <div
       className="sidebar-left"
@@ -164,28 +167,50 @@ export default function Sidebar({
           <hr style={{ margin: "12px 0" }} />
           {/* Acciones adicionales */}
           <div style={{ marginTop: 12 }}>
-            {/* Botón principal más pequeño */}
-            <button
-              onClick={() => onAgregarRelacion(persona.id)}
-              style={{
-                padding: "6px 12px",
-                background: "#28a745",
-                color: "#fff",
-                border: "none",
-                borderRadius: 6,
-                cursor: "pointer",
-                fontSize: 14,
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-              }}
-            >
-              <i className="fa-solid fa-plus"></i>
-              <span>Agregar relación</span>
-            </button>
-
-            {/* Subopciones de relación */}
-            {persona.id === activePlus && (
+            {showAgregarRelacionButton ? (
+              <button
+                onClick={() => {
+                  onAgregarRelacion(persona.id);
+                  setShowAgregarRelacionButton((prev) => !prev);
+                  console.log(showAgregarRelacionButton, "LLL");
+                }}
+                style={{
+                  padding: "6px 12px",
+                  background: "#28a745",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 6,
+                  cursor: "pointer",
+                  fontSize: 14,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <i className="fa-solid fa-plus"></i>
+                <span>Agregar relación</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => setShowAgregarRelacionButton((prev) => !prev)}
+                style={{
+                  padding: "6px 12px",
+                  background: "#dc3545",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 6,
+                  cursor: "pointer",
+                  fontSize: 14,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <i className="fa-solid fa-xmark"></i>
+                <span>Cancelar</span>
+              </button>
+            )}
+            {!showAgregarRelacionButton && persona.id === activePlus && (
               <div
                 style={{
                   marginTop: 8,
