@@ -43,6 +43,9 @@ export default function HomePage() {
                 <Link href="/search">Buscar</Link>
               </Button>
               <Button variant="ghost" asChild>
+                <Link href="/busqueda">Buscador en otros sitios</Link>
+              </Button>
+              <Button variant="ghost" asChild>
                 <Link href="/import">Importar GEDCOM</Link>
               </Button>
             </nav>
