@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "../../db";
+import { supabase } from "../../../../db";
 
 // 🚀 POST /api/relationships/add → Crear relaciones
 export async function POST(req) {

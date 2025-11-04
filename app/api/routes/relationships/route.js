@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getRelationshipsOfTree } from "../app/api/relationships/get_relationships_of_tree";
+import { getRelationshipsOfTree } from "./get_relationships_of_tree";
 
 // 🚀 POST /api/relationships → Obtener relaciones de un árbol
 export async function POST(req) {
