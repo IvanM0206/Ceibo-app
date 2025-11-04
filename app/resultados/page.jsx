@@ -1,12 +1,10 @@
-"use client";
-import { useSearchParams } from "next/navigation";
-import ResultadosGenealogicos from "@/components/ResultadosGenealogicos";
+import { Suspense } from "react";
+import ResultadosScrappingClient from "../components/ResultadosScrappingClient";
 
-const ResultadosScrapping = () => {
-  const searchParams = useSearchParams();
-  const resultados = JSON.parse(searchParams.get("data") || "[]");
-
-  return <ResultadosGenealogicos datos={resultados} />;
-};
-
-export default ResultadosScrapping;
+export default function ResultadosPage() {
+  return (
+    <Suspense fallback={<div>Cargando resultados...</div>}>
+      <ResultadosScrappingClient />
+    </Suspense>
+  );
+}
