@@ -15,7 +15,7 @@ export async function modifyPerson(data:{
     isLiving?: boolean;
     notes?: string;
 }) {
-    const res = await fetch(`${API_URL}/people/modify`, {
+    const res = await fetch(`/api/people/modify`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

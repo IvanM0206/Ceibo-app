@@ -7,7 +7,7 @@ export async function createTree(
   root_person_id: string | null = null,
   is_public = false
 ) {
-  const res = await fetch(`${API_URL}/trees/add`, {
+  const res = await fetch(`/api/tree`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, description, root_person_id, is_public }),

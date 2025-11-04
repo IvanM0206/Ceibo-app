@@ -10,7 +10,7 @@ export async function fetchTrees() {
 // GET la información de un árbol, le pasamos el id del árbol en el body
 export async function getTreeData(treeId: string) {
 
-  const res = await fetch(`${API_URL}/trees/data`, {
+  const res = await fetch(`/api/trees/data`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -25,7 +25,7 @@ export async function getTreeData(treeId: string) {
 // GET personas de un árbol, le pasamos el id del árbol en el body
 export async function getTreePeople(treeId: string) {
 
-  const res = await fetch(`${API_URL}/trees/people`, {
+  const res = await fetch(`/api/trees/people`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

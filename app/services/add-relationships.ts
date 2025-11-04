@@ -13,7 +13,7 @@ export async function addRelationship(
     relationship_type: "parent",
   }));
 
-  const res = await fetch(`${API_URL}/relationships/add`, {
+  const res = await fetch(`/api/relationships/add`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ relationships: formattedRelationships }),

@@ -2,7 +2,7 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function getTreeRelationships(treeId: string) {
 
-  const res = await fetch(`${API_URL}/relationships`, {
+  const res = await fetch(`/api/relationships`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
