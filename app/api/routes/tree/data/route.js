@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/db";
+import { supabase } from "../../db";
 
 // 🚀 POST /api/trees/data → Obtener datos de un árbol específico
 export async function POST(req) {

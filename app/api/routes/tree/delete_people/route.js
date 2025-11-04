@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/db";
+import { supabase } from "../../db";
 
 // 🚀 DELETE /api/trees/delete_people → Eliminar personas del árbol
 export async function DELETE(req) {
