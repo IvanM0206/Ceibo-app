@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "../../db";
+import { supabase } from "../../../db";
 
 // 🚀 GET /api/trees → Obtener todos los árboles
 export async function GET() {

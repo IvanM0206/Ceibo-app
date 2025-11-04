@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "../../db";
+import { supabase } from "../../../db";
 import { searchPeople } from "../app/api/people/search_people"; // corregí el nombre si lo tenías como serch_people.js
 
 // 🚀 GET /api/people
