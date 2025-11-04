@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "../../../db";
+import { supabase } from "../../db";
 
 // 🚀 GET /api/people
 export async function GET() {

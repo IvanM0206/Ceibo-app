@@ -1,4 +1,4 @@
-import { supabase } from "../../../db.js";
+import { supabase } from "../../db.js";
 
 export async function getRelationshipsOfTree(treeId) {
   const { data, error } = await supabase.rpc("get_tree_relationships", {

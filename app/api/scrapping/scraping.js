@@ -1,6 +1,6 @@
 // routes/scraping.js
 import express from 'express';
-import { scrapeData } from '../../scraping';
+import { scrapeData } from '../scraping';
 
 const router = express.Router();
 
