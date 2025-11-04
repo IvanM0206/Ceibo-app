@@ -7,7 +7,26 @@ import authRoutes from "./routes/auth.js";
 import scrapingRoutes from "./routes/scraping.js"; // ✅ Nueva ruta
 
 const app = express();
-app.use(cors());
+
+const allowedOrigins = [
+  "http://localhost:3000", // para desarrollo local
+  "https://v0-genetic-genealogy-web-leav03jrn-ivans-projects-2e3c305f.vercel.app", // tu dominio de Vercel
+];
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        console.log("🚫 CORS blocked:", origin);
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+    credentials: true,
+  })
+);
+
 app.use(express.json());
 
 app.use("/api/people", peopleRoutes);
