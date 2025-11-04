@@ -143,20 +143,6 @@ export default function SearchPage() {
             <Search className="h-4 w-4" />
             Buscar Personas
           </Button>
-          <Button
-            variant={activeTab === "duplicates" ? "default" : "ghost"}
-            onClick={() => setActiveTab("duplicates")}
-            className="gap-2"
-          >
-            Buscar Duplicados
-          </Button>
-          <Button
-            variant={activeTab === "saved" ? "default" : "ghost"}
-            onClick={() => setActiveTab("saved")}
-            className="gap-2"
-          >
-            Búsquedas Guardadas
-          </Button>
         </div>
 
         {/* Pestaña de Búsqueda */}
@@ -355,9 +341,6 @@ export default function SearchPage() {
             )}
           </div>
         )}
-
-        {activeTab === "duplicates" && <DuplicateDetection />}
-        {activeTab === "saved" && <SavedSearches />}
       </div>
     </div>
   );
