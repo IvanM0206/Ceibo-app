@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { searchPeople } from "../search/search_people";
+import { searchPeople } from "../serch_people";
 
 export async function POST(req) {
   try {
