@@ -9,23 +9,24 @@ import scrapingRoutes from "./routes/scraping.js"; // ✅ Nueva ruta
 const app = express();
 
 const allowedOrigins = [
-  "http://localhost:3000", // para desarrollo local
-  "https://v0-genetic-genealogy-web-leav03jrn-ivans-projects-2e3c305f.vercel.app", // tu dominio de Vercel
+  "http://localhost:3000",
+  /\.vercel\.app$/,
 ];
 
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        console.log("🚫 CORS blocked:", origin);
-        callback(new Error("Not allowed by CORS"));
-      }
-    },
-    credentials: true,
-  })
-);
+export const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true); // permite requests sin origin (como desde el mismo dominio)
+
+    if (allowedOrigins.some(o => (typeof o === "string" ? o === origin : o.test(origin)))) {
+      callback(null, true);
+    } else {
+      callback(new Error("No permitido por CORS"));
+    }
+  },
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
 
 app.use(express.json());
 
