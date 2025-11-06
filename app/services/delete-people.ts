@@ -6,7 +6,7 @@ export async function deletePeopleFromTree(
 ) {
 
     
-  const res = await fetch(`/api/tree/delete_people`, {
+  const res = await fetch(`/api/trees/delete_people`, {
   method: "DELETE",
   headers: {
     "Content-Type": "application/json",
