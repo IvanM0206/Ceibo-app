@@ -12,11 +12,9 @@ export async function GET() {
 
 // 🚀 POST /api/people/add
 export async function POST(req) {
-  const { people, action } = await req.json();
+  const { people } = await req.json();
 
-  // si el body contiene action === 'add' → crear personas
-  if (action === "add") {
-    if (!Array.isArray(people) || people.length === 0) {
+  if (!Array.isArray(people) || people.length === 0) {
       return NextResponse.json(
         { error: "Debe enviar un array de personas" },
         { status: 400 }
@@ -29,8 +27,4 @@ export async function POST(req) {
     }
 
     return NextResponse.json(data);
-  }
-
-  // si no hay action → error
-  return NextResponse.json({ error: "Acción no especificada" }, { status: 400 });
 }
