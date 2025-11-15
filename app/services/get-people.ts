@@ -19,7 +19,7 @@ export async function searchPeople(filters: {
   gender?: string;
   isLiving?: string;
 }) {
-  const res = await fetch(`/api/people/search`, {
+  const res = await fetch(`${API_URL}/people/search`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

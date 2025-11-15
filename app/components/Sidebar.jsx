@@ -6,6 +6,7 @@ export default function Sidebar({
   persona,
   relaciones,
   onClose,
+  onMoreInfo,
   onEditPerson,
   onDeletePeople,
   onEliminarRelacion,
@@ -129,6 +130,23 @@ export default function Sidebar({
           {/* Acciones sobre la persona */}
           <div style={{ marginTop: 8, display: "flex", gap: 5 }}>
             <button
+              onClick={onMoreInfo}
+              style={{
+                padding: "6px 10px",
+                background: "transparent",
+                color: "#4800ffff",
+                border: "none",
+                borderRadius: 6,
+                cursor: "pointer",
+                fontSize: 14,
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
+              }}
+            >
+              <i className="fa-solid fa-eye"></i> Más info
+            </button>
+            <button
               onClick={onEditPerson}
               style={{
                 padding: "6px 10px",
@@ -210,7 +228,7 @@ export default function Sidebar({
                 <span>Cancelar</span>
               </button>
             )}
-            {!showAgregarRelacionButton && persona.id === activePlus && (
+            {!showAgregarRelacionButton && (
               <div
                 style={{
                   marginTop: 8,

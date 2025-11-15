@@ -5,8 +5,7 @@ export async function deletePeopleFromTree(
     treeId: string
 ) {
 
-    
-  const res = await fetch(`/api/trees/delete_people`, {
+  const res = await fetch(`${API_URL}/trees/delete_people`, {
   method: "DELETE",
   headers: {
     "Content-Type": "application/json",
@@ -14,6 +13,23 @@ export async function deletePeopleFromTree(
   body: JSON.stringify({ people: people, treeId: treeId }),
   });
 
+  if (!res.ok) throw new Error("Error al eliminar personas del árbol");
+  return res.json();
+}
+
+export async function deletePeople(
+    people: [string]
+) {
+
+  const res = await fetch(`${API_URL}/people/delete`, {
+  method: "DELETE",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ people: people }),
+  });
+
   if (!res.ok) throw new Error("Error al eliminar personas");
   return res.json();
+
 }

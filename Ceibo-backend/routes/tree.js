@@ -27,7 +27,7 @@ router.post("/data", async (req, res) => {
 });
 
 // Obtener personas del árbol
-router.post("/people", async (req, res) => {
+router.post("/data/people", async (req, res) => {
   // Filtrar según "id" del árbol
   const treeId = req.body.treeId;
   if (!treeId) return res.status(400).json({ error: "treeId es requerido" });
@@ -53,7 +53,7 @@ router.post("/add", async (req, res) => {
 });
 
 // Crear pertenencias
-router.post("/add_memberships", async (req, res) => {
+router.post("/add_membership", async (req, res) => {
   const dataMembership = req.body.data;
   if (!Array.isArray(dataMembership) || dataMembership.length === 0) {
     return res.status(400).json({ error: "Debe enviar un array de personas" });

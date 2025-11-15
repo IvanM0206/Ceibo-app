@@ -37,7 +37,7 @@ export async function createPeople(
   occupation: p.occupation || null,
 }));
 
-  const res = await fetch(`/api/people/`, {
+  const res = await fetch(`${API_URL}/people/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

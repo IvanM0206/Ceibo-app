@@ -168,64 +168,6 @@ export function GedcomImporter() {
     }
   };
 
-  const simulateImport = async () => {
-    setIsImporting(true);
-    setImportComplete(false);
-
-    const stages = [
-      {
-        stage: "Validating GEDCOM file...",
-        progress: 10,
-        people: 0,
-        relationships: 0,
-      },
-      {
-        stage: "Parsing individuals...",
-        progress: 30,
-        people: 15,
-        relationships: 0,
-      },
-      {
-        stage: "Processing relationships...",
-        progress: 60,
-        people: 45,
-        relationships: 20,
-      },
-      {
-        stage: "Creating family connections...",
-        progress: 80,
-        people: 45,
-        relationships: 38,
-      },
-      {
-        stage: "Finalizing import...",
-        progress: 95,
-        people: 45,
-        relationships: 38,
-      },
-      {
-        stage: "Import completed successfully!",
-        progress: 100,
-        people: 45,
-        relationships: 38,
-      },
-    ];
-
-    for (const stage of stages) {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setImportProgress({
-        stage: stage.stage,
-        progress: stage.progress,
-        peopleProcessed: stage.people,
-        relationshipsProcessed: stage.relationships,
-        errors: [],
-      });
-    }
-
-    setIsImporting(false);
-    setImportComplete(true);
-  };
-
   const handleImport = () => {
     if (!selectedFile) return;
 

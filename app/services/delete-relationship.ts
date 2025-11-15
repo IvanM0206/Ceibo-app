@@ -16,7 +16,7 @@ export async function deleteRelationship(
         relationship_type: relationship.tipo
     }
 
-    const res = await fetch(`/api/relationships/delete`, {
+    const res = await fetch(`${API_URL}/relationships/delete`, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
