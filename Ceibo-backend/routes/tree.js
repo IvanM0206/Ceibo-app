@@ -41,7 +41,7 @@ router.post("/data/people", async (req, res) => {
 });
 
 // Crear árbol
-router.post("/add", async (req, res) => {
+router.post("/", async (req, res) => {
   const dataTree = req.body;
   const { data, error } = await supabase
     .from("family_trees")
