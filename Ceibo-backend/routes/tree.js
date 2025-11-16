@@ -49,11 +49,22 @@ router.get("/", async (req, res) => {
 
     const usersById = Object.fromEntries(usersData.map((u) => [u.id, u]));
 
-    const enriched = trees.map((t) => ({
-      ...t,
-      creator_email: usersById[t.created_by]?.email || "desconocido",
-      creator_name: usersById[t.created_by]?.name || "desconocido",
-    }));
+    const { data: statsData, error: statsError } = await supabase
+      .from("tree_stats")
+      .select("tree_id, total_people, total_generations");
+
+    if (statsError) return res.status(500).json({ error: statsError.message });
+
+    const enriched = trees.map((t) => {
+      const stats = statsData.find((s) => s.tree_id === t.id) || {};
+      return {
+        ...t,
+        total_people: stats.total_people || 0,
+        total_generations: stats.total_generations || 1,
+        creator_email: usersById[t.created_by]?.email || "desconocido",
+        creator_name: usersById[t.created_by]?.name || "desconocido",
+      };
+    });
 
     res.json(enriched);
   } catch (err) {

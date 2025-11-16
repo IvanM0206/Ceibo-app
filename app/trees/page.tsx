@@ -37,8 +37,8 @@ export default function TreesPage() {
           creatorName: tree.creator_name || "Desconocido",
           creatorEmail: tree.creator_email || "Desconocido",
 
-          peopleCount: 8,
-          generationsCount: 4,
+          peopleCount: tree.total_people,
+          generationsCount: tree.total_generations,
         }));
 
         setTrees(formatted);
