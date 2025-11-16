@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -16,7 +19,23 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_DB_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_DB_ANNON_KEY!;
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
 export default function HomePage() {
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    async function fetchUser() {
+      const { data } = await supabase.auth.getUser();
+      setUser(data?.user ?? null);
+    }
+    fetchUser();
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       {/* Encabezado */}
@@ -33,20 +52,29 @@ export default function HomePage() {
               </div>
             </div>
             <nav className="flex items-center gap-4">
-              <Button variant="ghost" asChild>
-                <Link href="/login">Iniciar Sesión</Link>
-              </Button>
-              <Button variant="ghost" asChild>
-                <Link href="/trees">Mis Árboles</Link>
-              </Button>
+              {!user && (
+                <Button variant="ghost" asChild>
+                  <Link href="/login">Iniciar Sesión</Link>
+                </Button>
+              )}
+
+              {user && (
+                <>
+                  <Button variant="ghost" asChild>
+                    <Link href="/trees">Mis Árboles</Link>
+                  </Button>
+
+                  <Button variant="ghost" asChild>
+                    <Link href="/import">Importar GEDCOM</Link>
+                  </Button>
+                </>
+              )}
+
               <Button variant="ghost" asChild>
                 <Link href="/search">Buscar</Link>
               </Button>
               <Button variant="ghost" asChild>
                 <Link href="/busqueda">Buscador en otros sitios</Link>
-              </Button>
-              <Button variant="ghost" asChild>
-                <Link href="/import">Importar GEDCOM</Link>
               </Button>
             </nav>
           </div>
@@ -66,7 +94,9 @@ export default function HomePage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" className="text-lg px-8" asChild>
-              <Link href="/trees/new">Crear Árbol Nuevo</Link>
+              <Link href={user ? "/trees/new" : "/login"}>
+                Crear Árbol Nuevo
+              </Link>
             </Button>
             <Button
               size="lg"

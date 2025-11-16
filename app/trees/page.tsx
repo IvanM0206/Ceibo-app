@@ -33,9 +33,14 @@ export default function TreesPage() {
           isPublic: tree.is_public,
           createdAt: formatDate(tree.created_at),
           updatedAt: formatDate(tree.updated_at),
+
+          creatorName: tree.creator_name || "Desconocido",
+          creatorEmail: tree.creator_email || "Desconocido",
+
           peopleCount: 8,
           generationsCount: 4,
         }));
+
         setTrees(formatted);
         console.log("Trees", data);
       })
@@ -63,7 +68,7 @@ export default function TreesPage() {
             <div className="flex items-center" style={{ gap: "10px" }}>
               <Button size="lg" variant="outline" asChild>
                 <Link href="/">
-                <ArrowLeft className="h-4 w-4" />
+                  <ArrowLeft className="h-4 w-4" />
                   Volver
                 </Link>
               </Button>
@@ -97,6 +102,9 @@ export default function TreesPage() {
                         >
                           {tree.isPublic ? "Público" : "Privado"}
                         </Badge>
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Creado por: {tree.creatorEmail}
                       </div>
                     </div>
                   </div>

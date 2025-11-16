@@ -1,15 +1,30 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_DB_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_DB_ANNON_KEY!;
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 // GET árboles
 export async function fetchTrees() {
-  const res = await fetch(`${API_URL}/trees`);
+  const { data: sessionData } = await supabase.auth.getSession();
+
+  const token = sessionData?.session?.access_token;
+  if (!token) throw new Error("No hay sesión activa");
+
+  const res = await fetch(`${API_URL}/trees`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  console.log("Backend respondió:", res.status, await res.clone().text());
   if (!res.ok) throw new Error("Error al obtener árboles");
   return res.json();
 }
 
 // GET la información de un árbol, le pasamos el id del árbol en el body
 export async function getTreeData(treeId: string) {
-
   const res = await fetch(`${API_URL}/trees/data`, {
     method: "POST",
     headers: {
@@ -24,7 +39,6 @@ export async function getTreeData(treeId: string) {
 
 // GET personas de un árbol, le pasamos el id del árbol en el body
 export async function getTreePeople(treeId: string) {
-
   const res = await fetch(`${API_URL}/trees/data/people`, {
     method: "POST",
     headers: {

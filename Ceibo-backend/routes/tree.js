@@ -1,14 +1,65 @@
 import express from "express";
 import { supabase } from "../db.js";
 import { getPeopleOfTree } from "./get_relationships_of_tree.js";
+import { createClient } from "@supabase/supabase-js";
 
 const router = express.Router();
 
 // Obtener árboles
 router.get("/", async (req, res) => {
-  const { data, error } = await supabase.from("family_trees").select("*");
-  if (error) return res.status(500).json({ error: error.message });
-  res.json(data);
+  try {
+    const token = req.headers.authorization?.replace("Bearer ", "");
+
+    const supabaseAuth = createClient(
+      process.env.DB_URL,
+      process.env.DB_ANNON_KEY,
+      {
+        global: {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      }
+    );
+
+    const { data: userData } = await supabaseAuth.auth.getUser();
+    const user = userData?.user;
+
+    const { data: trees, error } = await supabase
+      .from("family_trees")
+      .select("*")
+      .or(`is_public.eq.true, created_by.eq.${user?.id || "null"}`);
+
+    if (error) return res.status(500).json({ error: error.message });
+
+    if (!trees || trees.length === 0) {
+      return res.json([]);
+    }
+
+    const creatorIds = [...new Set(trees.map((t) => t.created_by))];
+
+    const { data: usersData, error: usersError } = await supabase
+      .from("app_users")
+      .select("id, email, name")
+      .in("id", creatorIds);
+
+    if (usersError) {
+      return res.status(500).json({ error: usersError.message });
+    }
+
+    const usersById = Object.fromEntries(usersData.map((u) => [u.id, u]));
+
+    const enriched = trees.map((t) => ({
+      ...t,
+      creator_email: usersById[t.created_by]?.email || "desconocido",
+      creator_name: usersById[t.created_by]?.name || "desconocido",
+    }));
+
+    res.json(enriched);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: "Internal error" });
+  }
 });
 
 // Obtener data del árbol
@@ -43,6 +94,7 @@ router.post("/data/people", async (req, res) => {
 // Crear árbol
 router.post("/", async (req, res) => {
   const dataTree = req.body;
+
   const { data, error } = await supabase
     .from("family_trees")
     .insert([dataTree])
