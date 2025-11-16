@@ -14,9 +14,8 @@ export function leerGedcom(file, callback) {
 
     // Función para extraer número de cualquier ID tipo "@I123@" o "@F456@"
     const extraerNumeroId = (raw) => {
-      const limpio = raw.replace(/@/g, "").replace(/[A-Z]/gi, "");
-      const num = parseInt(limpio, 10);
-      return isNaN(num) ? null : num.toString();
+      if (!raw) return null;
+      return raw.replace(/@/g, "");
     };
 
     lineas.forEach((linea) => {

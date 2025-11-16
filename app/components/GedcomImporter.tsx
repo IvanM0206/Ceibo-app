@@ -185,6 +185,8 @@ export function GedcomImporter() {
       try {
         console.log("✅ GEDCOM cargado correctamente");
 
+        console.log(personasRaw, relacionesRaw);
+
         // Árbol nuevo
         let treeId = targetTree;
         if (targetTree === "new") {
@@ -238,9 +240,9 @@ export function GedcomImporter() {
 
           return {
             id: p.id,
-            firstName: p.nombre || "",
-            lastName: p.apellido || "",
-            birthDate:
+            first_name: p.nombre || "",
+            last_name: p.apellido || "",
+            birth_date:
               isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : null,
             gender: "Unknown",
             notes: qualifier ? `[NACIMIENTO: ${p.fechaNacimiento}]` : "",
