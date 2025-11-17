@@ -1,4 +1,3 @@
-// routes/scraping.js
 import express from 'express';
 import { scrapeData } from '../scraping.js';
 

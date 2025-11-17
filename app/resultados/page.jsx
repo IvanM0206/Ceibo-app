@@ -1,12 +1,13 @@
-"use client";
-import { useSearchParams } from "next/navigation";
-import ResultadosGenealogicos from "@/components/ResultadosGenealogicos";
+'use client';
 
-const ResultadosScrapping = () => {
+import { useSearchParams } from "next/navigation";
+import ResultadosGenealogicos from "../components/ResultadosGenealogicos";
+
+
+export default function ResultadosScrapping() {
   const searchParams = useSearchParams();
-  const resultados = JSON.parse(searchParams.get("data") || "[]");
+  const data = searchParams.get("data");
+  const resultados = data ? JSON.parse(data) : [];
 
   return <ResultadosGenealogicos datos={resultados} />;
-};
-
-export default ResultadosScrapping;
+}
