@@ -53,18 +53,35 @@ router.delete("/delete", async (req, res) => {
   try{
     const peopleToDelete = req.body.people;
 
-    const { data, error } = await supabase
+    const data = await supabase
       .from("people")
       .delete()
       .in("id", peopleToDelete)
       .select();
 
-    if (error) return res.status(500).json({ error: error.message });
     res.json(data);
 
   }
   catch(err){
     console.error("Error in /modify:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+})
+
+router.post("/person", async (req, res) => {
+  try{
+    const personId = req.body.personId;
+
+    const data = await supabase
+    .from("people")
+    .select("*")
+    .eq("id", personId)
+    .single();
+
+    res.json(data);
+  }
+  catch(err){
+    console.error("Error in /person:", err);
     res.status(500).json({ error: "Internal server error" });
   }
 })
