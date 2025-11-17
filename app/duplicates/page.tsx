@@ -13,16 +13,23 @@ import { Person } from "../types/person";
 export default function ComparacionRegistros() {
   const [search, setSearch] = useState("");
 
-  const [comparaciones, setComparaciones] = useState<{ 
-    id: number; 
+  const [comparaciones, setComparaciones] = useState<{
+    id: number;
+    full: {
+      field: string;
+      score: number;
+      detail: any;
+    }[];
     personA: Person;
     personB: Person;
     score: number;
     topMatches: {
       field: string;
       score: number;
+      detail: any
     }[];
   }[]>([]);
+
 
 
   const [query, setQuery] = useState("");
@@ -30,6 +37,36 @@ export default function ComparacionRegistros() {
   const handleSearch = () => {
     console.log("Buscando comparaciones con:", query);
   };
+
+  // =========================
+// FORMATEADOR DE CAMPOS
+// =========================
+
+function formatFieldResult(field: string, detail: any, score: number) {
+
+  console.log("num", score);
+  switch (field) {
+    case "gender":
+      if (detail.same === null) return "Sin datos";
+      return detail.same ? "Mismo género" : "Género distinto";
+
+    case "birth_date":
+    case "death_date":
+      if (detail.diffYears == null) return "Sin datos";
+      return `Diferencia: ±${detail.diffYears} años`;
+
+    case "birth_place":
+    case "death_place":
+      let txt = `${score}%`;
+      if (detail.geoDistanceKm != null)
+        txt += ` (distancia ${detail.geoDistanceKm} km)`;
+      return txt;
+
+    default:
+      // STRING fields
+      return `${score}% sim.`; // ejemplo: "87% sim."
+  }
+}
 
   const filtradas = comparaciones.filter(c =>
     c.personA.first_name.toLowerCase().includes(search.toLowerCase()) ||
@@ -113,7 +150,7 @@ export default function ComparacionRegistros() {
                 <CardTitle className="text-lg font-semibold">
                   <div className="flex items-center gap-2">
                     <User className="w-5 h-5 text-gray-600" />
-                    {c.personA.first_name} ↔ {c.personB.first_name}
+                    {c.personA.first_name} {c.personA.last_name} ↔ {c.personB.first_name} {c.personB.last_name}
                   </div>
                 </CardTitle>
                 <div className="flex items-center gap-3">
@@ -138,13 +175,16 @@ export default function ComparacionRegistros() {
               </CardHeader>
 
               <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                {c.topMatches.map((crit, idx) => (
+                {c.full.map((crit, idx) => (
                   <div
                     key={idx}
                     className="bg-gray-100 rounded-lg p-2 border border-gray-200"
                   >
-                    <p className="font-medium">{crit.field}</p>
-                    <p className="text-gray-600">{crit.score}%</p>
+                    <p className="font-medium capitalize">{crit.field.replace("_", " ")}</p>
+
+                    <p className="text-gray-600">
+                      {formatFieldResult(crit.field, crit.detail, Math.round(crit.score*100))}
+                    </p>
                   </div>
                 ))}
               </CardContent>

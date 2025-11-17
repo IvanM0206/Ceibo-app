@@ -10,6 +10,7 @@ import "@fortawesome/fontawesome-free/css/all.min.css";
 
 import FormCreatePerson from "../components/FormCreatePerson";
 import FormEditPerson from "../components/FormEditPerson";
+import PersonInfo from "../components/PersonInfo";
 
 import Sidebar from "../components/Sidebar";
 
@@ -373,6 +374,8 @@ export default function TreeGraph({ treeId }) {
   // modales
   const [showCreatePersonModal, setShowCreatePersonModal] = useState(false);
   const [showEditPersonModal, setShowEditPersonModal] = useState(false);
+  const [showMoreInfoPerson, setShowMorePersonInfo] = useState(false);
+
   const [showCreateRelationshipForm, setShowCreateRelationshipForm] =
     useState(false);
   const [createPersonValues, setCreatePersonValues] = useState({
@@ -1041,6 +1044,7 @@ export default function TreeGraph({ treeId }) {
               setFocusedPerson(null);
               setShowCreatePersonModal(false);
               setShowEditPersonModal(false);
+              setShowMorePersonInfo(false);
               setShowFloatingButton(true);
               setCreatePersonValues({
                 firstName: "",
@@ -1074,7 +1078,25 @@ export default function TreeGraph({ treeId }) {
                 maidenName: undefined,
               });
             }}
-            onMoreInfo={() => {}}
+            onMoreInfo={() => {
+              setShowMorePersonInfo(true);
+              setEditingPersonValues({
+                firstName: personasMap[focusedPerson]?.first_name,
+                middleName: personasMap[focusedPerson]?.middle_name,
+                lastName: personasMap[focusedPerson]?.last_name,
+                birthDate: personasMap[focusedPerson]?.birth_date,
+                gender: personasMap[focusedPerson]?.gender,
+                birthPlace: personasMap[focusedPerson]?.birth_place,
+                deathDate: personasMap[focusedPerson]?.death_date,
+                deathPlace: personasMap[focusedPerson]?.death_place,
+                isLiving: personasMap[focusedPerson]?.is_living,
+                notes: personasMap[focusedPerson]?.notes,
+                residencePlace: personasMap[focusedPerson]?.residence_place,
+                academicLevel: personasMap[focusedPerson]?.academic_level,
+                occupation: personasMap[focusedPerson]?.occupation,
+                maidenName: personasMap[focusedPerson]?.maiden_name,
+              });
+            }}
             onDeletePeople={() => {
               deletePeopleAndFromTree(treeId, String(focusedPerson));
             }}
@@ -1116,7 +1138,9 @@ export default function TreeGraph({ treeId }) {
             openCreatePersonModal={openCreatePersonModal}
             personas={personasData}
           >
-            {(showCreatePersonModal || showEditPersonModal) && (
+            {(showCreatePersonModal ||
+              showEditPersonModal ||
+              showMoreInfoPerson) && (
               <>
                 {showCreatePersonModal && (
                   <FormCreatePerson
@@ -1179,6 +1203,29 @@ export default function TreeGraph({ treeId }) {
                       });
                     }}
                   />
+                )}
+                {showMoreInfoPerson && focusedPerson && (
+                  <PersonInfo
+                    selectedPerson={editingPersonValues}
+                    onClose={() => {
+                      setShowMorePersonInfo(false);
+                      setEditingPersonValues({
+                        firstName: undefined,
+                        middleName: undefined,
+                        lastName: undefined,
+                        birthDate: undefined,
+                        gender: undefined,
+                        birthPlace: undefined,
+                        deathDate: undefined,
+                        deathPlace: undefined,
+                        isLiving: undefined,
+                        notes: undefined,
+                        residencePlace: undefined,
+                        academicLevel: undefined,
+                        maidenName: undefined,
+                      });
+                    }}
+                  ></PersonInfo>
                 )}
               </>
             )}

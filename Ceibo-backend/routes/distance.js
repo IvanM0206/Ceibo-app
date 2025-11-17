@@ -3,18 +3,17 @@ import { supabase } from "../db.js";
 import express from "express";
 
 const router = express.Router();
-
-// --------------------
+// =====================
 // Normalización
-// --------------------
+// =====================
 export function norm(s) {
   if (!s) return null;
   return s.trim().toLowerCase();
 }
 
-// --------------------
+// =====================
 // Levenshtein distance
-// --------------------
+// =====================
 export function levenshtein(a, b) {
   if (a === b) return 0;
   const al = a.length, bl = b.length;
@@ -23,6 +22,7 @@ export function levenshtein(a, b) {
 
   const prev = new Array(al + 1);
   const curr = new Array(al + 1);
+
   for (let i = 0; i <= al; i++) prev[i] = i;
 
   for (let j = 1; j <= bl; j++) {
@@ -30,71 +30,158 @@ export function levenshtein(a, b) {
 
     for (let i = 1; i <= al; i++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      curr[i] = Math.min(
-        prev[i] + 1,
-        curr[i - 1] + 1,
-        prev[i - 1] + cost
-      );
+      curr[i] = Math.min(prev[i] + 1, curr[i - 1] + 1, prev[i - 1] + cost);
     }
 
     for (let i = 0; i <= al; i++) prev[i] = curr[i];
   }
-
   return prev[al];
 }
 
-// --------------------
-// Score de similitud [0..1]
-// --------------------
-export function similarityScore(a, b) {
+// ==========================================================
+// 1. STRING COMPARATOR (General-purpose Levenshtein similarity)
+// ==========================================================
+export function compareString(a, b) {
   const na = norm(a);
   const nb = norm(b);
-  if (!na || !nb) return 0;
+  if (!na || !nb) return { score: 0, detail: { distance: null, maxLen: null } };
 
   const dist = levenshtein(na, nb);
   const maxLen = Math.max(na.length, nb.length);
+  const score = maxLen === 0 ? 1 : 1 - dist / maxLen;
 
-  if (maxLen === 0) return 1;
-
-  return 1 - dist / maxLen;
+  return {
+    score,
+    detail: {
+      distance: dist,
+      maxLen,
+    },
+  };
 }
 
-// --------------------
-// Comparar todos los campos y obtener top 3
-// --------------------
+// ==========================================================
+// 2. GENDER COMPARATOR
+// ==========================================================
+export function compareGender(g1, g2) {
+  if (!g1 || !g2) return { score: 0, detail: { same: null } };
+
+  const same = norm(g1) === norm(g2);
+
+  return { score: same ? 1 : 0, detail: { same } };
+}
+
+// ==========================================================
+// 3. BIRTH YEAR COMPARATOR (±5 years threshold)
+// ==========================================================
+export function compareBirthYear(y1, y2, maxDiff = 5) {
+  if (!y1 || !y2) return { score: 0, detail: { diffYears: null } };
+
+  const diff = Math.abs(Number(y1) - Number(y2));
+  const score = diff > maxDiff ? 0 : 1 - diff / maxDiff;
+
+  return {
+    score,
+    detail: { diffYears: diff },
+  };
+}
+
+// ==========================================================
+// 4. LOCATION COMPARATOR (string) + optional geo distance
+// ==========================================================
+
+// Dummy geo distance function (podés reemplazar por geocoder real)
+function fakeGeoDistance(placeA, placeB) {
+  if (!placeA || !placeB) return null;
+
+  // ⚠️ Dummy: distancia aleatoria entre 0 y 500km
+  // Podés remplazar por un mapa real o una tabla de coordenadas.
+  return Math.floor(Math.random() * 500);
+}
+
+export function compareLocation(a, b) {
+  const stringCmp = compareString(a, b);
+
+  // Podés conectar esto con Supabase/PostGIS en el futuro
+  const geoDistanceKm = fakeGeoDistance(a, b);
+
+  // Convertimos distancia geográfica a score (menor = mejor)
+  let geoScore = 0;
+  if (geoDistanceKm != null) {
+    const MAX_DIST = 300; // Podés ajustarlo
+    geoScore = Math.max(0, 1 - geoDistanceKm / MAX_DIST);
+  }
+
+  const score = (stringCmp.score + geoScore) / 2;
+
+  return {
+    score,
+    detail: {
+      stringScore: stringCmp.score,
+      geoDistanceKm,
+    },
+  };
+}
+
+// ==========================================================
+// MAPA DE COMPARADORES POR CAMPO
+// ==========================================================
+export const fieldComparators = {
+  first_name: compareString,
+  last_name: compareString,
+  middle_name: compareString,
+  father_name: compareString,
+  mother_name: compareString,
+  spouse_name: compareString,
+
+  gender: compareGender,
+
+  birth_date: compareBirthYear,
+  death_date: compareBirthYear,
+
+  birth_place: compareLocation,
+  death_place: compareLocation
+};
+
+
+// ==========================================================
+// COMPARAR PERSONAS / CAMPOS
+// ==========================================================
 export function comparePersonDetailed(p1, p2, fields, threshold = 0.6) {
-  const fieldScores = fields.map((f) => {
+  const fieldResults = fields.map((f) => {
+    const cmp = fieldComparators[f] || compareString;
+    const { score, detail } = cmp(p1[f], p2[f]);
+
     return {
       field: f,
-      score: similarityScore(p1[f], p2[f]),
+      score: Number((score).toFixed(2)),
+      detail,
     };
   });
 
-  // Score promedio
   const avgScore =
-    fieldScores.reduce((sum, x) => sum + x.score, 0) / fieldScores.length;
+    fieldResults.reduce((sum, fr) => sum + fr.score, 0) / fieldResults.length;
 
-  // Ordenar por score y quedarse con los 3 mejores
-  const topMatches = fieldScores
-    .filter((fs) => fs.score >= threshold)
+  const topMatches = fieldResults
+    .filter((fr) => fr.score >= threshold)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
 
   return {
     score: avgScore,
     topMatches,
+    fieldResults, // completo, por si lo querés usar en UI
   };
 }
 
-// --------------------
-// Comparador general: todos los pares posibles
-// --------------------
+// ==========================================================
+// COMPARAR TODOS LOS PARES
+// ==========================================================
 export function compareAllPairs(people, fields, topN = 10, threshold = 0.6) {
   const results = [];
 
   for (let i = 0; i < people.length; i++) {
     for (let j = i + 1; j < people.length; j++) {
-      const { score, topMatches } = comparePersonDetailed(
+      const result = comparePersonDetailed(
         people[i],
         people[j],
         fields,
@@ -102,20 +189,21 @@ export function compareAllPairs(people, fields, topN = 10, threshold = 0.6) {
       );
 
       results.push({
+        id: j,
         personA: people[i],
         personB: people[j],
-        score: Number((score * 100).toFixed(2)),
-        topMatches: topMatches.map((tm) => ({
-          field: tm.field,
-          score: Number((tm.score * 100).toFixed(2)),
+        score: Number((result.score * 100).toFixed(2)),
+        topMatches: result.topMatches.map((m) => ({
+          field: m.field,
+          score: Number((m.score * 100).toFixed(2)),
+          detail: m.detail,
         })),
+        full: result.fieldResults,
       });
     }
   }
 
-  return results
-    .sort((a, b) => b.score - a.score)
-    .slice(0, topN);
+  return results.sort((a, b) => b.score - a.score).slice(0, topN);
 }
 
 router.get("/", async (req, res) => {

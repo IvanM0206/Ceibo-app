@@ -1,9 +1,14 @@
 export interface Person {
-first_name: string;
-last_name?: string;
-gender?: string;
-birth_date?: string;
-birth_place?: string;
-death_date?: string;
-death_place?: string;
+    id: number;
+    first_name: string;
+    middle_name?: string;
+    last_name?: string;
+    gender?: string;
+    birth_date?: Date;
+    birth_place?: string;
+    death_date?: Date;
+    death_place?: string;
+    residence_place?: string;
+    occupation?: string;
+    academic_level?: string;
 }
