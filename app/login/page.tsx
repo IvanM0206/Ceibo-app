@@ -17,11 +17,9 @@ export default function LoginPage() {
     e.preventDefault();
     setIsSubmitting(true);
     setError("");
-
     try {
-      console.log("Logging in with:", { email, password });
-      const data = await logIn({ email, password });
-      console.log(data);
+      await logIn({ email, password });
+      // redirigir a home
       window.location.href = "/";
     } catch (err: any) {
       setError(err.message || "Login failed");

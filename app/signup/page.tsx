@@ -34,16 +34,17 @@ export default function RegisterPage() {
 
     try {
       setLoading(true);
-      const res = await signUp({name: form.name, surname: form.surname, email: form.email, password: form.password});
-      console.log(res);
+      const data = await signUp({
+        name: form.name,
+        surname: form.surname,
+        email: form.email,
+        password: form.password,
+      });
 
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || "Error en el registro.");
-      }
+      console.log("Signup OK", data);
 
       setSuccess(true);
-      setForm({ name: "", surname: "", email: "", password: "", confirmPassword: "" });
+      window.location.href = "/";
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -135,11 +136,7 @@ export default function RegisterPage() {
             </p>
           )}
 
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={loading}
-          >
+          <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Registrando..." : "Crear cuenta"}
           </Button>
         </form>

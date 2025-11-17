@@ -4,7 +4,8 @@ import peopleRoutes from "./routes/people.js";
 import relationshipsRoutes from "./routes/relationships.js";
 import treeRoutes from "./routes/tree.js";
 import authRoutes from "./routes/auth.js";
-import scrapingRoutes from "./routes/scraping.js"; // TE MANDA AL FORMULARIO DE BUSCADOR
+import scrapingRoutes from "./routes/scraping.js"; // Ruta scraping (formulario)
+import distancesRoutes from "./routes/distance.js"; // Ruta distances
 
 const app = express();
 app.use(cors());
@@ -14,7 +15,8 @@ app.use("/api/people", peopleRoutes);
 app.use("/api/relationships", relationshipsRoutes);
 app.use("/api/trees", treeRoutes);
 app.use("/api/auth", authRoutes);
-app.use("/api/scraping", scrapingRoutes); // TE MANDA AL FORMULARIO DE BUSCADOR
+app.use("/api/scraping", scrapingRoutes); // Endpoint scraping
+app.use("/api/distances", distancesRoutes); // Endpoint distances
 
 app.get("/", (req, res) => {
   res.send("Servidor Genealogía funcionando 🚀");

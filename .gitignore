@@ -3,6 +3,7 @@
 # dependencies
 /node_modules
 /Ceibo-backend/node_modules
+/app/api/node_modules
 
 # next.js
 /.next/

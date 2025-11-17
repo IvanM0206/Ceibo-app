@@ -12,7 +12,7 @@ router.get("/", async (req, res) => {
 });
 
 // Agregar persona
-router.post("/add", async (req, res) => {
+router.post("/", async (req, res) => {
   const people = req.body.people; // ahora esperamos un array de personas
   if (!Array.isArray(people) || people.length === 0) {
     return res.status(400).json({ error: "Debe enviar un array de personas" });
@@ -42,6 +42,26 @@ router.put("/modify", async (req, res) => {
     const data = await supabase.from("people").update(req.body).eq('id', req.body.id).select();
     console.log("data", data);
     res.json(data.data[0]);
+  }
+  catch(err){
+    console.error("Error in /modify:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+})
+
+router.delete("/delete", async (req, res) => {
+  try{
+    const peopleToDelete = req.body.people;
+
+    const { data, error } = await supabase
+      .from("people")
+      .delete()
+      .in("id", peopleToDelete)
+      .select();
+
+    if (error) return res.status(500).json({ error: error.message });
+    res.json(data);
+
   }
   catch(err){
     console.error("Error in /modify:", err);

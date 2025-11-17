@@ -33,7 +33,7 @@ export default function NewTreePage() {
   // Paso 2
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [gender, setGender] = useState("Unknown");
+  const [gender, setGender] = useState<"Unknown" | "Male" | "Female" | undefined>("Unknown");
   const [birthDate, setBirthDate] = useState("");
   const [isLiving, setIsLiving] = useState(true);
   const [notes, setNotes] = useState("");
@@ -67,7 +67,7 @@ export default function NewTreePage() {
         {
           first_name: firstName,
           last_name: lastName,
-          gender,
+          gender: gender,
           birth_date: birthDate || undefined,
           is_living: isLiving,
           notes,
@@ -148,6 +148,8 @@ export default function NewTreePage() {
                   value={treeName}
                   onChange={(e) => setTreeName(e.target.value)}
                   required
+                  className="border-1"
+                  style={{ borderColor: 'oklch(55% .15 200)' }}
                 />
               </div>
               <div className="space-y-2">
@@ -158,16 +160,20 @@ export default function NewTreePage() {
                   value={treeDescription}
                   onChange={(e) => setTreeDescription(e.target.value)}
                   rows={3}
+                  className="border-1"
+                  style={{ borderColor: 'oklch(55% .15 200)' }}
                 />
               </div>
-              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2">
                 <Checkbox
                   id="isPublic"
                   checked={isPublic}
                   onCheckedChange={(c) => setIsPublic(Boolean(c))}
+                  className="border-1"
+                  style={{ borderColor: 'oklch(55% .15 200)' }}
                 />
                 <Label htmlFor="isPublic">Hacer público</Label>
-              </div>
+                </div>
               <div className="flex justify-end pt-4">
                 <Button
                   onClick={handleCreateTree}
@@ -215,7 +221,7 @@ export default function NewTreePage() {
                       id="gender"
                       className="block w-full border rounded-md h-9 px-2 bg-background"
                       value={gender}
-                      onChange={(e) => setGender(e.target.value)}
+                      onChange={(e) => setGender(e.target.value as "Unknown" | "Male" | "Female")}
                     >
                       <option value="Unknown">Sin especificar</option>
                       <option value="Female">Femenino</option>

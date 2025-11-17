@@ -9,7 +9,7 @@ export async function addTreeMemberships(
     person_id: p.personId,
   }));
 
-  const res = await fetch(`${API_URL}/trees/add_memberships`, {
+  const res = await fetch(`${API_URL}/trees/add_membership`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ data: formattedData }),

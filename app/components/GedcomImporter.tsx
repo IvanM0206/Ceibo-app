@@ -168,64 +168,6 @@ export function GedcomImporter() {
     }
   };
 
-  const simulateImport = async () => {
-    setIsImporting(true);
-    setImportComplete(false);
-
-    const stages = [
-      {
-        stage: "Validating GEDCOM file...",
-        progress: 10,
-        people: 0,
-        relationships: 0,
-      },
-      {
-        stage: "Parsing individuals...",
-        progress: 30,
-        people: 15,
-        relationships: 0,
-      },
-      {
-        stage: "Processing relationships...",
-        progress: 60,
-        people: 45,
-        relationships: 20,
-      },
-      {
-        stage: "Creating family connections...",
-        progress: 80,
-        people: 45,
-        relationships: 38,
-      },
-      {
-        stage: "Finalizing import...",
-        progress: 95,
-        people: 45,
-        relationships: 38,
-      },
-      {
-        stage: "Import completed successfully!",
-        progress: 100,
-        people: 45,
-        relationships: 38,
-      },
-    ];
-
-    for (const stage of stages) {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setImportProgress({
-        stage: stage.stage,
-        progress: stage.progress,
-        peopleProcessed: stage.people,
-        relationshipsProcessed: stage.relationships,
-        errors: [],
-      });
-    }
-
-    setIsImporting(false);
-    setImportComplete(true);
-  };
-
   const handleImport = () => {
     if (!selectedFile) return;
 
@@ -242,6 +184,8 @@ export function GedcomImporter() {
     leerGedcom(selectedFile, async (personasRaw: any, relacionesRaw: any) => {
       try {
         console.log("✅ GEDCOM cargado correctamente");
+
+        console.log(personasRaw, relacionesRaw);
 
         // Árbol nuevo
         let treeId = targetTree;
@@ -296,9 +240,9 @@ export function GedcomImporter() {
 
           return {
             id: p.id,
-            firstName: p.nombre || "",
-            lastName: p.apellido || "",
-            birthDate:
+            first_name: p.nombre || "",
+            last_name: p.apellido || "",
+            birth_date:
               isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : null,
             gender: "Unknown",
             notes: qualifier ? `[NACIMIENTO: ${p.fechaNacimiento}]` : "",

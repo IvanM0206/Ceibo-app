@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, TreePine, Eye } from "lucide-react";
+import { Plus, TreePine, Eye, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { fetchTrees } from "../services/get-trees";
 import { useEffect, useState } from "react";
@@ -33,9 +33,14 @@ export default function TreesPage() {
           isPublic: tree.is_public,
           createdAt: formatDate(tree.created_at),
           updatedAt: formatDate(tree.updated_at),
-          peopleCount: 8,
-          generationsCount: 4,
+
+          creatorName: tree.creator_name || "Desconocido",
+          creatorEmail: tree.creator_email || "Desconocido",
+
+          peopleCount: tree.total_people,
+          generationsCount: tree.total_generations,
         }));
+
         setTrees(formatted);
         console.log("Trees", data);
       })
@@ -60,12 +65,20 @@ export default function TreesPage() {
                 Gestioná y mirá tu árbol genealógico
               </p>
             </div>
-            <Button className="gap-2" asChild>
-              <Link href="/trees/new">
-                <Plus className="h-4 w-4" />
-                Crear Árbol Nuevo
-              </Link>
-            </Button>
+            <div className="flex items-center" style={{ gap: "10px" }}>
+              <Button size="lg" variant="outline" asChild>
+                <Link href="/">
+                  <ArrowLeft className="h-4 w-4" />
+                  Volver
+                </Link>
+              </Button>
+              <Button className="gap-2" asChild>
+                <Link href="/trees/new">
+                  <Plus className="h-4 w-4" />
+                  Crear Árbol Nuevo
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </header>
@@ -89,6 +102,9 @@ export default function TreesPage() {
                         >
                           {tree.isPublic ? "Público" : "Privado"}
                         </Badge>
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Creado por: {tree.creatorEmail}
                       </div>
                     </div>
                   </div>
@@ -131,9 +147,6 @@ export default function TreesPage() {
                       <Eye className="h-3 w-3" />
                       Ver Árbol
                     </Link>
-                  </Button>
-                  <Button size="sm" variant="outline" asChild>
-                    <Link href={`/trees/${tree.id}/edit`}>Editar</Link>
                   </Button>
                 </div>
               </CardContent>

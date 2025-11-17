@@ -42,7 +42,7 @@ export default function CreateRelationshipForm({
         />
 
         <FormSelect
-          label="Tipo de relación"
+          label="La primera persona es"
           value={values.relationshipType || ""}
           onChange={(e) => handleChange("relationshipType", e.target.value)}
           options={[
