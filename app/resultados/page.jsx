@@ -10,4 +10,5 @@ export default function ResultadosScrapping() {
   const resultados = data ? JSON.parse(data) : [];
 
   return <ResultadosGenealogicos datos={resultados} />;
-
+  
+}
