@@ -592,7 +592,7 @@ export function GedcomImporter() {
       <Dialog open={showErrorsDialog} onOpenChange={setShowErrorsDialog}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Inconsistencias detectadas en el GEDCOM. No se genero el arbol</DialogTitle>
+            <DialogTitle>Inconsistencias detectadas en el GEDCOM. No se genero el arbol.</DialogTitle>
           </DialogHeader>
 
           {gedcomErrors.length === 0 ? (
