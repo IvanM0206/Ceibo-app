@@ -31,13 +31,18 @@ export function leerGedcom(file, callback) {
     // -------------------------------------------------------
     lineas.forEach((linea, numLinea) => {
       const lineaNum = numLinea + 1;
-      const partes = linea.trim().split(" ");
+     const lineaSinComentarios = linea.split(";")[0].trim();
+      if (!lineaSinComentarios) return; 
+
+   
+      const partes = lineaSinComentarios.split(/\s+/);
       if (partes.length < 2) return;
 
       const nivel = partes[0];
       const etiqueta = partes[1];
       const valor = partes.slice(2).join(" ") || "";
 
+      // ------ PERSONA ------
       if (nivel === "0" && valor === "INDI") {
         const id = extraerNumeroId(etiqueta);
         if (!id) {
@@ -54,6 +59,7 @@ export function leerGedcom(file, callback) {
         return;
       }
 
+      // ------ FAMILIA ------
       if (nivel === "0" && valor === "FAM") {
         const id = extraerNumeroId(etiqueta);
         if (!id) {
@@ -88,7 +94,7 @@ export function leerGedcom(file, callback) {
             break;
 
           case "SEX":
-            personaActual.genero = valor.trim();
+            personaActual.genero = valor.trim().toUpperCase(); // <-- FIX
             break;
 
           case "BIRT":
@@ -118,10 +124,10 @@ export function leerGedcom(file, callback) {
 
         switch (etiqueta) {
           case "HUSB":
-            if (idRef) familiaActual.HUSB = idRef;
+            familiaActual.HUSB = idRef || null;
             break;
           case "WIFE":
-            if (idRef) familiaActual.WIFE = idRef;
+            familiaActual.WIFE = idRef || null;
             break;
           case "CHIL":
             if (idRef) familiaActual.CHIL.push(idRef);
@@ -151,7 +157,7 @@ export function leerGedcom(file, callback) {
       });
     });
 
-    // ❗ Validación: FAMC referencia familias inexistentes
+    // ❗ Validación: FAMC que apunta a familias inexistentes
     Object.values(personas).forEach((p) => {
       if (p._familiaComoHijo && !familias[p._familiaComoHijo]) {
         inconsistencias.push(
@@ -161,29 +167,30 @@ export function leerGedcom(file, callback) {
     });
 
     // -------------------------------------------------------
-    // CONSTRUCCIÓN DE RELACIONES
+    // CONSTRUCCIÓN DE RELACIONES (solo si NO hay inconsistencias)
     // -------------------------------------------------------
     const relaciones = [];
 
-    Object.values(familias).forEach((fam) => {
-      const padre = personas[fam.HUSB];
-      const madre = personas[fam.WIFE];
+    if (inconsistencias.length === 0) {
+      Object.values(familias).forEach((fam) => {
+        const padre = personas[fam.HUSB];
+        const madre = personas[fam.WIFE];
 
-      fam.CHIL.forEach((cid) => {
-        const hijo = personas[cid];
+        fam.CHIL.forEach((cid) => {
+          const hijo = personas[cid];
+          if (!hijo) return;
 
-        if (!hijo) return; // Ya marcado como inconsistencia antes
-
-        if (padre) {
-          relaciones.push(new Relacion("padre-hijo", padre.id, hijo.id));
-          hijo.padreId = padre.id;
-        }
-        if (madre) {
-          relaciones.push(new Relacion("madre-hijo", madre.id, hijo.id));
-          hijo.madreId = madre.id;
-        }
+          if (padre) {
+            relaciones.push(new Relacion("padre-hijo", padre.id, hijo.id));
+            hijo.padreId = padre.id;
+          }
+          if (madre) {
+            relaciones.push(new Relacion("madre-hijo", madre.id, hijo.id));
+            hijo.madreId = madre.id;
+          }
+        });
       });
-    });
+    }
 
     console.log("Personas:", personas);
     console.log("Relaciones:", relaciones);
