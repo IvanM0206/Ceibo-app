@@ -32,6 +32,16 @@ import { addTreeMemberships } from "@/app/services/add-people-to-tree";
 import { addRelationship } from "@/app/services/add-relationships";
 import { useRouter } from "next/navigation";
 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+
+
+
 interface ImportProgress {
   stage: string;
   progress: number;
@@ -137,6 +147,9 @@ export function GedcomImporter() {
   const [dragActive, setDragActive] = useState(false);
   const [trees, setTrees] = useState<any[]>([]);
   const [loadingTrees, setLoadingTrees] = useState(true);
+  const [gedcomErrors, setGedcomErrors] = useState<string[]>([]);
+  const [showErrorsDialog, setShowErrorsDialog] = useState(false);
+
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -181,8 +194,20 @@ export function GedcomImporter() {
       errors: [],
     });
 
-    leerGedcom(selectedFile, async (personasRaw: any, relacionesRaw: any) => {
+    leerGedcom(selectedFile, async (personasRaw: any, relacionesRaw: any, inconsistencias: string[]) => {
       try {
+
+        setGedcomErrors(inconsistencias);
+
+        if (inconsistencias.length > 0) {
+          setShowErrorsDialog(true);
+          setIsImporting(false);
+          
+          // 🛑 No avanzar con la importación
+          return;
+        }
+
+
         console.log("✅ GEDCOM cargado correctamente");
 
         console.log(personasRaw, relacionesRaw);
@@ -233,21 +258,31 @@ export function GedcomImporter() {
           errors: [],
         });
 
-        const personas = personasRaw.map((p: any) => {
-          const { isoDate, qualifier, rangeStart, rangeEnd } = parseGedcomDate(
-            p.fechaNacimiento
-          );
 
-          return {
-            id: p.id,
-            first_name: p.nombre || "",
-            last_name: p.apellido || "",
-            birth_date:
-              isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : null,
-            gender: "Unknown",
-            notes: qualifier ? `[NACIMIENTO: ${p.fechaNacimiento}]` : "",
-          };
-        });
+
+        const personas = personasRaw.map((p: any) => {
+            const { isoDate, qualifier, rangeStart, rangeEnd } = parseGedcomDate(
+              p.fechaNacimiento
+            );
+
+            const sexoRaw = (p.sexo || p.genero || p.sex || "").toUpperCase();
+
+            return {
+              id: p.id,
+              first_name: p.nombre || "",
+              last_name: p.apellido || "",
+              birth_date:
+                isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : null,
+              gender:
+                sexoRaw === "M"
+                  ? "Male"
+                  : sexoRaw === "F"
+                  ? "Female"
+                  : "Unknown",
+              notes: qualifier ? `[NACIMIENTO: ${p.fechaNacimiento}]` : "",
+            };
+          });
+
         const createdPeople = await createPeople(personas);
 
         setImportProgress({
@@ -358,11 +393,10 @@ export function GedcomImporter() {
       {/* Subida de archivo */}
       {!selectedFile && (
         <div
-          className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-            dragActive
+          className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${dragActive
               ? "border-primary bg-primary/5"
               : "border-border hover:border-primary/50"
-          }`}
+            }`}
           onDragEnter={handleDrag}
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
@@ -554,6 +588,37 @@ export function GedcomImporter() {
           </CardContent>
         </Card>
       )}
+
+      <Dialog open={showErrorsDialog} onOpenChange={setShowErrorsDialog}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Inconsistencias detectadas en el GEDCOM. No se genero el arbol</DialogTitle>
+          </DialogHeader>
+
+          {gedcomErrors.length === 0 ? (
+            <p className="text-sm text-gray-600">
+              No se encontraron inconsistencias.
+            </p>
+          ) : (
+            <ul className="list-disc pl-5 space-y-1 max-h-64 overflow-auto text-sm">
+              {gedcomErrors.map((err, index) => (
+                <li key={index}>{err}</li>
+              ))}
+            </ul>
+          )}
+
+          <DialogFooter>
+            <button
+              className="px-4 py-2 bg-blue-600 text-white rounded-md"
+              onClick={() => setShowErrorsDialog(false)}
+            >
+              Cerrar
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+
     </div>
   );
 }
