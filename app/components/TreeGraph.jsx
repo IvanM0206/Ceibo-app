@@ -197,8 +197,9 @@ function construirVistaFoco(focoId, personas, relaciones) {
   nodes.push({
     id: foco.id,
     data: {
-      label: `${foco.first_name} ${foco.last_name} ${p.birth_date ? ` (${p.birth_date})` : ""
-        }`,
+      label: `${foco.first_name} ${foco.last_name} ${
+        p.birth_date ? ` (${p.birth_date})` : ""
+      }`,
     },
     position: { x: 300, y: 300 },
   });
@@ -208,8 +209,9 @@ function construirVistaFoco(focoId, personas, relaciones) {
     nodes.push({
       id: p.id,
       data: {
-        label: `${p.first_name} ${p.last_name} ${p.birth_date ? ` (${p.birth_date})` : ""
-          }`,
+        label: `${p.first_name} ${p.last_name} ${
+          p.birth_date ? ` (${p.birth_date})` : ""
+        }`,
       },
       position: { x: 200 + i * 200, y: 100 },
     });
@@ -227,8 +229,9 @@ function construirVistaFoco(focoId, personas, relaciones) {
     nodes.push({
       id: h.id,
       data: {
-        label: `${h.first_name} ${h.last_name} ${p.birth_date ? ` (${p.birth_date})` : ""
-          }`,
+        label: `${h.first_name} ${h.last_name} ${
+          p.birth_date ? ` (${p.birth_date})` : ""
+        }`,
       },
       position: { x: 200 + i * 200, y: 500 },
     });
@@ -247,8 +250,9 @@ function construirVistaFoco(focoId, personas, relaciones) {
     nodes.push({
       id: h.id,
       data: {
-        label: `${h.first_name} ${h.last_name} ${p.birth_date ? ` (${p.birth_date})` : ""
-          }`,
+        label: `${h.first_name} ${h.last_name} ${
+          p.birth_date ? ` (${p.birth_date})` : ""
+        }`,
       },
       position: { x: 300 + offset, y: 300 },
     });
@@ -277,8 +281,9 @@ function construirVistaFoco(focoId, personas, relaciones) {
     nodes.push({
       id: c.id,
       data: {
-        label: `${c.first_name} ${c.last_name} ${p.birth_date ? ` (${p.birth_date})` : ""
-          }`,
+        label: `${c.first_name} ${c.last_name} ${
+          p.birth_date ? ` (${p.birth_date})` : ""
+        }`,
       },
       position: { x: 300 - offset, y: 300 },
     });
@@ -302,8 +307,9 @@ function construirVistaFoco(focoId, personas, relaciones) {
     nodes.push({
       id: p.id,
       data: {
-        label: `${p.first_name} ${p.last_name} ${p.birth_date ? ` (${p.birth_date})` : ""
-          }`,
+        label: `${p.first_name} ${p.last_name} ${
+          p.birth_date ? ` (${p.birth_date})` : ""
+        }`,
       },
       position: { x: 50, y: 100 + i * 150 },
     });
@@ -318,22 +324,28 @@ function AutoRelayout({ personasData, relacionesData, setNodes, setEdges }) {
   const relayout = useCallback(() => {
     const posiciones = generarPosiciones(personasData, relacionesData);
 
-
     //COLOR BORDE
     const nextNodes = personasData.map((p) => {
       let borderColor = "#6b7280"; // gris por defecto (sin género)
 
-      if (p.gender?.toLowerCase() === "male" || p.gender?.toLowerCase() === "hombre") {
+      if (
+        p.gender?.toLowerCase() === "male" ||
+        p.gender?.toLowerCase() === "hombre"
+      ) {
         borderColor = "#3b82f6"; // azul
-      } else if (p.gender?.toLowerCase() === "female" || p.gender?.toLowerCase() === "mujer") {
+      } else if (
+        p.gender?.toLowerCase() === "female" ||
+        p.gender?.toLowerCase() === "mujer"
+      ) {
         borderColor = "#ec4899"; // rosa
       }
 
       return {
         id: String(p.id),
         data: {
-          label: `${p.first_name ?? p.firstName ?? p.nombre ?? ""} ${p.last_name ?? p.lastName ?? p.apellido ?? ""
-            }${p.birth_date ? ` (${p.birth_date})` : ""}`.trim(),
+          label: `${p.first_name ?? p.firstName ?? p.nombre ?? ""} ${
+            p.last_name ?? p.lastName ?? p.apellido ?? ""
+          }${p.birth_date ? ` (${p.birth_date})` : ""}`.trim(),
         },
         position: posiciones[p.id] ?? { x: 0, y: 0 },
         style: {
@@ -463,17 +475,24 @@ export default function TreeGraph({ treeId }) {
         const newNodes = data.personas.map((p) => {
           let borderColor = "#6b7280"; // gris por defecto
 
-          if (p.gender?.toLowerCase() === "male" || p.gender?.toLowerCase() === "hombre") {
+          if (
+            p.gender?.toLowerCase() === "male" ||
+            p.gender?.toLowerCase() === "hombre"
+          ) {
             borderColor = "#3b82f6"; // azul
-          } else if (p.gender?.toLowerCase() === "female" || p.gender?.toLowerCase() === "mujer") {
+          } else if (
+            p.gender?.toLowerCase() === "female" ||
+            p.gender?.toLowerCase() === "mujer"
+          ) {
             borderColor = "#ec4899"; // rosa
           }
 
           return {
             id: String(p.id),
             data: {
-              label: `${p.first_name} ${p.last_name} ${p.birth_date ? ` (${p.birth_date})` : ""
-                }`,
+              label: `${p.first_name} ${p.last_name} ${
+                p.birth_date ? ` (${p.birth_date})` : ""
+              }`,
             },
             position: posiciones[p.id] || {
               x: Math.random() * 600,
@@ -486,7 +505,6 @@ export default function TreeGraph({ treeId }) {
             },
           };
         });
-
 
         const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
         const newEdges = data.relaciones.map((r, index) => ({
@@ -596,7 +614,7 @@ export default function TreeGraph({ treeId }) {
     }
   }
 
-  function agregarRelacionLocal(persona1Id, persona2Id, tipo) {
+  async function agregarRelacionLocal(persona1Id, persona2Id, tipo) {
     const newRel = {
       tipo,
       persona1Id,
@@ -712,8 +730,9 @@ export default function TreeGraph({ treeId }) {
         {
           id: String(personaCreada.id),
           data: {
-            label: `${nuevaPersona.first_name} ${nuevaPersona.last_name} ${nuevaPersona.birth_date ? ` (${nuevaPersona.birth_date})` : ""
-              }`,
+            label: `${nuevaPersona.first_name} ${nuevaPersona.last_name} ${
+              nuevaPersona.birth_date ? ` (${nuevaPersona.birth_date})` : ""
+            }`,
           },
           position: { x: 0, y: 0 },
         },
@@ -866,15 +885,17 @@ export default function TreeGraph({ treeId }) {
           prev.map((n) =>
             String(n.id) === String(focusedPerson)
               ? {
-                ...n,
-                data: {
-                  label: `${personToUse.first_name} ${personToUse.last_name
-                    } ${personToUse.birth_date
-                      ? ` (${personToUse.birth_date})`
-                      : ""
+                  ...n,
+                  data: {
+                    label: `${personToUse.first_name} ${
+                      personToUse.last_name
+                    } ${
+                      personToUse.birth_date
+                        ? ` (${personToUse.birth_date})`
+                        : ""
                     }`,
-                },
-              }
+                  },
+                }
               : n
           )
         );
@@ -944,19 +965,20 @@ export default function TreeGraph({ treeId }) {
                 setRelacionesData(relaciones);
                 const posiciones = generarPosiciones(personas, relaciones);
 
-
                 const newNodes = personas.map((p) => {
                   let borderColor = "#6b7280";
                   const g = (p.gender || "").toLowerCase();
 
                   if (g === "male" || g === "hombre") borderColor = "#3b82f6";
-                  else if (g === "female" || g === "mujer") borderColor = "#ec4899";
+                  else if (g === "female" || g === "mujer")
+                    borderColor = "#ec4899";
 
                   return {
                     id: String(p.id),
                     data: {
-                      label: `${p.nombre} ${p.apellido} ${p.birth_date ? ` (${p.birth_date})` : ""
-                        }`,
+                      label: `${p.nombre} ${p.apellido} ${
+                        p.birth_date ? ` (${p.birth_date})` : ""
+                      }`,
                     },
                     position: posiciones[p.id] || { x: 0, y: 0 },
                     style: {
@@ -966,8 +988,6 @@ export default function TreeGraph({ treeId }) {
                     },
                   };
                 });
-
-
 
                 const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
                 const newEdges = relaciones.map((r, index) => ({
@@ -1072,10 +1092,10 @@ export default function TreeGraph({ treeId }) {
             relaciones={
               focusedPerson
                 ? relacionesData.filter(
-                  (r) =>
-                    r.persona1Id === focusedPerson ||
-                    r.persona2Id === focusedPerson
-                )
+                    (r) =>
+                      r.persona1Id === focusedPerson ||
+                      r.persona2Id === focusedPerson
+                  )
                 : []
             }
             onClose={() => {
@@ -1165,7 +1185,7 @@ export default function TreeGraph({ treeId }) {
               setShowRelationEditor(true);
             }}
             onAgregarRelacion={(id) =>
-              togglePlusForNode(id, { stopPropagation: () => { } })
+              togglePlusForNode(id, { stopPropagation: () => {} })
             }
             onAgregarRelacionConExistente={(basePersonId) => {
               setShowCreateRelationshipForm(true);
@@ -1180,94 +1200,94 @@ export default function TreeGraph({ treeId }) {
             {(showCreatePersonModal ||
               showEditPersonModal ||
               showMoreInfoPerson) && (
-                <>
-                  {showCreatePersonModal && (
-                    <FormCreatePerson
-                      values={createPersonValues}
-                      setValues={setCreatePersonValues}
-                      onSubmit={async () => {
-                        await handleCreatePersonAndLink();
-                        setShowCreatePersonModal(false);
-                        if (sidebarOpenedFromCreateButton) {
-                          setShowSidebar(false);
-                          setShowFloatingButton(true);
-                        }
-                      }}
-                      onCancel={() => {
-                        setShowCreatePersonModal(false);
-                        if (sidebarOpenedFromCreateButton) {
-                          setShowSidebar(false);
-                          setShowFloatingButton(true);
-                        }
-                        setCreatePersonValues({
-                          firstName: "",
-                          middleName: "",
-                          lastName: "",
-                          birthDate: "",
-                          gender: "",
-                          birthPlace: "",
-                          deathDate: "",
-                          deathPlace: "",
-                          isLiving: false,
-                          notes: "",
-                          residencePlace: "",
-                          academicLevel: "",
-                          occupation: "",
-                          maidenName: "",
-                        });
-                      }}
-                    />
-                  )}
-                  {showEditPersonModal && focusedPerson && (
-                    <FormEditPerson
-                      values={editingPersonValues}
-                      setValues={setEditingPersonValues}
-                      onSubmit={guardarEdicionPersona}
-                      onCancel={() => {
-                        setShowEditPersonModal(false);
-                        setEditingPersonValues({
-                          firstName: undefined,
-                          middleName: undefined,
-                          lastName: undefined,
-                          birthDate: undefined,
-                          gender: undefined,
-                          birthPlace: undefined,
-                          deathDate: undefined,
-                          deathPlace: undefined,
-                          isLiving: undefined,
-                          notes: undefined,
-                          residencePlace: undefined,
-                          academicLevel: undefined,
-                          maidenName: undefined,
-                        });
-                      }}
-                    />
-                  )}
-                  {showMoreInfoPerson && focusedPerson && (
-                    <PersonInfo
-                      selectedPerson={editingPersonValues}
-                      onClose={() => {
-                        setShowMorePersonInfo(false);
-                        setEditingPersonValues({
-                          firstName: undefined,
-                          middleName: undefined,
-                          lastName: undefined,
-                          birthDate: undefined,
-                          gender: undefined,
-                          birthPlace: undefined,
-                          deathDate: undefined,
-                          deathPlace: undefined,
-                          isLiving: undefined,
-                          notes: undefined,
-                          residencePlace: undefined,
-                          academicLevel: undefined,
-                          maidenName: undefined,
-                        });
-                      }}
-                    ></PersonInfo>
-                  )}
-                </>
-              )}
+              <>
+                {showCreatePersonModal && (
+                  <FormCreatePerson
+                    values={createPersonValues}
+                    setValues={setCreatePersonValues}
+                    onSubmit={async () => {
+                      await handleCreatePersonAndLink();
+                      setShowCreatePersonModal(false);
+                      if (sidebarOpenedFromCreateButton) {
+                        setShowSidebar(false);
+                        setShowFloatingButton(true);
+                      }
+                    }}
+                    onCancel={() => {
+                      setShowCreatePersonModal(false);
+                      if (sidebarOpenedFromCreateButton) {
+                        setShowSidebar(false);
+                        setShowFloatingButton(true);
+                      }
+                      setCreatePersonValues({
+                        firstName: "",
+                        middleName: "",
+                        lastName: "",
+                        birthDate: "",
+                        gender: "",
+                        birthPlace: "",
+                        deathDate: "",
+                        deathPlace: "",
+                        isLiving: false,
+                        notes: "",
+                        residencePlace: "",
+                        academicLevel: "",
+                        occupation: "",
+                        maidenName: "",
+                      });
+                    }}
+                  />
+                )}
+                {showEditPersonModal && focusedPerson && (
+                  <FormEditPerson
+                    values={editingPersonValues}
+                    setValues={setEditingPersonValues}
+                    onSubmit={guardarEdicionPersona}
+                    onCancel={() => {
+                      setShowEditPersonModal(false);
+                      setEditingPersonValues({
+                        firstName: undefined,
+                        middleName: undefined,
+                        lastName: undefined,
+                        birthDate: undefined,
+                        gender: undefined,
+                        birthPlace: undefined,
+                        deathDate: undefined,
+                        deathPlace: undefined,
+                        isLiving: undefined,
+                        notes: undefined,
+                        residencePlace: undefined,
+                        academicLevel: undefined,
+                        maidenName: undefined,
+                      });
+                    }}
+                  />
+                )}
+                {showMoreInfoPerson && focusedPerson && (
+                  <PersonInfo
+                    selectedPerson={editingPersonValues}
+                    onClose={() => {
+                      setShowMorePersonInfo(false);
+                      setEditingPersonValues({
+                        firstName: undefined,
+                        middleName: undefined,
+                        lastName: undefined,
+                        birthDate: undefined,
+                        gender: undefined,
+                        birthPlace: undefined,
+                        deathDate: undefined,
+                        deathPlace: undefined,
+                        isLiving: undefined,
+                        notes: undefined,
+                        residencePlace: undefined,
+                        academicLevel: undefined,
+                        maidenName: undefined,
+                      });
+                    }}
+                  ></PersonInfo>
+                )}
+              </>
+            )}
           </Sidebar>
         )}
         {showCreateRelationshipForm && (
