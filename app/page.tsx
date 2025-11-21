@@ -72,6 +72,10 @@ export default function HomePage() {
                   <Button variant="ghost" asChild>
                     <Link href="/import">Importar GEDCOM</Link>
                   </Button>
+
+                  <Button variant="ghost" asChild>
+                    <Link href="/duplicates">Coincidencias</Link>
+                  </Button>
                 </>
               )}
 
