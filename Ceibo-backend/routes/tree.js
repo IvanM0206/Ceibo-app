@@ -73,6 +73,32 @@ router.get("/", async (req, res) => {
   }
 });
 
+// Obtener árbol al que pertenece una persona
+router.get("/tree-of-person/:personId", async (req, res) => {
+  try {
+    const personId = req.params.personId;
+
+    const { data, error } = await supabase
+      .from("tree_memberships")
+      .select("tree_id")
+      .eq("person_id", personId)
+      .maybeSingle();
+
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
+
+    // Si no hay árbol asociado
+    if (!data) {
+      return res.json({ tree_id: null });
+    }
+
+    res.json({ tree_id: data.tree_id });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Obtener data del árbol
 router.post("/data", async (req, res) => {
   // Filtrar según "id" del árbol

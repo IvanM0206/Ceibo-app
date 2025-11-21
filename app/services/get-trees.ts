@@ -50,3 +50,19 @@ export async function getTreePeople(treeId: string) {
   if (!res.ok) throw new Error("Error al obtener personas");
   return res.json();
 }
+
+export async function getTreeOfPerson(personId: string) {
+  const res = await fetch(`${API_URL}/trees/tree-of-person/${personId}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Error al obtener árbol de persona: ${errText}`);
+  }
+
+  return res.json();
+}

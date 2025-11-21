@@ -14,7 +14,8 @@ import { Search, User, ArrowLeft } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
 import { getPeopleDistances } from "../services/get-distances-people";
-import { Person } from "../types/person";
+import { getTreeOfPerson } from "../services/get-trees";
+import { TreePine } from "lucide-react";
 
 const fieldLabels: Record<string, string> = {
   first_name: "Nombre",
@@ -107,6 +108,22 @@ export default function ComparacionRegistros() {
     // Aquí podrías actualizar estado o notificar al backend
   };
 
+  async function handleVerArbol(personId: string) {
+    try {
+      const result = await getTreeOfPerson(personId);
+
+      if (!result.tree_id) {
+        alert("Esta persona no pertenece a ningún árbol.");
+        return;
+      }
+
+      window.location.href = `/trees/${result.tree_id}`;
+    } catch (err) {
+      console.error(err);
+      alert("Error obteniendo el árbol.");
+    }
+  }
+
   async function getDistances() {
     getPeopleDistances()
       .then((people) => {
@@ -170,19 +187,48 @@ export default function ComparacionRegistros() {
             <Card key={c.id} className="hover:shadow-md transition">
               <CardHeader className="flex justify-between items-center">
                 <CardTitle className="text-lg font-semibold">
-                  <div className="flex items-center gap-2">
-                    <User className="w-5 h-5 text-gray-600" />
-                    {c.personA.first_name} {c.personA.last_name} ↔{" "}
-                    {c.personB.first_name} {c.personB.last_name}
+                  <div className="flex items-center gap-4">
+                    {/* PERSONA A */}
+                    <div className="flex items-center gap-2">
+                      <User className="w-5 h-5 text-gray-600" />
+                      <span>
+                        {c.personA.first_name} {c.personA.last_name}
+                      </span>
+
+                      {/* Botón árbol A */}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleVerArbol(c.personA.id)}
+                      >
+                        <TreePine className="h-5 w-5" />
+                      </Button>
+                    </div>
+
+                    <span className="opacity-60">↔</span>
+
+                    {/* PERSONA B */}
+                    <div className="flex items-center gap-2">
+                      <span>
+                        {c.personB.first_name} {c.personB.last_name}
+                      </span>
+
+                      {/* Botón árbol B */}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleVerArbol(c.personB.id)}
+                      >
+                        <TreePine className="h-5 w-5" />
+                      </Button>
+                    </div>
                   </div>
                 </CardTitle>
+
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-medium text-gray-600">
                     Similitud:
                   </span>
-                  {/*<div className="w-32">
-                    <Progress value={c.score} />
-                  </div>*/}
                   <span
                     className={`text-sm font-bold ${
                       c.score > 85
