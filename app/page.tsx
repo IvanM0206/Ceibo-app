@@ -36,6 +36,11 @@ export default function HomePage() {
     fetchUser();
   }, []);
 
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    setUser(null);
+  }
+
   return (
     <div className="min-h-screen bg-background">
       {/* Encabezado */}
@@ -76,6 +81,16 @@ export default function HomePage() {
               <Button variant="ghost" asChild>
                 <Link href="/busqueda">Buscador en otros sitios</Link>
               </Button>
+              {user && (
+                <>
+                  <Button variant="ghost" asChild>
+                    <Link href="/duplicates">Comparación</Link>
+                  </Button>
+                  <Button variant="destructive" onClick={handleLogout}>
+                    Cerrar Sesión
+                  </Button>
+                </>
+              )}
             </nav>
           </div>
         </div>
