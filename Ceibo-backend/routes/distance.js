@@ -16,7 +16,8 @@ export function norm(s) {
 // =====================
 export function levenshtein(a, b) {
   if (a === b) return 0;
-  const al = a.length, bl = b.length;
+  const al = a.length,
+    bl = b.length;
   if (al === 0) return bl;
   if (bl === 0) return al;
 
@@ -44,7 +45,8 @@ export function levenshtein(a, b) {
 export function compareString(a, b) {
   const na = norm(a);
   const nb = norm(b);
-  if (!na || !nb) return { score: 0, detail: { distance: null, maxLen: null } };
+  if (!na || !nb)
+    return { score: null, detail: { distance: null, maxLen: null } };
 
   const dist = levenshtein(na, nb);
   const maxLen = Math.max(na.length, nb.length);
@@ -52,10 +54,7 @@ export function compareString(a, b) {
 
   return {
     score,
-    detail: {
-      distance: dist,
-      maxLen,
-    },
+    detail: { distance: dist, maxLen },
   };
 }
 
@@ -63,7 +62,7 @@ export function compareString(a, b) {
 // 2. GENDER COMPARATOR
 // ==========================================================
 export function compareGender(g1, g2) {
-  if (!g1 || !g2) return { score: 0, detail: { same: null } };
+  if (!g1 || !g2) return { score: null, detail: { same: null } };
 
   const same = norm(g1) === norm(g2);
 
@@ -74,7 +73,7 @@ export function compareGender(g1, g2) {
 // 3. BIRTH YEAR COMPARATOR (±5 years threshold)
 // ==========================================================
 export function compareBirthYear(y1, y2, maxDiff = 5) {
-  if (!y1 || !y2) return { score: 0, detail: { diffYears: null } };
+  if (!y1 || !y2) return { score: null, detail: { diffYears: null } };
 
   const diff = Math.abs(Number(y1) - Number(y2));
   const score = diff > maxDiff ? 0 : 1 - diff / maxDiff;
@@ -89,35 +88,33 @@ export function compareBirthYear(y1, y2, maxDiff = 5) {
 // 4. LOCATION COMPARATOR (string) + optional geo distance
 // ==========================================================
 
-// Dummy geo distance function (podés reemplazar por geocoder real)
+// Dummy geo distance function
 function fakeGeoDistance(placeA, placeB) {
   if (!placeA || !placeB) return null;
 
-  // ⚠️ Dummy: distancia aleatoria entre 0 y 500km
-  // Podés remplazar por un mapa real o una tabla de coordenadas.
+  // ⚠️ Dummy: distancia aleatoria entre 0 y 500km (no hay API)
   return Math.floor(Math.random() * 500);
 }
 
 export function compareLocation(a, b) {
-  const stringCmp = compareString(a, b);
+  const na = norm(a);
+  const nb = norm(b);
+  if (!na || !nb) return { score: null, detail: { reason: "missing" } };
 
-  // Podés conectar esto con Supabase/PostGIS en el futuro
-  const geoDistanceKm = fakeGeoDistance(a, b);
-
-  // Convertimos distancia geográfica a score (menor = mejor)
-  let geoScore = 0;
-  if (geoDistanceKm != null) {
-    const MAX_DIST = 300; // Podés ajustarlo
-    geoScore = Math.max(0, 1 - geoDistanceKm / MAX_DIST);
+  if (na === nb) {
+    return {
+      score: 1,
+      detail: { type: "exact" },
+    };
   }
+  const stringCmp = compareString(na, nb);
 
-  const score = (stringCmp.score + geoScore) / 2;
+  const score = Number(stringCmp.score.toFixed(2));
 
   return {
     score,
     detail: {
       stringScore: stringCmp.score,
-      geoDistanceKm,
     },
   };
 }
@@ -139,37 +136,63 @@ export const fieldComparators = {
   death_date: compareBirthYear,
 
   birth_place: compareLocation,
-  death_place: compareLocation
+  death_place: compareLocation,
 };
 
+export const fieldWeights = {
+  first_name: 0.5,
+  last_name: 0.66,
+  middle_name: 0.25,
+  gender: 0.1,
+  birth_date: 1,
+  death_date: 0.8,
+  birth_place: 0.5,
+  death_place: 0.5,
+  father_name: 0.4,
+  mother_name: 0.4,
+  spouse_name: 0.4,
+};
 
 // ==========================================================
 // COMPARAR PERSONAS / CAMPOS
 // ==========================================================
 export function comparePersonDetailed(p1, p2, fields, threshold = 0.6) {
-  const fieldResults = fields.map((f) => {
+  const results = [];
+
+  let weightedSum = 0;
+  let weightTotal = 0;
+
+  for (const f of fields) {
     const cmp = fieldComparators[f] || compareString;
     const { score, detail } = cmp(p1[f], p2[f]);
+    const weight = fieldWeights[f] || 0.1;
 
-    return {
+    const fieldScore = score === null ? null : Number(score.toFixed(2));
+
+    results.push({
       field: f,
-      score: Number((score).toFixed(2)),
+      score: fieldScore,
+      weight,
       detail,
-    };
-  });
+    });
 
-  const avgScore =
-    fieldResults.reduce((sum, fr) => sum + fr.score, 0) / fieldResults.length;
+    if (score !== null) {
+      weightedSum += score * weight;
+      weightTotal += weight;
+    }
+  }
 
-  const topMatches = fieldResults
-    .filter((fr) => fr.score >= threshold)
+  const finalScore = weightTotal === 0 ? 0 : weightedSum / weightTotal;
+
+  const topMatches = results
+    .filter((r) => r.score !== null && r.score >= threshold)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
 
   return {
-    score: avgScore,
+    score: Number(finalScore.toFixed(2)),
+    fieldResults: results,
     topMatches,
-    fieldResults, // completo, por si lo querés usar en UI
   };
 }
 
@@ -188,18 +211,20 @@ export function compareAllPairs(people, fields, topN = 10, threshold = 0.6) {
         threshold
       );
 
-      results.push({
-        id: j,
-        personA: people[i],
-        personB: people[j],
-        score: Number((result.score * 100).toFixed(2)),
-        topMatches: result.topMatches.map((m) => ({
-          field: m.field,
-          score: Number((m.score * 100).toFixed(2)),
-          detail: m.detail,
-        })),
-        full: result.fieldResults,
-      });
+      if (result.score >= threshold) {
+        results.push({
+          id: j,
+          personA: people[i],
+          personB: people[j],
+          score: Number((result.score * 100).toFixed(2)),
+          topMatches: result.topMatches.map((m) => ({
+            field: m.field,
+            score: Number((m.score * 100).toFixed(2)),
+            detail: m.detail,
+          })),
+          full: result.fieldResults,
+        });
+      }
     }
   }
 
@@ -208,10 +233,23 @@ export function compareAllPairs(people, fields, topN = 10, threshold = 0.6) {
 
 router.get("/", async (req, res) => {
   const { data, error } = await supabase.from("people").select("*");
-    if (error) return res.status(500).json({ error: error.message });
-    
-    const topResults = compareAllPairs(data, ["first_name", "last_name", "gender", "birth_place", "birth_date", "death_place", "death_date"], 10);
-    res.json(topResults);
-})
+  if (error) return res.status(500).json({ error: error.message });
+
+  const topResults = compareAllPairs(
+    data,
+    [
+      "first_name",
+      "last_name",
+      "gender",
+      "birth_place",
+      "birth_date",
+      "death_place",
+      "death_date",
+    ],
+    10,
+    0.6
+  );
+  res.json(topResults);
+});
 
 export default router;

@@ -1,7 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, User, ArrowLeft } from "lucide-react";
@@ -10,27 +16,44 @@ import Link from "next/link";
 import { getPeopleDistances } from "../services/get-distances-people";
 import { Person } from "../types/person";
 
+const fieldLabels: Record<string, string> = {
+  first_name: "Nombre",
+  last_name: "Apellido",
+  middle_name: "Segundo nombre",
+  father_name: "Nombre del padre",
+  mother_name: "Nombre de la madre",
+  spouse_name: "Cónyuge",
+
+  gender: "Género",
+
+  birth_date: "Fecha de nacimiento",
+  death_date: "Fecha de fallecimiento",
+
+  birth_place: "Lugar de nacimiento",
+  death_place: "Lugar de fallecimiento",
+};
+
 export default function ComparacionRegistros() {
   const [search, setSearch] = useState("");
 
-  const [comparaciones, setComparaciones] = useState<{
-    id: number;
-    full: {
-      field: string;
+  const [comparaciones, setComparaciones] = useState<
+    {
+      id: number;
+      full: {
+        field: string;
+        score: number;
+        detail: any;
+      }[];
+      personA: Person;
+      personB: Person;
       score: number;
-      detail: any;
-    }[];
-    personA: Person;
-    personB: Person;
-    score: number;
-    topMatches: {
-      field: string;
-      score: number;
-      detail: any
-    }[];
-  }[]>([]);
-
-
+      topMatches: {
+        field: string;
+        score: number;
+        detail: any;
+      }[];
+    }[]
+  >([]);
 
   const [query, setQuery] = useState("");
 
@@ -39,38 +62,39 @@ export default function ComparacionRegistros() {
   };
 
   // =========================
-// FORMATEADOR DE CAMPOS
-// =========================
+  // FORMATEADOR DE CAMPOS
+  // =========================
 
-function formatFieldResult(field: string, detail: any, score: number) {
+  function formatFieldResult(field: string, detail: any, score: number) {
+    console.log("num", score);
+    switch (field) {
+      case "gender":
+        if (detail.same === null) return "Sin datos";
+        return detail.same ? "Mismo género" : "Género distinto";
 
-  console.log("num", score);
-  switch (field) {
-    case "gender":
-      if (detail.same === null) return "Sin datos";
-      return detail.same ? "Mismo género" : "Género distinto";
+      case "birth_date":
+      case "death_date":
+        if (detail.diffYears == null) return "Sin datos";
+        return `Diferencia: ±${detail.diffYears} años`;
 
-    case "birth_date":
-    case "death_date":
-      if (detail.diffYears == null) return "Sin datos";
-      return `Diferencia: ±${detail.diffYears} años`;
+      case "birth_place":
+      case "death_place":
+        let txt = `${score}%`;
+        if (detail.reason === "missing") txt = "Sin datos";
+        if (detail.geoDistanceKm != null)
+          txt += ` (distancia ${detail.geoDistanceKm} km)`;
+        return txt;
 
-    case "birth_place":
-    case "death_place":
-      let txt = `${score}%`;
-      if (detail.geoDistanceKm != null)
-        txt += ` (distancia ${detail.geoDistanceKm} km)`;
-      return txt;
-
-    default:
-      // STRING fields
-      return `${score}% sim.`; // ejemplo: "87% sim."
+      default:
+        // STRING fields
+        return `${score}% sim.`; // ejemplo: "87% sim."
+    }
   }
-}
 
-  const filtradas = comparaciones.filter(c =>
-    c.personA.first_name.toLowerCase().includes(search.toLowerCase()) ||
-    c.personB.first_name.toLowerCase().includes(search.toLowerCase())
+  const filtradas = comparaciones.filter(
+    (c) =>
+      c.personA.first_name.toLowerCase().includes(search.toLowerCase()) ||
+      c.personB.first_name.toLowerCase().includes(search.toLowerCase())
   );
 
   const handleUnificar = (id: number) => {
@@ -83,26 +107,23 @@ function formatFieldResult(field: string, detail: any, score: number) {
     // Aquí podrías actualizar estado o notificar al backend
   };
 
-  async function getDistances(){
-    getPeopleDistances().then(
-      (people) => {
+  async function getDistances() {
+    getPeopleDistances()
+      .then((people) => {
         console.log(people);
         setComparaciones(people);
-      }
-    ).catch(
-      (err) => {
+      })
+      .catch((err) => {
         console.log("El error obtenido fue: ", err);
-      }
-    );
+      });
   }
 
   useEffect(() => {
-      getDistances();
-    }, []);
+    getDistances();
+  }, []);
 
   return (
     <div className="h-screen bg-gray-50">
-      
       {/* Header */}
       <header className="border-b border-border bg-card">
         <div className="container mx-2 px-4 py-6 flex items-center gap-4">
@@ -117,7 +138,8 @@ function formatFieldResult(field: string, detail: any, score: number) {
               Comparación de Registros
             </h1>
             <p className="text-muted-foreground mt-1">
-              Revisa las coincidencias potenciales entre personas y decide si unificarlas o descartarlas.
+              Revisa las coincidencias potenciales entre personas y decide si
+              unificarlas o descartarlas.
             </p>
           </div>
         </div>
@@ -150,7 +172,8 @@ function formatFieldResult(field: string, detail: any, score: number) {
                 <CardTitle className="text-lg font-semibold">
                   <div className="flex items-center gap-2">
                     <User className="w-5 h-5 text-gray-600" />
-                    {c.personA.first_name} {c.personA.last_name} ↔ {c.personB.first_name} {c.personB.last_name}
+                    {c.personA.first_name} {c.personA.last_name} ↔{" "}
+                    {c.personB.first_name} {c.personB.last_name}
                   </div>
                 </CardTitle>
                 <div className="flex items-center gap-3">
@@ -180,10 +203,16 @@ function formatFieldResult(field: string, detail: any, score: number) {
                     key={idx}
                     className="bg-gray-100 rounded-lg p-2 border border-gray-200"
                   >
-                    <p className="font-medium capitalize">{crit.field.replace("_", " ")}</p>
+                    <p className="font-medium capitalize">
+                      {fieldLabels[crit.field] ?? crit.field}
+                    </p>
 
                     <p className="text-gray-600">
-                      {formatFieldResult(crit.field, crit.detail, Math.round(crit.score*100))}
+                      {formatFieldResult(
+                        crit.field,
+                        crit.detail,
+                        Math.round(crit.score * 100)
+                      )}
                     </p>
                   </div>
                 ))}
