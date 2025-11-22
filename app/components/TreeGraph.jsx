@@ -40,67 +40,216 @@ import { deleteRelationship } from "../services/delete-relationship";
 import { deletePeopleFromTree, deletePeople } from "../services/delete-people";
 import CreateRelationshipForm from "../components/FormCreateRelationship";
 
-// --- helpers (tu código adaptado) ---
+// --- helpers ---
 function generarPosiciones(personas, relaciones) {
-  const posiciones = {};
-  const niveles = {}; // nivel por id
-  const grupos = {}; // ids por nivel
-  const hijosPorPadre = {};
+  // --- Normalizar IDs y crear mapas ---
+  const people = personas.map((p) => ({ ...p, id: String(p.id) }));
+  const ids = people.map((p) => p.id);
+  const peopleById = Object.fromEntries(people.map((p) => [p.id, p]));
 
-  // Normalizar tipos
-  const rels = relaciones.map((r) => {
-    let tipo = r.tipo?.toLowerCase().trim();
-    if (tipo === "parent") tipo = "padre-hijo";
-    return { ...r, tipo };
+  // Inicializar maps vacíos para TODOS los ids (evita undefined)
+  const parentsOf = {};
+  const childrenOf = {};
+  ids.forEach((id) => {
+    parentsOf[id] = [];
+    childrenOf[id] = [];
   });
 
-  // Construir mapa de hijos por padre
-  rels.forEach((r) => {
-    if (r.tipo?.includes("hijo") || r.tipo?.includes("parent")) {
-      if (!hijosPorPadre[r.persona1Id]) hijosPorPadre[r.persona1Id] = [];
-      hijosPorPadre[r.persona1Id].push(r.persona2Id);
+  // --- Extraer edges desde relaciones (parent -> child) ---
+  (relaciones || []).forEach((r) => {
+    const tipo = (r.tipo || "").toLowerCase();
+    if (
+      tipo.includes("hijo") ||
+      tipo.includes("padre") ||
+      tipo.includes("parent")
+    ) {
+      const parent = String(r.persona1Id);
+      const child = String(r.persona2Id);
+      if (ids.includes(parent) && ids.includes(child)) {
+        if (!childrenOf[parent].includes(child)) childrenOf[parent].push(child);
+        if (!parentsOf[child].includes(parent)) parentsOf[child].push(parent);
+      }
     }
   });
 
-  // Identificar raíces (personas sin padre)
-  const hijos = new Set(rels.map((r) => r.persona2Id));
-  const raices = personas.map((p) => p.id).filter((id) => !hijos.has(id));
-
-  // Recorre recursivamente desde las raíces para asignar niveles
-  function asignarNivel(id, nivel = 0) {
-    niveles[id] = Math.min(niveles[id] ?? Infinity, nivel);
-    if (hijosPorPadre[id]) {
-      hijosPorPadre[id].forEach((hijoId) => asignarNivel(hijoId, nivel + 1));
+  // --- También considerar padreId / madreId que vengan en el objeto persona ---
+  people.forEach((p) => {
+    const id = p.id;
+    const padreId = p.padreId ?? p.padre ?? p.fatherId;
+    const madreId = p.madreId ?? p.madre ?? p.motherId;
+    if (padreId) {
+      const parent = String(padreId);
+      if (ids.includes(parent)) {
+        if (!parentsOf[id].includes(parent)) parentsOf[id].push(parent);
+        if (!childrenOf[parent].includes(id)) childrenOf[parent].push(id);
+      }
     }
+    if (madreId) {
+      const parent = String(madreId);
+      if (ids.includes(parent)) {
+        if (!parentsOf[id].includes(parent)) parentsOf[id].push(parent);
+        if (!childrenOf[parent].includes(id)) childrenOf[parent].push(id);
+      }
+    }
+  });
+
+  // --- Encontrar raíces iniciales (personas sin padre) ---
+  const roots = ids.filter((id) => (parentsOf[id] || []).length === 0);
+  if (roots.length === 0 && ids.length > 0) {
+    // fallback: si hay ciclos o no hay padres, toma el primer id como raíz
+    roots.push(ids[0]);
   }
-  raices.forEach((id) => asignarNivel(id, 0));
 
-  // Si algo quedó sin nivel (ciclos o componentes), asignar 0
-  personas.forEach((p) => {
-    if (niveles[p.id] === undefined) niveles[p.id] = 0;
+  // --- Calcular niveles (generaciones) ---
+  // Metodo iterativo: inicializo niveles de roots en 0 y propago hacia abajo.
+  const niveles = {};
+  ids.forEach((id) => (niveles[id] = undefined));
+  roots.forEach((r) => (niveles[r] = 0));
+
+  // además, si por datos hay personas con padres, se les asignará nivel = min(parentLevel)+1
+  // iteramos hasta converger o hasta un tope
+  const maxIter = ids.length + 5;
+  let changed = true;
+  let iter = 0;
+  while (changed && iter < maxIter) {
+    changed = false;
+    iter++;
+
+    // Para cada persona: si tiene padres y conocemos nivel de alguno, ajustamos el nivel del hijo
+    ids.forEach((id) => {
+      const pList = parentsOf[id] || [];
+      if (pList.length === 0) {
+        // si no tiene padres y no tiene nivel, lo ponemos 0 (raíz aislada)
+        if (niveles[id] === undefined) {
+          niveles[id] = 0;
+          changed = true;
+        }
+      } else {
+        // si algún padre tiene nivel, proponemos nivel hijo = min(parentLevels)+1
+        const parentLevels = pList
+          .map((pid) => niveles[pid])
+          .filter((v) => v !== undefined);
+        if (parentLevels.length > 0) {
+          const target = Math.min(...parentLevels) + 1;
+          if (niveles[id] === undefined || niveles[id] > target) {
+            niveles[id] = target;
+            changed = true;
+          }
+        }
+      }
+    });
+
+    // También, si un nodo tiene hijos con nivel conocido, asegurar que padre <= hijo-1
+    ids.forEach((id) => {
+      const kids = childrenOf[id] || [];
+      const kidLevels = kids
+        .map((k) => niveles[k])
+        .filter((v) => v !== undefined);
+      if (kidLevels.length > 0) {
+        const targetParentMax = Math.min(...kidLevels) - 1;
+        if (targetParentMax !== undefined) {
+          if (niveles[id] === undefined || niveles[id] > targetParentMax) {
+            niveles[id] = targetParentMax;
+            changed = true;
+          }
+        }
+      }
+    });
+  }
+
+  // Si quedaron niveles negativos (puede pasar por empujes), trasladamos todo para que el mínimo sea 0
+  const minNivel = Math.min(
+    ...Object.values(niveles).map((v) => (v === undefined ? Infinity : v))
+  );
+  if (minNivel === Infinity) {
+    // nadie definido -> todos al nivel 0
+    ids.forEach((id) => (niveles[id] = 0));
+  } else if (minNivel < 0) {
+    const shift = -minNivel;
+    ids.forEach((id) => {
+      if (niveles[id] === undefined) niveles[id] = 0;
+      else niveles[id] = niveles[id] + shift;
+    });
+  } else {
+    // rellenar indefinidos a 0
+    ids.forEach((id) => {
+      if (niveles[id] === undefined) niveles[id] = 0;
+    });
+  }
+
+  // --- Agrupar por nivel ---
+  const grupos = {};
+  ids.forEach((id) => {
+    const lvl = niveles[id];
+    if (!grupos[lvl]) grupos[lvl] = [];
+    grupos[lvl].push(id);
   });
 
-  // Agrupar ids por nivel
-  Object.entries(niveles).forEach(([id, nivel]) => {
-    if (!grupos[nivel]) grupos[nivel] = [];
-    grupos[nivel].push(id);
+  // --- Dentro de cada nivel, ordenar para juntar hermanos ---
+  // key de hermano = padres ordenados unidos, si no tiene padres, key = id (aislado)
+  function keyPorFamilia(id) {
+    const pList = (parentsOf[id] || []).slice().sort();
+    if (pList.length === 0) return id;
+    return pList.join("|");
+  }
+
+  // --- Ordenar cada nivel según el índice de los padres en el nivel superior ---
+  Object.keys(grupos).forEach((lvKey) => {
+    const lv = parseInt(lvKey, 10);
+    const nodes = grupos[lv];
+
+    // Si no hay nivel anterior, solo orden alfabético como fallback
+    if (!grupos[lv - 1]) {
+      nodes.sort((a, b) => a.localeCompare(b));
+      return;
+    }
+
+    const padreIndex = {};
+    const padresNivelArriba = grupos[lv - 1];
+
+    padresNivelArriba.forEach((p, i) => {
+      padreIndex[p] = i; // índice horizontal del padre en su nivel
+    });
+
+    nodes.sort((a, b) => {
+      const pa = parentsOf[a] || [];
+      const pb = parentsOf[b] || [];
+
+      // promedio del índice de padres
+      const avgA =
+        pa.length > 0
+          ? pa.map((p) => padreIndex[p] ?? -1).reduce((x, y) => x + y, 0) /
+            pa.length
+          : -1;
+
+      const avgB =
+        pb.length > 0
+          ? pb.map((p) => padreIndex[p] ?? -1).reduce((x, y) => x + y, 0) /
+            pb.length
+          : -1;
+
+      if (avgA !== avgB) return avgA - avgB;
+
+      // tie-breaker para hijos de los mismos padres
+      return a.localeCompare(b);
+    });
   });
 
-  // Espaciados configurables
+  // --- Asignar posiciones x,y por nivel y orden dentro del nivel ---
   const xSpacing = 220;
   const ySpacing = 220;
-  const yOffset = 0;
+  const posiciones = {};
 
-  // Distribuir horizontalmente centrado por nivel
-  Object.entries(grupos).forEach(([nivel, ids]) => {
-    const count = ids.length;
+  Object.keys(grupos).forEach((lvKey) => {
+    const lv = parseInt(lvKey, 10);
+    const nodes = grupos[lv];
+    const count = nodes.length;
     const totalWidth = (count - 1) * xSpacing;
     const startX = -totalWidth / 2;
-
-    ids.forEach((id, i) => {
+    nodes.forEach((id, i) => {
       posiciones[id] = {
-        x: startX + i * xSpacing,
-        y: parseInt(nivel) * ySpacing + yOffset,
+        x: Math.round(startX + i * xSpacing),
+        y: lv * ySpacing,
       };
     });
   });
@@ -160,6 +309,186 @@ function obtenerConyuges(foco, personas, relaciones) {
   );
 
   return conyuges;
+}
+
+// Find all blood relatives (ancestors + descendants + siblings + cousins, etc.) of a focal person
+// Blood relatives = anyone who shares a common ancestor
+function encontrarParientesSanguineos(focalPersonId, personas, relaciones) {
+  const parientesIds = new Set([String(focalPersonId)]);
+  const personasById = Object.fromEntries(
+    personas.map((p) => [String(p.id), p])
+  );
+
+  // Helper to get parents of a person
+  function getParents(personId) {
+    const parents = [];
+    const person = personasById[String(personId)];
+    if (!person) return parents;
+
+    // Check padreId/madreId fields
+    if (person.padreId) parents.push(String(person.padreId));
+    if (person.madreId) parents.push(String(person.madreId));
+
+    // Check relationships
+    relaciones.forEach((r) => {
+      const tipo = (r.tipo || "").toLowerCase();
+      if (
+        (tipo.includes("padre") || tipo.includes("parent")) &&
+        String(r.persona2Id) === String(personId)
+      ) {
+        parents.push(String(r.persona1Id));
+      }
+    });
+
+    return parents;
+  }
+
+  // Helper to get children of a person
+  function getChildren(personId) {
+    const children = [];
+    relaciones.forEach((r) => {
+      const tipo = (r.tipo || "").toLowerCase();
+      if (
+        (tipo.includes("hijo") || tipo.includes("child")) &&
+        String(r.persona1Id) === String(personId)
+      ) {
+        children.push(String(r.persona2Id));
+      }
+    });
+    return children;
+  }
+
+  // Recursively find all ancestors
+  function findAncestors(personId, ancestorsSet) {
+    const parents = getParents(personId);
+    parents.forEach((parentId) => {
+      if (!ancestorsSet.has(parentId)) {
+        ancestorsSet.add(parentId);
+        findAncestors(parentId, ancestorsSet);
+      }
+    });
+  }
+
+  // Recursively find all descendants of a person
+  function findDescendants(personId, descendantsSet) {
+    const children = getChildren(personId);
+    children.forEach((childId) => {
+      if (!descendantsSet.has(childId)) {
+        descendantsSet.add(childId);
+        findDescendants(childId, descendantsSet);
+      }
+    });
+  }
+
+  // Step 1: Find all ancestors of the focal person
+  const ancestorsSet = new Set();
+  findAncestors(String(focalPersonId), ancestorsSet);
+
+  // Step 2: Find all descendants of those ancestors
+  // This includes: siblings, cousins, aunts/uncles, nieces/nephews, etc.
+  const allDescendantsSet = new Set();
+  ancestorsSet.forEach((ancestorId) => {
+    findDescendants(ancestorId, allDescendantsSet);
+  });
+
+  // Step 3: Also include direct descendants of the focal person
+  findDescendants(String(focalPersonId), allDescendantsSet);
+
+  // Combine: focal person + all ancestors + all descendants of ancestors
+  ancestorsSet.forEach((id) => parientesIds.add(id));
+  allDescendantsSet.forEach((id) => parientesIds.add(id));
+
+  return Array.from(parientesIds);
+}
+
+// Find spouses of blood relatives
+function encontrarConyugesDeParientes(parientesIds, personas, relaciones) {
+  const conyugesIds = new Set();
+  const parientesSet = new Set(parientesIds.map((id) => String(id)));
+
+  // For each blood relative, find their spouses
+  parientesIds.forEach((parienteId) => {
+    // Find children of this blood relative
+    const children = relaciones
+      .filter((r) => {
+        const tipo = (r.tipo || "").toLowerCase();
+        return (
+          (tipo.includes("hijo") || tipo.includes("child")) &&
+          String(r.persona1Id) === String(parienteId)
+        );
+      })
+      .map((r) => String(r.persona2Id));
+
+    // For each child, find the other parent (spouse of the blood relative)
+    children.forEach((childId) => {
+      const child = personas.find((p) => String(p.id) === childId);
+      if (!child) return;
+
+      // Check padreId/madreId
+      if (child.padreId && !parientesSet.has(String(child.padreId))) {
+        conyugesIds.add(String(child.padreId));
+      }
+      if (child.madreId && !parientesSet.has(String(child.madreId))) {
+        conyugesIds.add(String(child.madreId));
+      }
+
+      // Check relationships
+      relaciones.forEach((r) => {
+        const tipo = (r.tipo || "").toLowerCase();
+        if (
+          (tipo.includes("padre") || tipo.includes("parent")) &&
+          String(r.persona2Id) === childId &&
+          String(r.persona1Id) !== String(parienteId) &&
+          !parientesSet.has(String(r.persona1Id))
+        ) {
+          conyugesIds.add(String(r.persona1Id));
+        }
+      });
+    });
+  });
+
+  return Array.from(conyugesIds);
+}
+
+// Filter personas and relaciones to only include focal person, blood relatives, and their spouses
+function filtrarVistaFoco(focalPersonId, personas, relaciones) {
+  if (!focalPersonId) {
+    return { personas: [], relaciones: [] };
+  }
+
+  // Find blood relatives
+  const parientesIds = encontrarParientesSanguineos(
+    focalPersonId,
+    personas,
+    relaciones
+  );
+
+  // Find spouses of blood relatives
+  const conyugesIds = encontrarConyugesDeParientes(
+    parientesIds,
+    personas,
+    relaciones
+  );
+
+  // Combine all IDs to include
+  const idsToInclude = new Set([
+    ...parientesIds.map((id) => String(id)),
+    ...conyugesIds.map((id) => String(id)),
+  ]);
+
+  // Filter personas
+  const personasFiltradas = personas.filter((p) =>
+    idsToInclude.has(String(p.id))
+  );
+
+  // Filter relaciones - only include relationships where both people are in the filtered set
+  const relacionesFiltradas = relaciones.filter(
+    (r) =>
+      idsToInclude.has(String(r.persona1Id)) &&
+      idsToInclude.has(String(r.persona2Id))
+  );
+
+  return { personas: personasFiltradas, relaciones: relacionesFiltradas };
 }
 
 function construirVistaFoco(focoId, personas, relaciones) {
@@ -318,14 +647,36 @@ function construirVistaFoco(focoId, personas, relaciones) {
   return { nodes, edges };
 }
 
-function AutoRelayout({ personasData, relacionesData, setNodes, setEdges }) {
+function AutoRelayout({
+  personasData,
+  relacionesData,
+  setNodes,
+  setEdges,
+  focalPerson,
+  nodes,
+}) {
   const rf = useReactFlow();
+  const prevDataRef = useRef({ personasData, relacionesData });
+  const nodesRef = useRef(nodes);
+
+  // Keep ref updated without causing re-renders
+  useEffect(() => {
+    nodesRef.current = nodes;
+  }, [nodes]);
 
   const relayout = useCallback(() => {
-    const posiciones = generarPosiciones(personasData, relacionesData);
+    // Filter data based on focal person
+    const filtered = focalPerson
+      ? filtrarVistaFoco(focalPerson, personasData, relacionesData)
+      : { personas: personasData, relaciones: relacionesData };
+
+    const posiciones = generarPosiciones(
+      filtered.personas,
+      filtered.relaciones
+    );
 
     //COLOR BORDE
-    const nextNodes = personasData.map((p) => {
+    const nextNodes = filtered.personas.map((p) => {
       let borderColor = "#6b7280"; // gris por defecto (sin género)
 
       if (
@@ -340,6 +691,18 @@ function AutoRelayout({ personasData, relacionesData, setNodes, setEdges }) {
         borderColor = "#ec4899"; // rosa
       }
 
+      // Highlight focal person
+      const isFocal = String(p.id) === String(focalPerson);
+      const focalStyle = isFocal
+        ? {
+            border: `4px solid #fbbf24`,
+            boxShadow:
+              "0 0 20px rgba(251, 191, 36, 0.6), 0 4px 12px rgba(0, 0, 0, 0.15)",
+            // Removed transform: scale(1.05) as it can cause visual position shifts
+            // The border and shadow are enough to highlight the focal node
+          }
+        : {};
+
       return {
         id: String(p.id),
         data: {
@@ -347,17 +710,18 @@ function AutoRelayout({ personasData, relacionesData, setNodes, setEdges }) {
             p.last_name ?? p.lastName ?? p.apellido ?? ""
           }${p.birth_date ? ` (${p.birth_date})` : ""}`.trim(),
         },
-        position: posiciones[p.id] ?? { x: 0, y: 0 },
+        position: posiciones[String(p.id)] ?? { x: 0, y: 0 },
         style: {
           border: `3px solid ${borderColor}`,
           borderRadius: "10px",
           padding: "8px",
+          ...focalStyle,
         },
       };
     });
 
     const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
-    const nextEdges = relacionesData.map((r, index) => ({
+    const nextEdges = filtered.relaciones.map((r, index) => ({
       id: `e${index}`,
       source: String(r.persona1Id),
       target: String(r.persona2Id),
@@ -369,11 +733,184 @@ function AutoRelayout({ personasData, relacionesData, setNodes, setEdges }) {
     setEdges(nextEdges);
 
     requestAnimationFrame(() => rf.fitView({ padding: 0.15, duration: 300 }));
-  }, [personasData, relacionesData, rf, setNodes, setEdges]);
+  }, [personasData, relacionesData, rf, setNodes, setEdges, focalPerson]);
 
+  // Handle data changes - recalculate positions
   useEffect(() => {
-    relayout();
+    const prevData = prevDataRef.current;
+    const dataChanged =
+      prevData.personasData !== personasData ||
+      prevData.relacionesData !== relacionesData;
+
+    if (dataChanged) {
+      prevDataRef.current = { personasData, relacionesData };
+      relayout();
+    }
   }, [relacionesData, personasData, relayout]);
+
+  // Handle focal person changes - recalculate positions to respect relationships
+  useEffect(() => {
+    if (!focalPerson) return;
+
+    // Check if data actually changed - if so, we need to recalculate positions
+    const prevData = prevDataRef.current;
+    const dataChanged =
+      prevData.personasData !== personasData ||
+      prevData.relacionesData !== relacionesData;
+
+    // If data changed, we need to recalculate, so let relayout handle it
+    if (dataChanged) {
+      prevDataRef.current = { personasData, relacionesData };
+      // Use relayout which will recalculate positions
+      relayout();
+      return;
+    }
+
+    // Get current nodes from ref to avoid dependency
+    const currentNodes = nodesRef.current;
+
+    // Filter data based on focal person
+    const filtered = focalPerson
+      ? filtrarVistaFoco(focalPerson, personasData, relacionesData)
+      : { personas: personasData, relaciones: relacionesData };
+
+    // Calculate new positions based on the filtered tree structure
+    // This ensures the focal node is positioned correctly relative to its relationships
+    // IMPORTANT: Always recalculate positions when focal person changes to ensure correct positioning
+    const posiciones = generarPosiciones(
+      filtered.personas,
+      filtered.relaciones
+    );
+
+    // Debug: Log the focal person's calculated position
+    const focalPosition = posiciones[String(focalPerson)];
+    if (focalPosition) {
+      console.log(
+        `Focal person ${focalPerson} calculated position:`,
+        focalPosition
+      );
+    }
+
+    // Create a map of existing node positions for nodes that are still visible
+    // We'll try to preserve positions for nodes that remain in the same filtered view
+    const existingPositions = {};
+    if (currentNodes && currentNodes.length > 0) {
+      currentNodes.forEach((node) => {
+        if (node.position) {
+          existingPositions[String(node.id)] = {
+            x: node.position.x,
+            y: node.position.y,
+          };
+        }
+      });
+    }
+
+    // Check if the filtered set is similar to what we had before
+    // If most nodes are the same, we can try to preserve some positions
+    const currentNodeIds = new Set(
+      currentNodes ? currentNodes.map((n) => String(n.id)) : []
+    );
+    const filteredNodeIds = new Set(filtered.personas.map((p) => String(p.id)));
+
+    // Calculate overlap
+    let overlapCount = 0;
+    currentNodeIds.forEach((id) => {
+      if (filteredNodeIds.has(id)) overlapCount++;
+    });
+    const overlapRatio =
+      currentNodeIds.size > 0 ? overlapCount / currentNodeIds.size : 0;
+
+    // Update nodes - use calculated positions to ensure correct tree structure
+    const nextNodes = filtered.personas.map((p) => {
+      const id = String(p.id);
+      let borderColor = "#6b7280";
+
+      if (
+        p.gender?.toLowerCase() === "male" ||
+        p.gender?.toLowerCase() === "hombre"
+      ) {
+        borderColor = "#3b82f6";
+      } else if (
+        p.gender?.toLowerCase() === "female" ||
+        p.gender?.toLowerCase() === "mujer"
+      ) {
+        borderColor = "#ec4899";
+      }
+
+      const isFocal = id === String(focalPerson);
+      const focalStyle = isFocal
+        ? {
+            border: `4px solid #fbbf24`,
+            boxShadow:
+              "0 0 20px rgba(251, 191, 36, 0.6), 0 4px 12px rgba(0, 0, 0, 0.15)",
+            // Removed transform: scale(1.05) as it can cause visual position shifts
+            // The border and shadow are enough to highlight the focal node
+          }
+        : {};
+
+      // Use calculated position to ensure correct tree structure
+      // The focal node and all nodes should be positioned according to their relationships
+      // Make sure we're using the correct ID format (string) - try both formats
+      let calculatedPosition = posiciones[String(id)];
+      if (!calculatedPosition) {
+        // Try with the original ID format
+        calculatedPosition = posiciones[id] || posiciones[p.id];
+      }
+
+      // If still no position found, it means this person wasn't in the calculation
+      // This shouldn't happen, but fallback to a default
+      if (!calculatedPosition) {
+        console.warn(`No calculated position found for person ${id}`, {
+          availableKeys: Object.keys(posiciones).slice(0, 5),
+          id,
+          stringId: String(id),
+        });
+        calculatedPosition = { x: 0, y: 0 };
+      }
+
+      // ALWAYS use the calculated position - never preserve old positions
+      // This ensures each focal person is positioned correctly in their filtered tree
+      const position = { x: calculatedPosition.x, y: calculatedPosition.y };
+
+      // Also preserve other node properties if they exist
+      const existingNode = currentNodes?.find((n) => String(n.id) === id);
+
+      return {
+        id,
+        data: {
+          label: `${p.first_name ?? p.firstName ?? p.nombre ?? ""} ${
+            p.last_name ?? p.lastName ?? p.apellido ?? ""
+          }${p.birth_date ? ` (${p.birth_date})` : ""}`.trim(),
+        },
+        position, // Use calculated position to respect relationships
+        style: {
+          border: `3px solid ${borderColor}`,
+          borderRadius: "10px",
+          padding: "8px",
+          ...focalStyle,
+        },
+        // Preserve other properties like type, draggable, etc.
+        ...(existingNode && {
+          type: existingNode.type,
+          draggable: existingNode.draggable,
+          selectable: existingNode.selectable,
+        }),
+      };
+    });
+
+    // Filter edges
+    const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
+    const nextEdges = filtered.relaciones.map((r, index) => ({
+      id: `e${index}`,
+      source: String(r.persona1Id),
+      target: String(r.persona2Id),
+      type: "straight",
+      style: { stroke: colorMap[r.tipo] ?? "black" },
+    }));
+
+    setNodes(nextNodes);
+    setEdges(nextEdges);
+  }, [focalPerson, personasData, relacionesData, setNodes, setEdges]);
 
   return null; // no renderizar
 }
@@ -389,7 +926,8 @@ export default function TreeGraph({ treeId }) {
   const [edges, setEdges] = useState([]);
 
   // foco / sidebar / plus
-  const [focusedPerson, setFocusedPerson] = useState(null); // id
+  const [focalPerson, setFocalPerson] = useState(null); // id - the person around whom the view is centered
+  const [focusedPerson, setFocusedPerson] = useState(null); // id - the person selected in sidebar
   const [showSidebar, setShowSidebar] = useState(false);
   const [activePlus, setActivePlus] = useState(null); // id del nodo que muestra mini-card
 
@@ -450,6 +988,15 @@ export default function TreeGraph({ treeId }) {
     [personasData]
   );
 
+  // Filter data based on focal person
+  const { personas: personasFiltradas, relaciones: relacionesFiltradas } =
+    useMemo(() => {
+      if (!focalPerson) {
+        return { personas: personasData, relaciones: relacionesData };
+      }
+      return filtrarVistaFoco(focalPerson, personasData, relacionesData);
+    }, [focalPerson, personasData, relacionesData]);
+
   // --- cargar datos iniciales ---
   async function fetchTreePeople(id) {
     try {
@@ -469,54 +1016,80 @@ export default function TreeGraph({ treeId }) {
         setPersonasData(data.personas);
         setRelacionesData(data.relaciones);
 
-        // crear nodes y edges
-        const posiciones = generarPosiciones(data.personas, data.relaciones);
+        // Set initial focal person to first person if not set
+        if (data.personas.length > 0) {
+          const initialFocal = String(data.personas[0].id);
+          setFocalPerson(initialFocal);
 
-        const newNodes = data.personas.map((p) => {
-          let borderColor = "#6b7280"; // gris por defecto
+          // Filter data based on initial focal person
+          const filtered = filtrarVistaFoco(
+            initialFocal,
+            data.personas,
+            data.relaciones
+          );
 
-          if (
-            p.gender?.toLowerCase() === "male" ||
-            p.gender?.toLowerCase() === "hombre"
-          ) {
-            borderColor = "#3b82f6"; // azul
-          } else if (
-            p.gender?.toLowerCase() === "female" ||
-            p.gender?.toLowerCase() === "mujer"
-          ) {
-            borderColor = "#ec4899"; // rosa
-          }
+          // crear nodes y edges
+          const posiciones = generarPosiciones(
+            filtered.personas,
+            filtered.relaciones
+          );
 
-          return {
-            id: String(p.id),
-            data: {
-              label: `${p.first_name} ${p.last_name} ${
-                p.birth_date ? ` (${p.birth_date})` : ""
-              }`,
-            },
-            position: posiciones[p.id] || {
-              x: Math.random() * 600,
-              y: Math.random() * 400,
-            },
-            style: {
-              border: `3px solid ${borderColor}`,
-              borderRadius: "10px",
-              padding: "8px",
-            },
-          };
-        });
+          const newNodes = filtered.personas.map((p) => {
+            let borderColor = "#6b7280"; // gris por defecto
 
-        const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
-        const newEdges = data.relaciones.map((r, index) => ({
-          id: `e${index}`,
-          source: String(r.persona1Id),
-          target: String(r.persona2Id),
-          style: { stroke: colorMap[r.tipo] || "black" },
-          type: "straight",
-        }));
+            if (
+              p.gender?.toLowerCase() === "male" ||
+              p.gender?.toLowerCase() === "hombre"
+            ) {
+              borderColor = "#3b82f6"; // azul
+            } else if (
+              p.gender?.toLowerCase() === "female" ||
+              p.gender?.toLowerCase() === "mujer"
+            ) {
+              borderColor = "#ec4899"; // rosa
+            }
 
-        setNodes(newNodes);
-        setEdges(newEdges);
+            // Highlight focal person
+            const isFocal = String(p.id) === initialFocal;
+            const focalStyle = isFocal
+              ? {
+                  border: `4px solid #fbbf24`,
+                  boxShadow: "0 0 10px rgba(251, 191, 36, 0.5)",
+                }
+              : {};
+
+            return {
+              id: String(p.id),
+              data: {
+                label: `${p.first_name} ${p.last_name} ${
+                  p.birth_date ? ` (${p.birth_date})` : ""
+                }`,
+              },
+              position: posiciones[p.id] || {
+                x: Math.random() * 600,
+                y: Math.random() * 400,
+              },
+              style: {
+                border: `3px solid ${borderColor}`,
+                borderRadius: "10px",
+                padding: "8px",
+                ...focalStyle,
+              },
+            };
+          });
+
+          const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
+          const newEdges = filtered.relaciones.map((r, index) => ({
+            id: `e${index}`,
+            source: String(r.persona1Id),
+            target: String(r.persona2Id),
+            style: { stroke: colorMap[r.tipo] || "black" },
+            type: "straight",
+          }));
+
+          setNodes(newNodes);
+          setEdges(newEdges);
+        }
       }
     } catch (err) {
       console.error("Error fetching tree data:", err);
@@ -527,9 +1100,11 @@ export default function TreeGraph({ treeId }) {
     if (treeId) fetchTreePeople(treeId);
   }, [treeId]);
 
-  // click en nodo -> foco + abrir sidebar
+  // click en nodo -> cambiar focal person + abrir sidebar
   function handleNodeClick(event, node) {
     const id = String(node.id);
+    // Change focal person to the clicked node
+    setFocalPerson(id);
     setFocusedPerson(id);
     setShowSidebar(true);
     setSidebarOpenedFromCreateButton(false);
@@ -788,6 +1363,18 @@ export default function TreeGraph({ treeId }) {
       setShowSidebar(false);
       setFocusedPerson(null);
     }
+
+    // If deleted person was the focal person, set a new focal person
+    if (focalPerson === String(personId)) {
+      const remaining = personasData.filter(
+        (p) => String(p.id) !== String(personId)
+      );
+      if (remaining.length > 0) {
+        setFocalPerson(String(remaining[0].id));
+      } else {
+        setFocalPerson(null);
+      }
+    }
   }
 
   function deletePeopleAndFromTree(treeId, personId) {
@@ -939,6 +1526,8 @@ export default function TreeGraph({ treeId }) {
         relacionesData={relacionesData}
         setNodes={setNodes}
         setEdges={setEdges}
+        focalPerson={focalPerson}
+        nodes={nodes}
       />
 
       <div
@@ -963,42 +1552,72 @@ export default function TreeGraph({ treeId }) {
               leerGedcom(file, (personas, relaciones) => {
                 setPersonasData(personas);
                 setRelacionesData(relaciones);
-                const posiciones = generarPosiciones(personas, relaciones);
 
-                const newNodes = personas.map((p) => {
-                  let borderColor = "#6b7280";
-                  const g = (p.gender || "").toLowerCase();
+                // Set initial focal person to first person
+                if (personas.length > 0) {
+                  const initialFocal = String(personas[0].id);
+                  setFocalPerson(initialFocal);
 
-                  if (g === "male" || g === "hombre") borderColor = "#3b82f6";
-                  else if (g === "female" || g === "mujer")
-                    borderColor = "#ec4899";
+                  // Filter data based on initial focal person
+                  const filtered = filtrarVistaFoco(
+                    initialFocal,
+                    personas,
+                    relaciones
+                  );
 
-                  return {
-                    id: String(p.id),
-                    data: {
-                      label: `${p.nombre} ${p.apellido} ${
-                        p.birth_date ? ` (${p.birth_date})` : ""
-                      }`,
-                    },
-                    position: posiciones[p.id] || { x: 0, y: 0 },
-                    style: {
-                      border: `3px solid ${borderColor}`,
-                      borderRadius: "10px",
-                      padding: "8px",
-                    },
+                  const posiciones = generarPosiciones(
+                    filtered.personas,
+                    filtered.relaciones
+                  );
+
+                  const newNodes = filtered.personas.map((p) => {
+                    let borderColor = "#6b7280";
+                    const g = (p.gender || "").toLowerCase();
+
+                    if (g === "male" || g === "hombre") borderColor = "#3b82f6";
+                    else if (g === "female" || g === "mujer")
+                      borderColor = "#ec4899";
+
+                    // Highlight focal person
+                    const isFocal = String(p.id) === initialFocal;
+                    const focalStyle = isFocal
+                      ? {
+                          border: `4px solid #fbbf24`,
+                          boxShadow: "0 0 10px rgba(251, 191, 36, 0.5)",
+                        }
+                      : {};
+
+                    return {
+                      id: String(p.id),
+                      data: {
+                        label: `${p.nombre} ${p.apellido} ${
+                          p.birth_date ? ` (${p.birth_date})` : ""
+                        }`,
+                      },
+                      position: posiciones[p.id] || { x: 0, y: 0 },
+                      style: {
+                        border: `3px solid ${borderColor}`,
+                        borderRadius: "10px",
+                        padding: "8px",
+                        ...focalStyle,
+                      },
+                    };
+                  });
+
+                  const colorMap = {
+                    "padre-hijo": "blue",
+                    "madre-hijo": "red",
                   };
-                });
-
-                const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
-                const newEdges = relaciones.map((r, index) => ({
-                  id: `e${index}`,
-                  source: r.persona1Id,
-                  target: r.persona2Id,
-                  style: { stroke: colorMap[r.tipo] || "black" },
-                  type: "straight",
-                }));
-                setNodes(newNodes);
-                setEdges(newEdges);
+                  const newEdges = filtered.relaciones.map((r, index) => ({
+                    id: `e${index}`,
+                    source: r.persona1Id,
+                    target: r.persona2Id,
+                    style: { stroke: colorMap[r.tipo] || "black" },
+                    type: "straight",
+                  }));
+                  setNodes(newNodes);
+                  setEdges(newEdges);
+                }
               });
             }}
           />
@@ -1016,7 +1635,7 @@ export default function TreeGraph({ treeId }) {
             onNodesChange={(changes) =>
               setNodes((nds) => applyNodeChanges(changes, nds))
             }
-            fitView
+            fitView={false}
             nodesDraggable={true}
             nodesConnectable={false}
             elementsSelectable={true}
