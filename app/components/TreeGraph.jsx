@@ -23,6 +23,8 @@ import {
   Background,
   applyNodeChanges,
   useReactFlow,
+  Handle,
+  Position,
 } from "@xyflow/react";
 
 import { leerGedcom } from "../utils/gedcom";
@@ -39,6 +41,89 @@ import { addRelationship } from "../services/add-relationships";
 import { deleteRelationship } from "../services/delete-relationship";
 import { deletePeopleFromTree, deletePeople } from "../services/delete-people";
 import CreateRelationshipForm from "../components/FormCreateRelationship";
+
+// --- Custom Node Component ---
+function PersonNode({ data, selected, id }) {
+  const isFocal = data.isFocal || false;
+  const gender = data.gender || "unknown";
+
+  // Determine colors based on gender
+  let borderColor = "#9ca3af"; // gray default
+
+  if (gender === "male" || gender === "hombre") {
+    borderColor = "#3b82f6"; // blue
+  } else if (gender === "female" || gender === "mujer") {
+    borderColor = "#ec4899"; // pink
+  }
+
+  return (
+    <div
+      className={`person-node ${isFocal ? "focal-node" : ""} ${
+        selected ? "selected-node" : ""
+      }`}
+      style={{
+        background: `linear-gradient(135deg, ${
+          gender === "male" || gender === "hombre"
+            ? "rgba(59, 130, 246, 0.1)"
+            : gender === "female" || gender === "mujer"
+            ? "rgba(236, 72, 153, 0.1)"
+            : "rgba(156, 163, 175, 0.1)"
+        }, ${
+          gender === "male" || gender === "hombre"
+            ? "rgba(59, 130, 246, 0.05)"
+            : gender === "female" || gender === "mujer"
+            ? "rgba(236, 72, 153, 0.05)"
+            : "rgba(156, 163, 175, 0.05)"
+        })`,
+        border: isFocal ? `3px solid #fbbf24` : `2px solid ${borderColor}`,
+        borderRadius: "12px",
+        padding: "12px 16px",
+        minWidth: "140px",
+        boxShadow: isFocal
+          ? "0 0 24px rgba(251, 191, 36, 0.5), 0 4px 16px rgba(0, 0, 0, 0.1)"
+          : selected
+          ? "0 4px 12px rgba(0, 0, 0, 0.15)"
+          : "0 2px 8px rgba(0, 0, 0, 0.1)",
+        transition: "all 0.2s ease",
+        cursor: "pointer",
+        position: "relative",
+        backdropFilter: "blur(10px)",
+      }}
+    >
+      <Handle type="target" position={Position.Top} style={{ opacity: 0 }} />
+      <div
+        style={{
+          fontWeight: isFocal ? "600" : "500",
+          fontSize: isFocal ? "15px" : "14px",
+          color: "#1f2937",
+          textAlign: "center",
+          lineHeight: "1.4",
+          wordBreak: "break-word",
+        }}
+      >
+        {data.label}
+      </div>
+      {data.birthDate && (
+        <div
+          style={{
+            fontSize: "11px",
+            color: "#6b7280",
+            textAlign: "center",
+            marginTop: "4px",
+            fontStyle: "italic",
+          }}
+        >
+          {data.birthDate}
+        </div>
+      )}
+      <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
+    </div>
+  );
+}
+
+const nodeTypes = {
+  personNode: PersonNode,
+};
 
 // --- helpers ---
 function generarPosiciones(personas, relaciones) {
@@ -177,6 +262,59 @@ function generarPosiciones(personas, relaciones) {
     });
   }
 
+  // --- Asegurar que todos los hermanos tengan el mismo nivel ---
+  // Los hermanos comparten los mismos padres, por lo que deben estar en el mismo nivel
+  // Agrupar por conjunto de padres para identificar hermanos
+  const siblingGroups = new Map(); // Map<parentKey, Set<childIds>>
+
+  ids.forEach((id) => {
+    const parents = (parentsOf[id] || []).slice().sort();
+    if (parents.length > 0) {
+      const parentKey = parents.join("|");
+      if (!siblingGroups.has(parentKey)) {
+        siblingGroups.set(parentKey, new Set());
+      }
+      siblingGroups.get(parentKey).add(id);
+    }
+  });
+
+  // Para cada grupo de hermanos, asegurar que todos tengan el mismo nivel
+  siblingGroups.forEach((siblingSet) => {
+    if (siblingSet.size > 1) {
+      const siblings = Array.from(siblingSet);
+      const siblingLevels = siblings
+        .map((s) => niveles[s])
+        .filter((v) => v !== undefined);
+
+      if (siblingLevels.length > 0) {
+        // Usar el nivel mínimo de todos los hermanos para asegurar consistencia
+        // Esto asegura que los hermanos estén en el mismo nivel vertical
+        const commonLevel = Math.min(...siblingLevels);
+        siblings.forEach((siblingId) => {
+          niveles[siblingId] = commonLevel;
+        });
+      }
+    }
+  });
+
+  // --- Detectar parejas (padres que comparten hijos) ---
+  const couples = new Map(); // Map<parent1, parent2> para parejas
+  const coupleGroups = new Set(); // Set de grupos de parejas (para tracking)
+
+  // Para cada persona, si tiene 2 padres, esos padres son una pareja
+  ids.forEach((childId) => {
+    const parents = parentsOf[childId] || [];
+    if (parents.length === 2) {
+      const [p1, p2] = parents.sort();
+      const coupleKey = `${p1}|${p2}`;
+      if (!coupleGroups.has(coupleKey)) {
+        coupleGroups.add(coupleKey);
+        couples.set(p1, p2);
+        couples.set(p2, p1);
+      }
+    }
+  });
+
   // --- Agrupar por nivel ---
   const grupos = {};
   ids.forEach((id) => {
@@ -237,18 +375,86 @@ function generarPosiciones(personas, relaciones) {
 
   // --- Asignar posiciones x,y por nivel y orden dentro del nivel ---
   const xSpacing = 220;
+  const coupleSpacing = 220; // Espacio entre parejas (horizontal) - suficiente para evitar overlap
   const ySpacing = 220;
   const posiciones = {};
 
   Object.keys(grupos).forEach((lvKey) => {
     const lv = parseInt(lvKey, 10);
     const nodes = grupos[lv];
-    const count = nodes.length;
-    const totalWidth = (count - 1) * xSpacing;
-    const startX = -totalWidth / 2;
-    nodes.forEach((id, i) => {
+
+    // Reorganizar nodos para agrupar parejas juntas, preservando el orden relativo
+    // Estrategia: empezar con el orden original y mover miembros de parejas para que estén juntos
+    const orderedNodes = [...nodes]; // Copiar el array ordenado original
+    const processedCouples = new Set();
+
+    // Para cada pareja, mover el segundo miembro para que esté justo después del primero
+    nodes.forEach((id, index) => {
+      if (processedCouples.has(id)) return;
+
+      if (couples.has(id)) {
+        const partner = couples.get(id);
+        const partnerIndex = orderedNodes.indexOf(partner);
+
+        if (partnerIndex !== -1 && partnerIndex !== index + 1) {
+          // La pareja no está junta, moverla
+          const currentIndex = orderedNodes.indexOf(id);
+          const partnerCurrentIndex = orderedNodes.indexOf(partner);
+
+          // Remover el partner de su posición actual
+          orderedNodes.splice(partnerCurrentIndex, 1);
+
+          // Insertar el partner justo después del primer miembro
+          const insertIndex =
+            currentIndex < partnerCurrentIndex
+              ? currentIndex + 1
+              : currentIndex + 1;
+          orderedNodes.splice(insertIndex, 0, partner);
+
+          processedCouples.add(id);
+          processedCouples.add(partner);
+        } else if (partnerIndex === index + 1) {
+          // Ya están juntos
+          processedCouples.add(id);
+          processedCouples.add(partner);
+        }
+      }
+    });
+
+    // Calcular posiciones considerando parejas
+    let currentX = 0;
+    const positionsForLevel = {};
+    let i = 0;
+
+    while (i < orderedNodes.length) {
+      const id = orderedNodes[i];
+      const nextId = orderedNodes[i + 1];
+
+      // Verificar si el siguiente nodo es la pareja de este
+      const isCouple = couples.has(id) && couples.get(id) === nextId;
+
+      if (isCouple && nextId) {
+        // Es una pareja: posicionar ambos horizontalmente juntos
+        positionsForLevel[id] = currentX;
+        positionsForLevel[nextId] = currentX + coupleSpacing;
+        currentX += coupleSpacing + xSpacing; // Espacio entre pareja + espacio después
+        i += 2; // Saltar ambos nodos
+      } else {
+        // No es pareja o no tiene pareja en este nivel
+        positionsForLevel[id] = currentX;
+        currentX += xSpacing;
+        i += 1;
+      }
+    }
+
+    // Centrar el grupo
+    const maxX = Math.max(...Object.values(positionsForLevel), 0);
+    const minX = Math.min(...Object.values(positionsForLevel), 0);
+    const offsetX = -(minX + maxX) / 2;
+
+    orderedNodes.forEach((id) => {
       posiciones[id] = {
-        x: Math.round(startX + i * xSpacing),
+        x: Math.round(positionsForLevel[id] + offsetX),
         y: lv * ySpacing,
       };
     });
@@ -703,31 +909,44 @@ function AutoRelayout({
           }
         : {};
 
+      const fullName = `${p.first_name ?? p.firstName ?? p.nombre ?? ""} ${
+        p.last_name ?? p.lastName ?? p.apellido ?? ""
+      }`.trim();
+      const birthDate = p.birth_date ? p.birth_date : null;
+
       return {
         id: String(p.id),
+        type: "personNode",
         data: {
-          label: `${p.first_name ?? p.firstName ?? p.nombre ?? ""} ${
-            p.last_name ?? p.lastName ?? p.apellido ?? ""
-          }${p.birth_date ? ` (${p.birth_date})` : ""}`.trim(),
+          label: fullName,
+          birthDate: birthDate,
+          gender: p.gender?.toLowerCase() || "unknown",
+          isFocal: isFocal,
         },
         position: posiciones[String(p.id)] ?? { x: 0, y: 0 },
-        style: {
-          border: `3px solid ${borderColor}`,
-          borderRadius: "10px",
-          padding: "8px",
-          ...focalStyle,
-        },
       };
     });
 
-    const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
-    const nextEdges = filtered.relaciones.map((r, index) => ({
-      id: `e${index}`,
-      source: String(r.persona1Id),
-      target: String(r.persona2Id),
-      type: "straight",
-      style: { stroke: colorMap[r.tipo] ?? "black" },
-    }));
+    // Use neutral grey color for all edges
+    const edgeColor = "#6b7280"; // neutral slate-500
+    const nextEdges = filtered.relaciones.map((r, index) => {
+      return {
+        id: `e${index}`,
+        source: String(r.persona1Id),
+        target: String(r.persona2Id),
+        type: "smoothstep",
+        animated: false,
+        style: {
+          stroke: edgeColor,
+          strokeWidth: 2.5,
+          opacity: 0.8,
+        },
+        markerEnd: {
+          type: "arrowclosed",
+          color: edgeColor,
+        },
+      };
+    });
 
     setNodes(nextNodes);
     setEdges(nextEdges);
@@ -875,38 +1094,49 @@ function AutoRelayout({
       // Also preserve other node properties if they exist
       const existingNode = currentNodes?.find((n) => String(n.id) === id);
 
+      const fullName = `${p.first_name ?? p.firstName ?? p.nombre ?? ""} ${
+        p.last_name ?? p.lastName ?? p.apellido ?? ""
+      }`.trim();
+      const birthDate = p.birth_date ? p.birth_date : null;
+
       return {
         id,
+        type: "personNode",
         data: {
-          label: `${p.first_name ?? p.firstName ?? p.nombre ?? ""} ${
-            p.last_name ?? p.lastName ?? p.apellido ?? ""
-          }${p.birth_date ? ` (${p.birth_date})` : ""}`.trim(),
+          label: fullName,
+          birthDate: birthDate,
+          gender: p.gender?.toLowerCase() || "unknown",
+          isFocal: isFocal,
         },
         position, // Use calculated position to respect relationships
-        style: {
-          border: `3px solid ${borderColor}`,
-          borderRadius: "10px",
-          padding: "8px",
-          ...focalStyle,
-        },
-        // Preserve other properties like type, draggable, etc.
+        // Preserve other properties like draggable, etc.
         ...(existingNode && {
-          type: existingNode.type,
           draggable: existingNode.draggable,
           selectable: existingNode.selectable,
         }),
       };
     });
 
-    // Filter edges
-    const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
-    const nextEdges = filtered.relaciones.map((r, index) => ({
-      id: `e${index}`,
-      source: String(r.persona1Id),
-      target: String(r.persona2Id),
-      type: "straight",
-      style: { stroke: colorMap[r.tipo] ?? "black" },
-    }));
+    // Filter edges - use neutral grey color for all edges
+    const edgeColor = "#6b7280"; // neutral slate-500
+    const nextEdges = filtered.relaciones.map((r, index) => {
+      return {
+        id: `e${index}`,
+        source: String(r.persona1Id),
+        target: String(r.persona2Id),
+        type: "smoothstep",
+        animated: false,
+        style: {
+          stroke: edgeColor,
+          strokeWidth: 2.5,
+          opacity: 0.8,
+        },
+        markerEnd: {
+          type: "arrowclosed",
+          color: edgeColor,
+        },
+      };
+    });
 
     setNodes(nextNodes);
     setEdges(nextEdges);
@@ -1058,34 +1288,45 @@ export default function TreeGraph({ treeId }) {
                 }
               : {};
 
+            const fullName = `${p.first_name} ${p.last_name}`.trim();
+            const birthDate = p.birth_date ? p.birth_date : null;
+
             return {
               id: String(p.id),
+              type: "personNode",
               data: {
-                label: `${p.first_name} ${p.last_name} ${
-                  p.birth_date ? ` (${p.birth_date})` : ""
-                }`,
+                label: fullName,
+                birthDate: birthDate,
+                gender: p.gender?.toLowerCase() || "unknown",
+                isFocal: isFocal,
               },
               position: posiciones[p.id] || {
                 x: Math.random() * 600,
                 y: Math.random() * 400,
               },
-              style: {
-                border: `3px solid ${borderColor}`,
-                borderRadius: "10px",
-                padding: "8px",
-                ...focalStyle,
-              },
             };
           });
 
-          const colorMap = { "padre-hijo": "blue", "madre-hijo": "red" };
-          const newEdges = filtered.relaciones.map((r, index) => ({
-            id: `e${index}`,
-            source: String(r.persona1Id),
-            target: String(r.persona2Id),
-            style: { stroke: colorMap[r.tipo] || "black" },
-            type: "straight",
-          }));
+          // Use neutral grey color for all edges
+          const edgeColor = "#6b7280"; // neutral slate-500
+          const newEdges = filtered.relaciones.map((r, index) => {
+            return {
+              id: `e${index}`,
+              source: String(r.persona1Id),
+              target: String(r.persona2Id),
+              type: "smoothstep",
+              animated: false,
+              style: {
+                stroke: edgeColor,
+                strokeWidth: 2.5,
+                opacity: 0.8,
+              },
+              markerEnd: {
+                type: "arrowclosed",
+                color: edgeColor,
+              },
+            };
+          });
 
           setNodes(newNodes);
           setEdges(newEdges);
@@ -1202,8 +1443,17 @@ export default function TreeGraph({ treeId }) {
         id: `e${relacionesData.length}`,
         source: persona1Id,
         target: persona2Id,
-        style: { stroke: "blue" },
-        type: "straight",
+        type: "smoothstep",
+        animated: false,
+        style: {
+          stroke: "#6b7280",
+          strokeWidth: 2.5,
+          opacity: 0.8,
+        },
+        markerEnd: {
+          type: "arrowclosed",
+          color: "#6b7280",
+        },
       },
     ]);
   }
@@ -1269,14 +1519,24 @@ export default function TreeGraph({ treeId }) {
           persona2Id: tipo === "hijo" ? personaCreada.id : basePersonId,
         };
         setRelacionesData((prev) => [...prev, newRel]);
+        const edgeColor = "#6b7280"; // neutral grey for all edges
         setEdges((prev) => [
           ...prev,
           {
             id: `e${relacionesData.length}`,
             source: tipo === "hijo" ? basePersonId : personaCreada.id,
             target: tipo === "hijo" ? personaCreada.id : basePersonId,
-            style: { stroke: "blue" },
-            type: "straight",
+            type: "smoothstep",
+            animated: false,
+            style: {
+              stroke: edgeColor,
+              strokeWidth: 2.5,
+              opacity: 0.8,
+            },
+            markerEnd: {
+              type: "arrowclosed",
+              color: edgeColor,
+            },
           },
         ]);
       }
@@ -1300,14 +1560,22 @@ export default function TreeGraph({ treeId }) {
       };
 
       setPersonasData((prev) => [...prev, nuevaPersona]);
+      const fullName =
+        `${nuevaPersona.first_name} ${nuevaPersona.last_name}`.trim();
+      const birthDate = nuevaPersona.birth_date
+        ? nuevaPersona.birth_date
+        : null;
+
       setNodes((prev) => [
         ...prev,
         {
           id: String(personaCreada.id),
+          type: "personNode",
           data: {
-            label: `${nuevaPersona.first_name} ${nuevaPersona.last_name} ${
-              nuevaPersona.birth_date ? ` (${nuevaPersona.birth_date})` : ""
-            }`,
+            label: fullName,
+            birthDate: birthDate,
+            gender: nuevaPersona.gender?.toLowerCase() || "unknown",
+            isFocal: false,
           },
           position: { x: 0, y: 0 },
         },
@@ -1468,19 +1736,25 @@ export default function TreeGraph({ treeId }) {
         );
 
         // actualizar nodo label
+        const fullName =
+          `${personToUse.first_name} ${personToUse.last_name}`.trim();
+        const birthDate = personToUse.birth_date
+          ? personToUse.birth_date
+          : null;
+
         setNodes((prev) =>
           prev.map((n) =>
             String(n.id) === String(focusedPerson)
               ? {
                   ...n,
                   data: {
-                    label: `${personToUse.first_name} ${
-                      personToUse.last_name
-                    } ${
-                      personToUse.birth_date
-                        ? ` (${personToUse.birth_date})`
-                        : ""
-                    }`,
+                    ...n.data,
+                    label: fullName,
+                    birthDate: birthDate,
+                    gender:
+                      personToUse.gender?.toLowerCase() ||
+                      n.data?.gender ||
+                      "unknown",
                   },
                 }
               : n
@@ -1587,34 +1861,42 @@ export default function TreeGraph({ treeId }) {
                         }
                       : {};
 
+                    const fullName = `${p.nombre} ${p.apellido}`.trim();
+                    const birthDate = p.birth_date ? p.birth_date : null;
+
                     return {
                       id: String(p.id),
+                      type: "personNode",
                       data: {
-                        label: `${p.nombre} ${p.apellido} ${
-                          p.birth_date ? ` (${p.birth_date})` : ""
-                        }`,
+                        label: fullName,
+                        birthDate: birthDate,
+                        gender: g || "unknown",
+                        isFocal: isFocal,
                       },
                       position: posiciones[p.id] || { x: 0, y: 0 },
-                      style: {
-                        border: `3px solid ${borderColor}`,
-                        borderRadius: "10px",
-                        padding: "8px",
-                        ...focalStyle,
-                      },
                     };
                   });
 
-                  const colorMap = {
-                    "padre-hijo": "blue",
-                    "madre-hijo": "red",
-                  };
-                  const newEdges = filtered.relaciones.map((r, index) => ({
-                    id: `e${index}`,
-                    source: r.persona1Id,
-                    target: r.persona2Id,
-                    style: { stroke: colorMap[r.tipo] || "black" },
-                    type: "straight",
-                  }));
+                  // Use neutral grey color for all edges
+                  const edgeColor = "#6b7280"; // neutral slate-500
+                  const newEdges = filtered.relaciones.map((r, index) => {
+                    return {
+                      id: `e${index}`,
+                      source: String(r.persona1Id),
+                      target: String(r.persona2Id),
+                      type: "smoothstep",
+                      animated: false,
+                      style: {
+                        stroke: edgeColor,
+                        strokeWidth: 2.5,
+                        opacity: 0.8,
+                      },
+                      markerEnd: {
+                        type: "arrowclosed",
+                        color: edgeColor,
+                      },
+                    };
+                  });
                   setNodes(newNodes);
                   setEdges(newEdges);
                 }
@@ -1631,6 +1913,7 @@ export default function TreeGraph({ treeId }) {
           <ReactFlow
             nodes={nodes}
             edges={edges}
+            nodeTypes={nodeTypes}
             onNodeClick={handleNodeClick}
             onNodesChange={(changes) =>
               setNodes((nds) => applyNodeChanges(changes, nds))
@@ -1639,16 +1922,49 @@ export default function TreeGraph({ treeId }) {
             nodesDraggable={true}
             nodesConnectable={false}
             elementsSelectable={true}
-            style={{ width: "100%", height: "100%" }} // ReactFlow ocupa toda la pantalla
+            style={{ width: "100%", height: "100%" }}
+            defaultEdgeOptions={{
+              type: "smoothstep",
+              animated: false,
+            }}
           >
-            {/* Controls arriba */}
+            {/* Custom Background */}
+            <Background
+              variant="dots"
+              gap={20}
+              size={1.5}
+              color="#d1d5db"
+              style={{ backgroundColor: "#e5e7eb" }}
+            />
+
+            {/* Controls */}
             <Controls
               style={{
                 top: 10,
                 right: 10,
                 left: "auto",
                 bottom: "auto",
+                background: "white",
+                border: "1px solid #e5e7eb",
+                borderRadius: "8px",
+                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
               }}
+            />
+
+            {/* MiniMap */}
+            <MiniMap
+              style={{
+                backgroundColor: "#f9fafb",
+                border: "1px solid #e5e7eb",
+              }}
+              nodeColor={(node) => {
+                if (node.data?.isFocal) return "#fbbf24";
+                const gender = node.data?.gender || "unknown";
+                if (gender === "male" || gender === "hombre") return "#3b82f6";
+                if (gender === "female" || gender === "mujer") return "#ec4899";
+                return "#9ca3af";
+              }}
+              maskColor="rgba(0, 0, 0, 0.1)"
             />
           </ReactFlow>
 

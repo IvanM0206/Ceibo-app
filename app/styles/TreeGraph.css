@@ -4,13 +4,84 @@ body, html, #root {
   width: 100%;
   margin: 0;
   padding: 0;
-  font-family: Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
   overflow: hidden; /* así no aparecen scrolls feos */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .reactflow-wrapper {
   height: 100vh; /* ocupa toda la pantalla */
   width: 100vw;
+  background: #e5e7eb; /* slightly grey background */
+}
+
+/* Custom Person Node Styles */
+.person-node {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+.person-node:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15) !important;
+}
+
+.focal-node {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.5), 0 4px 16px rgba(0, 0, 0, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(251, 191, 36, 0.7), 0 6px 20px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.selected-node {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+/* ReactFlow Edge Styles */
+.react-flow__edge {
+  transition: opacity 0.2s ease;
+}
+
+.react-flow__edge:hover {
+  opacity: 1 !important;
+  stroke-width: 3 !important;
+}
+
+.react-flow__edge-path {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+}
+
+/* ReactFlow Controls Styling */
+.react-flow__controls-button {
+  background: white;
+  border: 1px solid #e5e7eb;
+  color: #374151;
+  transition: all 0.2s ease;
+}
+
+.react-flow__controls-button:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+  color: #111827;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+/* ReactFlow Background */
+.react-flow__background {
+  opacity: 0.4;
 }
 
 /* botones */
