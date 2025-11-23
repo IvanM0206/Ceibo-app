@@ -4,12 +4,6 @@ import { createClient } from "@supabase/supabase-js";
 
 // GET /api/trees → Obtener todos los árboles
 
-// Cliente normal (sin token), igual que en tu backend original
-const supabase = createClient(
-  process.env.DB_URL,
-  process.env.DB_ANNON_KEY
-);
-
 export async function GET(req) {
   try {
     // 1. Obtener token del header
