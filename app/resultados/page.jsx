@@ -1,18 +1,10 @@
-"use client";
+import { Suspense } from "react";
+import ClientResults from "./ClientResults";
 
-import { useSearchParams } from "next/navigation";
-import ResultadosGenealogicos from "../components/ResultadosGenealogicos";
-
-export const dynamic = "force-dynamic";
-
-export default function ResultadosScrapping() {
-  const searchParams = useSearchParams();
-  const data = searchParams.get("data");
-  const resultados = data ? JSON.parse(data) : [];
-
+export default function Page() {
   return (
-    <div>
-      <ResultadosGenealogicos datos={resultados} />
-    </div>
+    <Suspense>
+      <ClientResults />
+    </Suspense>
   );
 }
