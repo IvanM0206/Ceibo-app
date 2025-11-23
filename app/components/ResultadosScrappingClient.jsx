@@ -7,5 +7,9 @@ export default function ResultadosScrappingClient() {
   const searchParams = useSearchParams();
   const resultados = JSON.parse(searchParams.get("data") || "[]");
 
-  return <ResultadosGenealogicos datos={resultados} />;
+  return (
+    <div>
+      <ResultadosGenealogicos datos={resultados} />
+    </div>
+  );
 }

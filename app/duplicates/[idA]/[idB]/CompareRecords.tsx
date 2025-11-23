@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Person } from "../../../types/person";
 import { fetchPerson } from "@/app/services/get-person-by-id";
+import { mergePeople } from "@/app/services/merge-people";
 
 export type GenericRecord = {
   [key: string]: any;
@@ -87,6 +88,15 @@ const idB =
     };
   }, [idA, idB]);
 
+  async function unification() {
+    mergePeople(recordA!.id, recordB!.id, selectedValues).then((data) => {
+      router.back();
+    }
+    ).catch((err) => {
+      console.error("Error unifying people:", err);
+    })
+  }
+
   return (
     <div className="w-full p-6 border rounded-2xl bg-white space-y-6 shadow-sm">
       <h2 className="text-3xl font-bold text-black">Comparar registros</h2>
@@ -140,7 +150,7 @@ const idB =
               {/* Resultado final */}
               <div className="p-3 border rounded-xl bg-white text-black">
                 <strong>Final:</strong>{" "}
-                {selected || <span className="text-gray-400">— vacío —</span>}
+                {String(selected) || <span className="text-gray-400">— vacío —</span>}
               </div>
             </div>
           </div>
@@ -160,7 +170,7 @@ const idB =
         <button
           type="button"
           className="px-6 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition"
-          onClick={() => {}}
+          onClick={unification}
         >
           Terminar
         </button>

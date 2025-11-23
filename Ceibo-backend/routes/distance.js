@@ -231,7 +231,7 @@ export function compareAllPairs(people, fields, topN = 10, threshold = 0.6) {
   return results.sort((a, b) => b.score - a.score).slice(0, topN);
 }
 
-router.get("/", async (req, res) => {
+/*router.get("/", async (req, res) => {
   const { data, error } = await supabase.from("people").select("*");
   if (error) return res.status(500).json({ error: error.message });
 
@@ -250,6 +250,26 @@ router.get("/", async (req, res) => {
     0.6
   );
   res.json(topResults);
+});*/
+
+router.get("/", async (req, res) => {
+  const { data, error } = await supabase.from("distances").select("*").limit(10);
+  if(error) return res.status(500).json({error: error.message});
+});
+
+router.delete("/", async (req, res) => {
+
+  const comparationToDeleteId = req.body.comparationId;
+
+  const { data, error } = await supabase
+    .from("distances")
+    .delete()
+    .eq("id", comparationToDeleteId)
+    .select();
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data);
+
 });
 
 export default router;

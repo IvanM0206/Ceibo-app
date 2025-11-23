@@ -73,10 +73,6 @@ function formatFieldResult(field: string, detail: any, score: number) {
     c.personB.first_name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleUnificar = (id: number) => {
-    console.log(`Unificar registros de comparación ${id}`);
-  };
-
   const handleCancelar = (id: number) => {
     console.log(`Cancelar comparación ${id}`);
     // Aquí podrías actualizar estado o notificar al backend
