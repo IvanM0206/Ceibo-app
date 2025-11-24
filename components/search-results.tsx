@@ -1,21 +1,51 @@
-"use client"
+"use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { User, Calendar, TreePine, Eye, Search } from "lucide-react"
-import Link from "next/link"
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { User, Calendar, TreePine, Eye, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { getTreeOfPerson } from "@/app/services/get-trees";
 
 interface SearchResultsProps {
-  filters: any
-  hasSearched: boolean
-  results: any[] // 👈 acá recibís los resultados reales desde afuera
+  filters: any;
+  hasSearched: boolean;
+  results: any[]; // 👈 acá recibís los resultados reales desde afuera
 }
 
-export function SearchResults({ filters, hasSearched, results }: SearchResultsProps) {
+export function SearchResults({
+  filters,
+  hasSearched,
+  results,
+}: SearchResultsProps) {
   // ✅ Si ya buscó, usamos los resultados reales; si no, no mostramos nada
-  const filteredResults = hasSearched ? results : []
+  const filteredResults = hasSearched ? results : [];
+  const router = useRouter();
+  const [loadingPersonId, setLoadingPersonId] = useState<string | null>(null);
+
+  const handleViewTree = async (personId: string) => {
+    setLoadingPersonId(personId);
+    try {
+      const treeData = await getTreeOfPerson(personId);
+      if (treeData && treeData.tree_id) {
+        router.push(`/trees/${treeData.tree_id}`);
+      } else {
+        console.error("No tree found for person:", personId);
+        setLoadingPersonId(null);
+      }
+    } catch (error) {
+      console.error(`Error fetching tree for person ${personId}:`, error);
+      setLoadingPersonId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -26,24 +56,12 @@ export function SearchResults({ filters, hasSearched, results }: SearchResultsPr
             <div>
               <CardTitle className="flex items-center gap-2">
                 <User className="h-5 w-5" />
-                Search Results
+                Resultados de Búsqueda
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-1">
-                Found {filteredResults.length} people matching your criteria
+                Se encontraron {filteredResults.length} personas que coinciden
+                con tus criterios
               </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Select defaultValue="relevance">
-                <SelectTrigger className="w-40">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="relevance">Sort by Relevance</SelectItem>
-                  <SelectItem value="name">Sort by Name</SelectItem>
-                  <SelectItem value="birth-date">Sort by Birth Date</SelectItem>
-                  <SelectItem value="tree">Sort by Tree</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
           </div>
         </CardHeader>
@@ -54,11 +72,23 @@ export function SearchResults({ filters, hasSearched, results }: SearchResultsPr
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-medium text-foreground">Active filters:</span>
-              {filters.firstName && <Badge variant="secondary">First name: {filters.firstName}</Badge>}
-              {filters.lastName && <Badge variant="secondary">Last name: {filters.lastName}</Badge>}
-              {filters.birthPlace && <Badge variant="secondary">Birth place: {filters.birthPlace}</Badge>}
-              {filters.gender && <Badge variant="secondary">Gender: {filters.gender}</Badge>}
+              <span className="text-sm font-medium text-foreground">
+                Filtros activos:
+              </span>
+              {filters.firstName && (
+                <Badge variant="secondary">Nombre: {filters.firstName}</Badge>
+              )}
+              {filters.lastName && (
+                <Badge variant="secondary">Apellido: {filters.lastName}</Badge>
+              )}
+              {filters.birthPlace && (
+                <Badge variant="secondary">
+                  Lugar de nacimiento: {filters.birthPlace}
+                </Badge>
+              )}
+              {filters.gender && (
+                <Badge variant="secondary">Género: {filters.gender}</Badge>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -79,14 +109,20 @@ export function SearchResults({ filters, hasSearched, results }: SearchResultsPr
                       <h3 className="text-lg font-semibold text-foreground">
                         {person.first_name} {person.last_name}
                       </h3>
-                      <Badge variant={person.is_living ? "default" : "secondary"}>
-                        {person.isLiving ? "Living" : "Deceased"}
+                      <Badge
+                        variant={person.is_living ? "default" : "secondary"}
+                      >
+                        {person.isLiving ? "Vivo" : "Fallecido"}
                       </Badge>
-                      {person.gender && <Badge variant="outline">{person.gender}</Badge>}
+                      {person.gender && (
+                        <Badge variant="outline">{person.gender}</Badge>
+                      )}
                       {person.matchScore && (
                         <div className="flex items-center gap-1">
                           <div className="w-2 h-2 bg-primary rounded-full"></div>
-                          <span className="text-xs text-muted-foreground">{person.matchScore}% match</span>
+                          <span className="text-xs text-muted-foreground">
+                            {person.matchScore}% coincidencia
+                          </span>
                         </div>
                       )}
                     </div>
@@ -95,53 +131,66 @@ export function SearchResults({ filters, hasSearched, results }: SearchResultsPr
                       {person.birth_date && (
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <Calendar className="h-4 w-4" />
-                          <span>Born: {new Date(person.birth_date).toLocaleDateString()}</span>
-                          {person.birth_place && <span>in {person.birth_place}</span>}
+                          <span>
+                            Nacido:{" "}
+                            {new Date(person.birth_date).toLocaleDateString()}
+                          </span>
+                          {person.birth_place && (
+                            <span>en {person.birth_place}</span>
+                          )}
                         </div>
                       )}
                       {person.death_date && (
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <Calendar className="h-4 w-4" />
-                          <span>Died: {new Date(person.death_date).toLocaleDateString()}</span>
-                          {person.death_place && <span>in {person.death_place}</span>}
+                          <span>
+                            Fallecido:{" "}
+                            {new Date(person.death_date).toLocaleDateString()}
+                          </span>
+                          {person.death_place && (
+                            <span>en {person.death_place}</span>
+                          )}
                         </div>
                       )}
                       {person.treeName && (
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <TreePine className="h-4 w-4" />
-                          <span>From: {person.treeName}</span>
+                          <span>De: {person.treeName}</span>
                         </div>
                       )}
                     </div>
 
                     {person.matchReasons && person.matchReasons.length > 0 && (
                       <div className="flex items-center gap-2 mb-3">
-                        <span className="text-xs text-muted-foreground">Match reasons:</span>
-                        {person.matchReasons.map((reason: string, index: number) => (
-                          <Badge key={index} variant="outline" className="text-xs">
-                            {reason}
-                          </Badge>
-                        ))}
+                        <span className="text-xs text-muted-foreground">
+                          Razones de coincidencia:
+                        </span>
+                        {person.matchReasons.map(
+                          (reason: string, index: number) => (
+                            <Badge
+                              key={index}
+                              variant="outline"
+                              className="text-xs"
+                            >
+                              {reason}
+                            </Badge>
+                          )
+                        )}
                       </div>
                     )}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" asChild>
-                    <Link href={`/people/${person.id}`}>
-                      <Eye className="h-3 w-3 mr-1" />
-                      View
-                    </Link>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleViewTree(person.id)}
+                    disabled={loadingPersonId === person.id}
+                  >
+                    <Eye className="h-3 w-3 mr-1" />
+                    {loadingPersonId === person.id ? "Cargando..." : "Ver"}
                   </Button>
-                  {person.treeId && (
-                    <Button size="sm" variant="outline" asChild>
-                      <Link href={`/trees/${person.treeId}`}>
-                        <TreePine className="h-3 w-3 mr-1" />
-                        Tree
-                      </Link>
-                    </Button>
-                  )}
                 </div>
               </div>
             </CardContent>
@@ -154,16 +203,18 @@ export function SearchResults({ filters, hasSearched, results }: SearchResultsPr
         <Card className="text-center py-12">
           <CardContent>
             <Search className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <CardTitle className="mb-2">No Results Found</CardTitle>
+            <CardTitle className="mb-2">No se encontraron resultados</CardTitle>
             <p className="text-muted-foreground mb-4">
-              No people match your current search criteria. Try adjusting your filters or broadening your search terms.
+              No hay personas que coincidan con tus criterios de búsqueda
+              actuales. Intenta ajustar tus filtros o ampliar tus términos de
+              búsqueda.
             </p>
             <Button variant="outline" className="bg-transparent">
-              Clear All Filters
+              Limpiar Todos los Filtros
             </Button>
           </CardContent>
         </Card>
       )}
     </div>
-  )
+  );
 }
