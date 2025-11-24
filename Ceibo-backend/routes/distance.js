@@ -199,72 +199,98 @@ export function comparePersonDetailed(p1, p2, fields, threshold = 0.6) {
 // ==========================================================
 // COMPARAR TODOS LOS PARES
 // ==========================================================
-export function compareAllPairs(people, fields, topN = 10, threshold = 0.6) {
+export function compareSpecificPairs(people, fields, pairs, threshold = 0.6) {
   const results = [];
 
-  for (let i = 0; i < people.length; i++) {
-    for (let j = i + 1; j < people.length; j++) {
-      const result = comparePersonDetailed(
-        people[i],
-        people[j],
-        fields,
-        threshold
-      );
+  // Convertimos people en un diccionario para lookup rápido
+  const peopleById = Object.fromEntries(people.map(p => [p.id, p]));
 
-      if (result.score >= threshold) {
-        results.push({
-          id: j,
-          personA: people[i],
-          personB: people[j],
-          score: Number((result.score * 100).toFixed(2)),
-          topMatches: result.topMatches.map((m) => ({
-            field: m.field,
-            score: Number((m.score * 100).toFixed(2)),
-            detail: m.detail,
-          })),
-          full: result.fieldResults,
-        });
-      }
+  for (const pair of pairs) {
+    const personA = peopleById[pair.person_one_id];
+    const personB = peopleById[pair.person_two_id];
+
+    if (!personA || !personB) continue;
+
+    const result = comparePersonDetailed(
+      personA,
+      personB,
+      fields,
+      threshold
+    );
+
+    if (result.score >= threshold) {
+      results.push({
+        personA,
+        personB,
+        score: Number((result.score * 100).toFixed(2)),
+        topMatches: result.topMatches.map((m) => ({
+          field: m.field,
+          score: Number((m.score * 100).toFixed(2)),
+          detail: m.detail,
+        })),
+        full: result.fieldResults,
+      });
     }
   }
 
-  return results.sort((a, b) => b.score - a.score).slice(0, topN);
+  return results.sort((a, b) => b.score - a.score);
 }
 
-/*router.get("/", async (req, res) => {
-  const { data, error } = await supabase.from("people").select("*");
-  if (error) return res.status(500).json({ error: error.message });
-
-  const topResults = compareAllPairs(
-    data,
-    [
-      "first_name",
-      "last_name",
-      "gender",
-      "birth_place",
-      "birth_date",
-      "death_place",
-      "death_date",
-    ],
-    10,
-    0.6
-  );
-  res.json(topResults);
-});*/
-
 router.get("/", async (req, res) => {
-  const { data, error } = await supabase.from("distances").select("*").limit(10);
-  if(error) return res.status(500).json({error: error.message});
+  
+  const { data: data1, error: error1 } = await supabase.from("distances").select("*").limit(20);  
+  if(error1) return res.status(500).json({error: error1.message});
+  if (!data1) return res.status(500).json({ error: "No distances found" });
+
+  else{
+    // Extraer IDs usados en distances
+    const peopleIds = [
+      ...new Set([
+        ...data1.map((d) => d.person_one_id),
+        ...data1.map((d) => d.person_two_id),
+      ]),
+    ];
+
+    const { data, error } = await supabase.from("people").select("*").in("id", peopleIds);
+
+    if (error) return res.status(500).json({ error: error.message });
+
+    const topResults = compareSpecificPairs(
+      data,
+      [
+        "first_name",
+        "last_name",
+        "gender",
+        "birth_place",
+        "birth_date",
+        "death_place",
+        "death_date",
+      ],
+      data1,
+      0.6
+    );
+
+    res.json(topResults);
+  }
 });
+
+/*router.get("/", async (req, res) => {
+  const { data, error } = await supabase.from("distances").select("*").limit(10);  
+  if(error) return res.status(500).json({error: error.message});
+  res.json(data);
+});*/
 
 router.delete("/", async (req, res) => {
 
-  const comparationToDeleteId = req.body.comparationId;
+  const comparationToDeleteId = req.body;
+  const personOneId = comparationToDeleteId.personOneId;
+  const personTwoId = comparationToDeleteId.personTwoId;
 
   const { data, error } = await supabase
     .from("distances")
     .delete()
-    .eq("id", comparationToDeleteId)
+    .eq("person_one_id", personOneId)
+    .eq("person_two_id", personTwoId)
     .select();
 
   if (error) return res.status(500).json({ error: error.message });

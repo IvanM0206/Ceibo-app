@@ -2,7 +2,8 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function deleteComparation(
-    comparationId: string
+    personOneId: string,
+    personTwoId: string
 ) {
 
   const res = await fetch(`${API_URL}/distances`, {
@@ -10,7 +11,7 @@ export async function deleteComparation(
   headers: {
     "Content-Type": "application/json",
   },
-  body: JSON.stringify({ comparationId: comparationId }),
+  body: JSON.stringify({ personOneId: personOneId, personTwoId: personTwoId }),
   });
 
   if (!res.ok) throw new Error("Error al eliminar comparación");

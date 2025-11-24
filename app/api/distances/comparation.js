@@ -1,0 +1,214 @@
+/* ============================================
+   NORMALIZACIÓN
+============================================ */
+export function norm(s) {
+  if (!s) return null;
+  return s.trim().toLowerCase();
+}
+
+/* ============================================
+   LEVENSHTEIN
+============================================ */
+export function levenshtein(a, b) {
+  if (a === b) return 0;
+  const al = a.length,
+    bl = b.length;
+  if (al === 0) return bl;
+  if (bl === 0) return al;
+
+  const prev = new Array(al + 1);
+  const curr = new Array(al + 1);
+
+  for (let i = 0; i <= al; i++) prev[i] = i;
+
+  for (let j = 1; j <= bl; j++) {
+    curr[0] = j;
+    for (let i = 1; i <= al; i++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[i] = Math.min(prev[i] + 1, curr[i - 1] + 1, prev[i - 1] + cost);
+    }
+    for (let i = 0; i <= al; i++) prev[i] = curr[i];
+  }
+  return prev[al];
+}
+
+/* ============================================
+   STRING COMPARATOR
+============================================ */
+export function compareString(a, b) {
+  const na = norm(a);
+  const nb = norm(b);
+  if (!na || !nb)
+    return { score: null, detail: { distance: null, maxLen: null } };
+
+  const dist = levenshtein(na, nb);
+  const maxLen = Math.max(na.length, nb.length);
+  const score = maxLen === 0 ? 1 : 1 - dist / maxLen;
+
+  return {
+    score,
+    detail: { distance: dist, maxLen },
+  };
+}
+
+/* ============================================
+   GENDER COMPARATOR
+============================================ */
+export function compareGender(g1, g2) {
+  if (!g1 || !g2) return { score: null, detail: { same: null } };
+
+  const same = norm(g1) === norm(g2);
+  return { score: same ? 1 : 0, detail: { same } };
+}
+
+/* ============================================
+   BIRTH/DEATH YEAR COMPARATOR
+============================================ */
+export function compareBirthYear(y1, y2, maxDiff = 5) {
+  if (!y1 || !y2) return { score: null, detail: { diffYears: null } };
+
+  const diff = Math.abs(Number(y1) - Number(y2));
+  const score = diff > maxDiff ? 0 : 1 - diff / maxDiff;
+
+  return {
+    score,
+    detail: { diffYears: diff },
+  };
+}
+
+/* ============================================
+   LOCATION COMPARATOR
+============================================ */
+export function compareLocation(a, b) {
+  const na = norm(a);
+  const nb = norm(b);
+  if (!na || !nb) return { score: null, detail: { reason: "missing" } };
+
+  if (na === nb) {
+    return {
+      score: 1,
+      detail: { type: "exact" },
+    };
+  }
+
+  const stringCmp = compareString(na, nb);
+  const score = Number(stringCmp.score.toFixed(2));
+
+  return {
+    score,
+    detail: { stringScore: stringCmp.score },
+  };
+}
+
+/* ============================================
+   MAPA DE COMPARADORES
+============================================ */
+export const fieldComparators = {
+  first_name: compareString,
+  last_name: compareString,
+  middle_name: compareString,
+  father_name: compareString,
+  mother_name: compareString,
+  spouse_name: compareString,
+
+  gender: compareGender,
+
+  birth_date: compareBirthYear,
+  death_date: compareBirthYear,
+
+  birth_place: compareLocation,
+  death_place: compareLocation,
+};
+
+/* ============================================
+   PESOS
+============================================ */
+export const fieldWeights = {
+  first_name: 0.5,
+  last_name: 0.66,
+  middle_name: 0.25,
+  gender: 0.1,
+  birth_date: 1,
+  death_date: 0.8,
+  birth_place: 0.5,
+  death_place: 0.5,
+  father_name: 0.4,
+  mother_name: 0.4,
+  spouse_name: 0.4,
+};
+
+/* ============================================
+   COMPARACIÓN DETALLADA P1 vs P2
+============================================ */
+export function comparePersonDetailed(p1, p2, fields, threshold = 0.6) {
+  const results = [];
+  let weightedSum = 0;
+  let weightTotal = 0;
+
+  for (const f of fields) {
+    const cmp = fieldComparators[f] || compareString;
+    const { score, detail } = cmp(p1[f], p2[f]);
+    const weight = fieldWeights[f] || 0.1;
+
+    const fieldScore = score === null ? null : Number(score.toFixed(2));
+
+    results.push({
+      field: f,
+      score: fieldScore,
+      weight,
+      detail,
+    });
+
+    if (score !== null) {
+      weightedSum += score * weight;
+      weightTotal += weight;
+    }
+  }
+
+  const finalScore = weightTotal === 0 ? 0 : weightedSum / weightTotal;
+
+  const topMatches = results
+    .filter((r) => r.score !== null && r.score >= threshold)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  return {
+    score: Number(finalScore.toFixed(2)),
+    fieldResults: results,
+    topMatches,
+  };
+}
+
+/* ============================================
+   COMPARAR SOLO LOS PARES DEL ARRAY
+============================================ */
+export function compareSpecificPairs(people, fields, pairs, threshold = 0.6) {
+  const results = [];
+
+  const peopleById = Object.fromEntries(people.map((p) => [p.id, p]));
+
+  for (const pair of pairs) {
+    const personA = peopleById[pair.person_one_id];
+    const personB = peopleById[pair.person_two_id];
+
+    if (!personA || !personB) continue;
+
+    const result = comparePersonDetailed(personA, personB, fields, threshold);
+
+    if (result.score >= threshold) {
+      results.push({
+        personA,
+        personB,
+        score: Number((result.score * 100).toFixed(2)),
+        topMatches: result.topMatches.map((m) => ({
+          field: m.field,
+          score: Number((m.score * 100).toFixed(2)),
+          detail: m.detail,
+        })),
+        full: result.fieldResults,
+      });
+    }
+  }
+
+  return results.sort((a, b) => b.score - a.score);
+}

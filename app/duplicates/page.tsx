@@ -9,7 +9,9 @@ import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
 import { getPeopleDistances } from "../services/get-distances-people";
 import { getTreeOfPerson } from "../services/get-trees";
+import { deleteComparation } from "../services/delete-distances";
 import { Person } from "../types/person";
+import Loading from "../components/Loading";
 
 export default function ComparacionRegistros() {
   const [search, setSearch] = useState("");
@@ -73,9 +75,25 @@ function formatFieldResult(field: string, detail: any, score: number) {
     c.personB.first_name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleCancelar = (id: number) => {
-    console.log(`Cancelar comparación ${id}`);
-    // Aquí podrías actualizar estado o notificar al backend
+  const handleCancelar = (personAId: string, personBId: string) => {
+    deleteComparation(personAId, personBId).then(
+      (data) => {
+        setComparaciones((prev) =>
+        prev.filter(
+          (item) =>
+            !(
+              item.personA === data.person_one_id &&
+              item.personB === data.person_two_id
+            )
+        )
+      );
+      }
+    ).catch(
+      (err) => {
+        console.error("El error obtenido fue: ", err);
+        alert("Error eliminando distancias: ");
+      }
+    )
   };
 
   async function handleVerArbol(personId: string) {
@@ -97,12 +115,12 @@ function formatFieldResult(field: string, detail: any, score: number) {
   async function getDistances(){
     getPeopleDistances().then(
       (people) => {
-        console.log(people);
+        console.log("zzzz", people);
         setComparaciones(people);
       }
     ).catch(
       (err) => {
-        console.log("El error obtenido fue: ", err);
+        alert("Error obteniendo distancias.");
       }
     );
   }
@@ -153,7 +171,7 @@ function formatFieldResult(field: string, detail: any, score: number) {
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto p-6 space-y-4">
         {filtradas.length === 0 ? (
-          <p className="text-gray-500">No se encontraron coincidencias.</p>
+          <Loading></Loading>
         ) : (
           filtradas.map((c) => (
             <Card key={c.id} className="hover:shadow-md transition">
@@ -235,9 +253,9 @@ function formatFieldResult(field: string, detail: any, score: number) {
                 <Button
                   variant="outline"
                   className="border-gray-300 text-gray-700 hover:bg-gray-400"
-                  onClick={() => handleCancelar(c.id)}
+                  onClick={() => handleCancelar(c.personA.id, c.personB.id)}
                 >
-                  Cancelar
+                  Rechazar
                 </Button>
                 <Button
                   variant="ghost" className="bg-green-600 hover:bg-green-700 text-white" asChild
