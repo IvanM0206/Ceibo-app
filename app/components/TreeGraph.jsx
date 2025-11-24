@@ -18,7 +18,6 @@ import "@xyflow/react/dist/style.css";
 import {
   ReactFlowProvider,
   ReactFlow,
-  MiniMap,
   Controls,
   Background,
   applyNodeChanges,
@@ -969,8 +968,6 @@ function AutoRelayout({
 
   // Handle focal person changes - recalculate positions to respect relationships
   useEffect(() => {
-    if (!focalPerson) return;
-
     // Check if data actually changed - if so, we need to recalculate positions
     const prevData = prevDataRef.current;
     const dataChanged =
@@ -981,6 +978,12 @@ function AutoRelayout({
     if (dataChanged) {
       prevDataRef.current = { personasData, relacionesData };
       // Use relayout which will recalculate positions
+      relayout();
+      return;
+    }
+
+    // If no focal person, show full tree using relayout
+    if (!focalPerson) {
       relayout();
       return;
     }
@@ -1246,90 +1249,11 @@ export default function TreeGraph({ treeId }) {
         setPersonasData(data.personas);
         setRelacionesData(data.relaciones);
 
-        // Set initial focal person to first person if not set
+        // Start with full tree (no focal person)
+        // The AutoRelayout component will handle initial positioning
         if (data.personas.length > 0) {
-          const initialFocal = String(data.personas[0].id);
-          setFocalPerson(initialFocal);
-
-          // Filter data based on initial focal person
-          const filtered = filtrarVistaFoco(
-            initialFocal,
-            data.personas,
-            data.relaciones
-          );
-
-          // crear nodes y edges
-          const posiciones = generarPosiciones(
-            filtered.personas,
-            filtered.relaciones
-          );
-
-          const newNodes = filtered.personas.map((p) => {
-            let borderColor = "#6b7280"; // gris por defecto
-
-            if (
-              p.gender?.toLowerCase() === "male" ||
-              p.gender?.toLowerCase() === "hombre"
-            ) {
-              borderColor = "#3b82f6"; // azul
-            } else if (
-              p.gender?.toLowerCase() === "female" ||
-              p.gender?.toLowerCase() === "mujer"
-            ) {
-              borderColor = "#ec4899"; // rosa
-            }
-
-            // Highlight focal person
-            const isFocal = String(p.id) === initialFocal;
-            const focalStyle = isFocal
-              ? {
-                  border: `4px solid #fbbf24`,
-                  boxShadow: "0 0 10px rgba(251, 191, 36, 0.5)",
-                }
-              : {};
-
-            const fullName = `${p.first_name} ${p.last_name}`.trim();
-            const birthDate = p.birth_date ? p.birth_date : null;
-
-            return {
-              id: String(p.id),
-              type: "personNode",
-              data: {
-                label: fullName,
-                birthDate: birthDate,
-                gender: p.gender?.toLowerCase() || "unknown",
-                isFocal: isFocal,
-              },
-              position: posiciones[p.id] || {
-                x: Math.random() * 600,
-                y: Math.random() * 400,
-              },
-            };
-          });
-
-          // Use neutral grey color for all edges
-          const edgeColor = "#6b7280"; // neutral slate-500
-          const newEdges = filtered.relaciones.map((r, index) => {
-            return {
-              id: `e${index}`,
-              source: String(r.persona1Id),
-              target: String(r.persona2Id),
-              type: "smoothstep",
-              animated: false,
-              style: {
-                stroke: edgeColor,
-                strokeWidth: 2.5,
-                opacity: 0.8,
-              },
-              markerEnd: {
-                type: "arrowclosed",
-                color: edgeColor,
-              },
-            };
-          });
-
-          setNodes(newNodes);
-          setEdges(newEdges);
+          // Don't set focal person initially - show full tree
+          setFocalPerson(null);
         }
       }
     } catch (err) {
@@ -1827,78 +1751,11 @@ export default function TreeGraph({ treeId }) {
                 setPersonasData(personas);
                 setRelacionesData(relaciones);
 
-                // Set initial focal person to first person
+                // Start with full tree (no focal person)
+                // The AutoRelayout component will handle initial positioning
                 if (personas.length > 0) {
-                  const initialFocal = String(personas[0].id);
-                  setFocalPerson(initialFocal);
-
-                  // Filter data based on initial focal person
-                  const filtered = filtrarVistaFoco(
-                    initialFocal,
-                    personas,
-                    relaciones
-                  );
-
-                  const posiciones = generarPosiciones(
-                    filtered.personas,
-                    filtered.relaciones
-                  );
-
-                  const newNodes = filtered.personas.map((p) => {
-                    let borderColor = "#6b7280";
-                    const g = (p.gender || "").toLowerCase();
-
-                    if (g === "male" || g === "hombre") borderColor = "#3b82f6";
-                    else if (g === "female" || g === "mujer")
-                      borderColor = "#ec4899";
-
-                    // Highlight focal person
-                    const isFocal = String(p.id) === initialFocal;
-                    const focalStyle = isFocal
-                      ? {
-                          border: `4px solid #fbbf24`,
-                          boxShadow: "0 0 10px rgba(251, 191, 36, 0.5)",
-                        }
-                      : {};
-
-                    const fullName = `${p.nombre} ${p.apellido}`.trim();
-                    const birthDate = p.birth_date ? p.birth_date : null;
-
-                    return {
-                      id: String(p.id),
-                      type: "personNode",
-                      data: {
-                        label: fullName,
-                        birthDate: birthDate,
-                        gender: g || "unknown",
-                        isFocal: isFocal,
-                      },
-                      position: posiciones[p.id] || { x: 0, y: 0 },
-                    };
-                  });
-
-                  // Use neutral grey color for all edges
-                  const edgeColor = "#6b7280"; // neutral slate-500
-                  const newEdges = filtered.relaciones.map((r, index) => {
-                    return {
-                      id: `e${index}`,
-                      source: String(r.persona1Id),
-                      target: String(r.persona2Id),
-                      type: "smoothstep",
-                      animated: false,
-                      style: {
-                        stroke: edgeColor,
-                        strokeWidth: 2.5,
-                        opacity: 0.8,
-                      },
-                      markerEnd: {
-                        type: "arrowclosed",
-                        color: edgeColor,
-                      },
-                    };
-                  });
-                  setNodes(newNodes);
-                  setEdges(newEdges);
+                  // Don't set focal person initially - show full tree
+                  setFocalPerson(null);
                 }
               });
             }}
@@ -1950,23 +1807,40 @@ export default function TreeGraph({ treeId }) {
                 boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
               }}
             />
-
-            {/* MiniMap */}
-            <MiniMap
-              style={{
-                backgroundColor: "#f9fafb",
-                border: "1px solid #e5e7eb",
-              }}
-              nodeColor={(node) => {
-                if (node.data?.isFocal) return "#fbbf24";
-                const gender = node.data?.gender || "unknown";
-                if (gender === "male" || gender === "hombre") return "#3b82f6";
-                if (gender === "female" || gender === "mujer") return "#ec4899";
-                return "#9ca3af";
-              }}
-              maskColor="rgba(0, 0, 0, 0.1)"
-            />
           </ReactFlow>
+
+          {/* Botón para volver a ver el árbol completo */}
+          {focalPerson && (
+            <button
+              onClick={() => {
+                setFocalPerson(null);
+                setFocusedPerson(null);
+                setShowSidebar(false);
+              }}
+              style={{
+                position: "absolute",
+                top: 10,
+                right: 10,
+                padding: "10px 16px",
+                borderRadius: "8px",
+                border: "none",
+                backgroundColor: "#3b82f6",
+                color: "white",
+                fontSize: 14,
+                fontWeight: 500,
+                cursor: "pointer",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                zIndex: 10,
+              }}
+              title="Ver árbol completo"
+            >
+              <i className="fa-solid fa-sitemap"></i>
+              Ver árbol completo
+            </button>
+          )}
 
           {/* Botón flotante para crear persona */}
           {showFloatingButton && (
