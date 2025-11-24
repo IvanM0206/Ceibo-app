@@ -111,7 +111,27 @@ router.post("/data", async (req, res) => {
     .eq("id", treeId)
     .single();
   if (error) return res.status(500).json({ error: error.message });
-  res.json(data);
+
+  // Obtener estadísticas del árbol
+  const { data: statsData, error: statsError } = await supabase
+    .from("tree_stats")
+    .select("tree_id, total_people, total_generations")
+    .eq("tree_id", treeId)
+    .maybeSingle();
+
+  if (statsError) {
+    console.error("Error fetching tree stats:", statsError);
+    // Don't fail if stats don't exist, just use defaults
+  }
+
+  // Enriquecer datos con estadísticas
+  const enriched = {
+    ...data,
+    total_people: statsData?.total_people ?? 0,
+    total_generations: statsData?.total_generations ?? 1,
+  };
+
+  res.json(enriched);
 });
 
 // Obtener personas del árbol

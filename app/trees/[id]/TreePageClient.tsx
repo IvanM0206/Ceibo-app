@@ -1,7 +1,6 @@
 "use client";
 
 import { StrictMode, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,26 +9,57 @@ import Loading from "@/app/components/Loading";
 import TreeGraph from "../../components/TreeGraph.jsx";
 import { getTreeData } from "../../services/get-trees";
 
-export default function TreePageClient() {
-  const params = useParams();
-  const idParam = params.id;
-  const id =
-    typeof idParam === "string" ? idParam : Array.isArray(idParam) ? idParam[0] : undefined;
+interface TreePageClientProps {
+  id: string;
+}
 
+export default function TreePageClient({ id }: TreePageClientProps) {
   const [baseTreeData, setBaseTreeData] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let isMounted = true;
 
     async function fetchData() {
-      if (!id) return; // don't call getTreeData until we have a string id
+      if (!id) {
+        console.error("TreePageClient: No id provided");
+        setError("No se proporcionó un ID de árbol");
+        return;
+      }
+
+      console.log("TreePageClient: Fetching tree data for id:", id);
       try {
         const data = await getTreeData(id);
+        console.log("TreePageClient: Received data:", data);
+        console.log("TreePageClient: total_people:", data?.total_people);
+        console.log(
+          "TreePageClient: total_generations:",
+          data?.total_generations
+        );
         if (isMounted && data) {
-          setBaseTreeData(data);
+          // Transform snake_case to camelCase and add stats
+          const transformedData = {
+            id: data.id,
+            name: data.name,
+            description: data.description,
+            rootPersonId: data.root_person_id,
+            isPublic: data.is_public,
+            peopleCount: data.total_people ?? 0,
+            generationsCount: data.total_generations ?? 1,
+          };
+          console.log("TreePageClient: Transformed data:", transformedData);
+          setBaseTreeData(transformedData);
+          setError(null);
+        } else if (isMounted) {
+          setError("No se encontraron datos del árbol");
         }
       } catch (err) {
         console.error("Error fetching tree data:", err);
+        if (isMounted) {
+          setError(
+            err instanceof Error ? err.message : "Error al cargar el árbol"
+          );
+        }
       }
     }
 
@@ -40,14 +70,14 @@ export default function TreePageClient() {
   }, [id]);
 
   useEffect(() => {
-  // Guardamos el estado previo del body
-  const prev = document.body.style.overflow;
+    // Guardamos el estado previo del body
+    const prev = document.body.style.overflow;
 
-  // CLEANUP: cuando este componente se DESMONTE
-  return () => {
-    document.body.style.overflow = prev || "auto";
-  };
-}, []);
+    // CLEANUP: cuando este componente se DESMONTE
+    return () => {
+      document.body.style.overflow = prev || "auto";
+    };
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -63,27 +93,46 @@ export default function TreePageClient() {
                 </Link>
               </Button>
 
-              {baseTreeData ? (
+              {error ? (
+                <div className="text-red-500">
+                  <p>Error: {error}</p>
+                  <p className="text-sm text-muted-foreground">
+                    ID recibido: {id || "ninguno"}
+                  </p>
+                </div>
+              ) : baseTreeData ? (
                 <div>
                   <h1 className="text-3xl font-bold text-foreground">
                     {baseTreeData.name}
                   </h1>
                   <div className="flex items-center gap-2 mt-1">
                     <Badge
-                      variant={
-                        baseTreeData.isPublic ? "default" : "secondary"
-                      }
+                      variant={baseTreeData.isPublic ? "default" : "secondary"}
                     >
-                      {baseTreeData.isPublic ? "Public" : "Private"}
+                      {baseTreeData.isPublic ? "Público" : "Privado"}
                     </Badge>
-                    <span className="text-sm text-muted-foreground">
-                      {baseTreeData.peopleCount} personas •{" "}
-                      {baseTreeData.generationsCount} generaciones
-                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 mt-2">
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-primary">
+                        {baseTreeData.peopleCount}
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        Personas
+                      </div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-primary">
+                        {baseTreeData.generationsCount}
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        Generaciones
+                      </div>
+                    </div>
                   </div>
                 </div>
               ) : (
-                <div>Cargando...</div>
+                <div>Cargando... (ID: {id || "ninguno"})</div>
               )}
             </div>
 
