@@ -8,7 +8,6 @@ import { ArrowLeft } from "lucide-react";
 export default function PersonInfoPanel({ selectedPerson, onClose }) {
   if (!selectedPerson) return null;
 
-  console.log("persona", selectedPerson);
   return (
     <div className="w-80 h-full overflow-y-auto bg-transparent">
       <Card className="h-full rounded-none shadow-none border-none bg-transparent">

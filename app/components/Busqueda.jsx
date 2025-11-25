@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -153,7 +153,7 @@ export default function Busqueda() {
               >
                 <Link href="/">
                   <ArrowLeft className="h-4 w-4" />
-                  Volver 
+                  Volver
                 </Link>
               </Button>
             </div>
@@ -163,5 +163,3 @@ export default function Busqueda() {
     </div>
   );
 }
-
-

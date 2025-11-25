@@ -65,7 +65,7 @@ export default function SearchPage() {
   });
   const [hasSearched, setHasSearched] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(true);
   const [searchResults, setSearchResults] = useState([]);
 
   const handleFilterChange = (

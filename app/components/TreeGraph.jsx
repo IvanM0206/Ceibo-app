@@ -1970,7 +1970,6 @@ export default function TreeGraph({ treeId }) {
             }}
             onEditPerson={() => {
               setShowEditPersonModal(true);
-              console.log("actual", personasMap[focusedPerson]);
               setEditingPersonValues({
                 firstName: personasMap[focusedPerson]?.first_name,
                 middleName: personasMap[focusedPerson]?.middle_name,
