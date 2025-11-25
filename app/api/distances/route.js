@@ -8,8 +8,7 @@ import { compareSpecificPairs } from "./comparation.js";
 export async function GET() {
   const { data: data1, error: error1 } = await supabase
     .from("distances")
-    .select("*")
-    .limit(20);
+    .select("*");
 
   if (error1)
     return NextResponse.json({ error: error1.message }, { status: 500 });
@@ -46,7 +45,7 @@ export async function GET() {
     0.6
   );
 
-  return NextResponse.json(topResults);
+  return NextResponse.json(topResults.slice(0, 15));
 }
 
 /* ============================================
