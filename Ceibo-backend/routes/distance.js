@@ -238,7 +238,7 @@ export function compareSpecificPairs(people, fields, pairs, threshold = 0.6) {
 
 router.get("/", async (req, res) => {
   
-  const { data: data1, error: error1 } = await supabase.from("distances").select("*").limit(20);  
+  const { data: data1, error: error1 } = await supabase.from("distances").select("*");  
   if(error1) return res.status(500).json({error: error1.message});
   if (!data1) return res.status(500).json({ error: "No distances found" });
 
@@ -270,7 +270,7 @@ router.get("/", async (req, res) => {
       0.6
     );
 
-    res.json(topResults);
+    res.json(topResults.slice(0, 10));
   }
 });
 
