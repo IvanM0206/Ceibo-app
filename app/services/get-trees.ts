@@ -52,12 +52,7 @@ export async function getTreePeople(treeId: string) {
 }
 
 export async function getTreeOfPerson(personId: string) {
-  const res = await fetch(`${API_URL}/trees/tree-of-person/${personId}`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
+  const res = await fetch(`${API_URL}/trees/tree-of-person/${personId}`);
 
   if (!res.ok) {
     const errText = await res.text();

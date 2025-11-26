@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { supabase } from "../../../db";
+import { supabase } from "../../../../db";
 
 export async function GET(req, { params }) {
   try {
