@@ -74,7 +74,7 @@ router.post("/person", async (req, res) => {
 
     const data = await supabase
     .from("people")
-    .select("*")
+    .select("first_name, middle_name, last_name, maiden_name, gender, birth_place, birth_place, is_living, death_date, death_place, occupation, academic_level, residence_place, notes")
     .eq("id", personId)
     .single();
 
@@ -84,6 +84,6 @@ router.post("/person", async (req, res) => {
     console.error("Error in /person:", err);
     res.status(500).json({ error: "Internal server error" });
   }
-})
+});
 
 export default router;

@@ -150,7 +150,7 @@ const idB =
               {/* Resultado final */}
               <div className="p-3 border rounded-xl bg-white text-black">
                 <strong>Final:</strong>{" "}
-                {String(selected) || <span className="text-gray-400">— vacío —</span>}
+                {selected !== undefined ? String(selected) : <span className="text-gray-400">— vacío —</span>}
               </div>
             </div>
           </div>
