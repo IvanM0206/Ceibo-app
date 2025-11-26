@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Search } from "lucide-react";
 import Link from "next/link";
+import { scraping } from "../services/scraping";
 
 export default function Busqueda() {
   const [nombreInput, setNombreInput] = useState("");
@@ -33,16 +34,12 @@ export default function Busqueda() {
     setError("");
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:4000/api/scraping/scrape", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombreInput,
-          apellidoInput,
-          anioInput,
-          lugarInput,
-        }),
-      });
+      const res = await scraping(
+        nombreInput,
+        apellidoInput,
+        anioInput,
+        lugarInput
+      );
 
       const data = await res.json();
       const resultados = data.scrapedData?.records || [];

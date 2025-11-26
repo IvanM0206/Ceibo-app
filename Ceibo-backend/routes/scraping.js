@@ -3,7 +3,7 @@ import { scrapeData } from '../scraping.js';
 
 const router = express.Router();
 
-router.post('/scrape', async (req, res) => {
+router.post('/', async (req, res) => {
     const { nombreInput, apellidoInput, anioInput, lugarInput } = req.body;
 
     if (!nombreInput || !apellidoInput) {

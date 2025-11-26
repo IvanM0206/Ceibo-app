@@ -155,7 +155,7 @@ function formatFieldResult(field: string, detail: any, score: number) {
       </header>
 
       {/* Buscador */}
-      <Card className="ml-5 mr-5 mt-5">
+      {/*<Card className="ml-5 mr-5 mt-5">
         <CardContent className="flex flex-col md:flex-row gap-2 items-center">
           <Input
             placeholder="Buscar comparaciones por nombre..."
@@ -168,7 +168,7 @@ function formatFieldResult(field: string, detail: any, score: number) {
             Buscar
           </Button>
         </CardContent>
-      </Card>
+      </Card>*/}
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto p-6 space-y-4">
