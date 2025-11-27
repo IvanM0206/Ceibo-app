@@ -122,7 +122,13 @@ export default function Sidebar({
                   className="fa-solid fa-venus-mars"
                   style={{ marginRight: 6 }}
                 ></i>
-                {persona.gender || "Desconocido"}
+                {persona.gender === "Male"
+                  ? "Masculino"
+                  : persona.gender === "Female"
+                  ? "Femenino"
+                  : persona.gender === "Other"
+                  ? "Otro"
+                  : "Desconocido"}
               </div>
             </div>
           </div>

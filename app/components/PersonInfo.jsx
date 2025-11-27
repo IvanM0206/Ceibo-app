@@ -29,11 +29,17 @@ export default function PersonInfoPanel({ selectedPerson, onClose }) {
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">Género:</span>
             <Badge variant="secondary">
-              {selectedPerson.gender || "Desconocido"}
+              {selectedPerson.gender === "Male"
+                ? "Masculino"
+                : selectedPerson.gender === "Female"
+                ? "Femenino"
+                : selectedPerson.gender === "Other"
+                ? "Otro"
+                : "Desconocido"}
             </Badge>
           </div>
 
-          {/* Birth */}
+          {/* Fecha de Nacimiento */}
           <div>
             <p className="text-sm text-muted-foreground">Fecha de nacimiento</p>
             <p className="font-medium">
@@ -41,7 +47,7 @@ export default function PersonInfoPanel({ selectedPerson, onClose }) {
             </p>
           </div>
 
-          {/* Death */}
+          {/* Fecha de Defunción */}
           <div>
             <p className="text-sm text-muted-foreground">
               Fecha de fallecimiento
