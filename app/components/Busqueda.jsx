@@ -33,6 +33,7 @@ export default function Busqueda() {
 
     setError("");
     setLoading(true);
+
     try {
       const data = await scraping(
         nombreInput,
@@ -56,7 +57,7 @@ export default function Busqueda() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Encabezado */}
+      {/* Header */}
       <header className="border-b border-border bg-card">
         <div className="container mx-auto px-4 py-6 flex items-center gap-4">
           <Button variant="ghost" size="sm" asChild>
@@ -65,18 +66,19 @@ export default function Busqueda() {
               Volver
             </Link>
           </Button>
+
           <div>
             <h1 className="text-3xl font-bold text-foreground">
               Búsqueda Genealógica
             </h1>
             <p className="text-muted-foreground mt-1">
-              Ingresá los datos de la persona que deseas buscar
+              Ingresá los datos de la persona que deseás buscar
             </p>
           </div>
         </div>
       </header>
 
-      {/* Contenido principal */}
+      {/* Contenido */}
       <div className="container mx-auto px-4 py-10">
         <Card className="max-w-lg mx-auto shadow-md">
           <CardHeader>
@@ -114,7 +116,7 @@ export default function Busqueda() {
             </div>
 
             <div>
-              <Label htmlFor="anio">Año (opcional)</Label>
+              <Label htmlFor="anio">Año de Nacimiento</Label>
               <Input
                 id="anio"
                 placeholder="Ej: 1920"
@@ -124,7 +126,7 @@ export default function Busqueda() {
             </div>
 
             <div>
-              <Label htmlFor="lugar">Lugar (opcional)</Label>
+              <Label htmlFor="lugar">Lugar de Nacimiento</Label>
               <Input
                 id="lugar"
                 placeholder="Ej: Buenos Aires"
@@ -133,24 +135,18 @@ export default function Busqueda() {
               />
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-4">
-              <Button
-                onClick={buscarDatos}
-                className="flex items-center justify-center gap-2 w-full sm:w-1/2"
-              >
-                <Search className="h-4 w-4" />
-                {loading ? "Buscando..." : "Buscar"}
-              </Button>
-
-              <Button
-                variant="outline"
-                asChild
-                className="w-full sm:w-1/2 flex items-center justify-center gap-2"
-              >
-                <Link href="/">
+            {/* BOTONES: Volver izquierda, Buscar derecha */}
+            <div className="flex justify-between pt-6">
+              <Button variant="outline" asChild>
+                <Link href="/" className="flex items-center gap-2">
                   <ArrowLeft className="h-4 w-4" />
                   Volver
                 </Link>
+              </Button>
+
+              <Button onClick={buscarDatos} className="flex items-center gap-2">
+                <Search className="h-4 w-4" />
+                {loading ? "Buscando..." : "Buscar"}
               </Button>
             </div>
           </CardContent>

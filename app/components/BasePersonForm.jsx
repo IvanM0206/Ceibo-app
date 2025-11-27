@@ -66,7 +66,7 @@ export default function BasePersonForm({
           />
         </div>
 
-        {/* Botón para mostrar campos extra */}
+        {/* Campos extra */}
         {!showExtraFields && (
           <button
             type="button"
@@ -77,7 +77,6 @@ export default function BasePersonForm({
           </button>
         )}
 
-        {/* Campos extra, ya sin modal */}
         {showExtraFields && (
           <div
             style={{
@@ -94,7 +93,7 @@ export default function BasePersonForm({
               placeholderText={"Lugar de nacimiento"}
             />
             <FormCheckbox
-              label="Vive actualmente"
+              label="¿Vive actualmente?"
               checked={values.isLiving && true}
               onChange={(e) => handleChange("isLiving", e.target.checked)}
             />
@@ -141,12 +140,21 @@ export default function BasePersonForm({
           </div>
         )}
       </div>
-      {/* Botones al final */}
+      {/* Botonera */}
       <div style={{ ...buttonContainerStyle, marginTop: 16, marginBottom: 8 }}>
         <button onClick={onSubmit} style={{ ...buttonBase, ...buttonGreen }}>
           {submitLabel}
         </button>
-        <button onClick={onCancel} style={{ ...buttonBase, ...buttonGray }}>
+        <button
+          onClick={onCancel}
+          style={{ ...buttonBase, ...buttonCancel }}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.backgroundColor = "#c82333")
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.backgroundColor = "#dc3545")
+          }
+        >
           Cancelar
         </button>
       </div>
@@ -154,7 +162,6 @@ export default function BasePersonForm({
   );
 }
 
-/* ---------- Subcomponentes reutilizables ---------- */
 function FormInput({ label, type = "text", value, onChange, placeholderText }) {
   return (
     <div style={fieldContainer}>
@@ -196,7 +203,6 @@ function FormSelect({ label, value, onChange, options }) {
           ))}
         </select>
 
-        {/* Estilos específicos para el select y las opciones */}
         <style>{`
           .form-select-custom {
             background-color: #fff;
@@ -208,25 +214,21 @@ function FormSelect({ label, value, onChange, options }) {
             outline: none;
           }
 
-          /* Opciones dentro del dropdown */
           .form-select-custom option {
             background: #fff;
             color: #333;
             padding: 6px 8px;
           }
 
-          /* Estilo para la opción seleccionada en navegadores que lo soportan */
           .form-select-custom option:checked {
             background-color: #007bff;
             color: #fff;
           }
 
-          /* Hover en las opciones (puede variar según navegador) */
           .form-select-custom option:hover {
             background-color: #e6f0ff;
           }
-
-          /* Quitar flecha nativa en IE */
+ 
           .form-select-custom::-ms-expand {
             display: none;
           }
@@ -260,7 +262,7 @@ function FormTextArea({ label, value, onChange }) {
   );
 }
 
-/* ---------- Estilos ---------- */
+// Estilos
 const titleStyle = {
   fontSize: 20,
   fontWeight: 600,
@@ -292,3 +294,9 @@ const buttonBase = {
 const buttonGreen = { backgroundColor: "#28a745", color: "white" };
 const buttonGray = { backgroundColor: "#6c757d", color: "white" };
 const buttonBlue = { backgroundColor: "#007bff", color: "white" };
+const buttonCancel = {
+  backgroundColor: "#dc3545",
+  color: "white",
+  border: "1px solid #b02a37",
+  transition: "background 0.2s ease, border-color 0.2s ease",
+};

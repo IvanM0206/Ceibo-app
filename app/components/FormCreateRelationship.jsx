@@ -13,8 +13,6 @@ export default function CreateRelationshipForm({
     setValues({ ...values, [field]: value });
   };
 
-  console.log("valores", values);
-
   return (
     <div>
       <h2 style={titleStyle}>{title}</h2>
@@ -42,14 +40,13 @@ export default function CreateRelationshipForm({
         />
 
         <FormSelect
-          label="La primera persona es"
+          label=" (↑) Esta persona es..."
           value={values.relationshipType || ""}
           onChange={(e) => handleChange("relationshipType", e.target.value)}
           options={[
             { value: "", label: "Seleccionar tipo" },
             { value: "hijo", label: "Hijo/a" },
             { value: "padre", label: "Padre/madre" },
-            { value: "conyuge", label: "Cónyuge" },
           ]}
         />
       </div>
@@ -67,7 +64,6 @@ export default function CreateRelationshipForm({
   );
 }
 
-/* ---------- Subcomponentes ---------- */
 function FormSelect({ label, value, onChange, options }) {
   return (
     <div style={fieldContainer}>
@@ -93,7 +89,6 @@ function FormSelect({ label, value, onChange, options }) {
   );
 }
 
-/* ---------- Estilos ---------- */
 const titleStyle = {
   fontSize: 20,
   fontWeight: 600,
