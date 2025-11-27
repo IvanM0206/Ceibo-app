@@ -19,6 +19,5 @@ export async function scraping(
     }),
     });
 
-  console.log("createTree response:", res);
   return res.json();
 }

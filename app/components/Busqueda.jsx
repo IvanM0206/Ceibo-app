@@ -34,14 +34,13 @@ export default function Busqueda() {
     setError("");
     setLoading(true);
     try {
-      const res = await scraping(
+      const data = await scraping(
         nombreInput,
         apellidoInput,
         anioInput,
         lugarInput
       );
 
-      const data = await res.json();
       const resultados = data.scrapedData?.records || [];
 
       router.push(
