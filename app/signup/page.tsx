@@ -132,7 +132,7 @@ export default function RegisterPage() {
           {error && <p className="text-red-500 text-sm text-center">{error}</p>}
           {success && (
             <p className="text-green-600 text-sm text-center">
-              Registro exitoso 🎉 ¡Ya puedes iniciar sesión!
+              Registro exitoso 🎉 ¡Ya podés iniciar sesión!
             </p>
           )}
 
@@ -142,9 +142,9 @@ export default function RegisterPage() {
         </form>
 
         <p className="text-center text-sm text-gray-600 mt-4">
-          ¿Ya tienes cuenta?{" "}
+          ¿Ya tenés cuenta?{" "}
           <a href="/login" className="hover:text-blue-600 hover:underline">
-            Inicia sesión
+            Iniciá sesión
           </a>
         </p>
       </div>
