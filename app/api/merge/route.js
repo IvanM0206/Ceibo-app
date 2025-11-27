@@ -30,9 +30,9 @@ async function mergePeople(dataForMerge) {
   );
 
   const { data, error } = await supabase.rpc("merge_people", {
+    attrs: sanitized,
     source_id_1: sourcePersonOneId,
     source_id_2: sourcePersonTwoId,
-    attrs: sanitized,
   });
 
   if (error) throw error;

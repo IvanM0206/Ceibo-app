@@ -89,6 +89,7 @@ const idB =
   }, [idA, idB]);
 
   async function unification() {
+    console.log("records", recordA, recordB);
     mergePeople(recordA!.id, recordB!.id, selectedValues).then((data) => {
       router.back();
     }
@@ -102,7 +103,8 @@ const idB =
       <h2 className="text-3xl font-bold text-black">Comparar registros</h2>
 
       {allFields.map((field) => {
-        const fieldParsed = field as keyof Person;
+        if(field !== "id"){
+          const fieldParsed = field as keyof Person;
         const valueA = recordA?.[fieldParsed] ?? "";
         const valueB = recordB?.[fieldParsed] ?? "";
         const selected = selectedValues[field];
@@ -155,6 +157,7 @@ const idB =
             </div>
           </div>
         );
+        }
       })}
 
       {/* BOTONES */}
