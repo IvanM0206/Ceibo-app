@@ -33,7 +33,9 @@ export default function NewTreePage() {
   // Paso 2
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [gender, setGender] = useState<"Unknown" | "Male" | "Female" | undefined>("Unknown");
+  const [gender, setGender] = useState<
+    "Unknown" | "Male" | "Female" | undefined
+  >("Unknown");
   const [birthDate, setBirthDate] = useState("");
   const [isLiving, setIsLiving] = useState(true);
   const [notes, setNotes] = useState("");
@@ -149,7 +151,7 @@ export default function NewTreePage() {
                   onChange={(e) => setTreeName(e.target.value)}
                   required
                   className="border-1"
-                  style={{ borderColor: 'oklch(55% .15 200)' }}
+                  style={{ borderColor: "oklch(55% .15 200)" }}
                 />
               </div>
               <div className="space-y-2">
@@ -161,19 +163,19 @@ export default function NewTreePage() {
                   onChange={(e) => setTreeDescription(e.target.value)}
                   rows={3}
                   className="border-1"
-                  style={{ borderColor: 'oklch(55% .15 200)' }}
+                  style={{ borderColor: "oklch(55% .15 200)" }}
                 />
               </div>
-                <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2">
                 <Checkbox
                   id="isPublic"
                   checked={isPublic}
                   onCheckedChange={(c) => setIsPublic(Boolean(c))}
                   className="border-1"
-                  style={{ borderColor: 'oklch(55% .15 200)' }}
+                  style={{ borderColor: "oklch(55% .15 200)" }}
                 />
                 <Label htmlFor="isPublic">Hacer público</Label>
-                </div>
+              </div>
               <div className="flex justify-end pt-4">
                 <Button
                   onClick={handleCreateTree}
@@ -192,7 +194,7 @@ export default function NewTreePage() {
               <UserPlus className="h-10 w-10 text-primary mb-2" />
               <CardTitle>Persona raíz</CardTitle>
               <CardDescription>
-                Ingresá los datos de la primera persona del árbol.
+                Ingresá los datos de una persona para comenzar tu árbol.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -205,23 +207,30 @@ export default function NewTreePage() {
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
                       required
+                      className="border-1"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lastName">Apellido</Label>
+                    <Label htmlFor="lastName">Apellido *</Label>
                     <Input
                       id="lastName"
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
+                      required
+                      className="border-1"
                     />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="gender">Género</Label>
                     <select
                       id="gender"
-                      className="block w-full border rounded-md h-9 px-2 bg-background"
+                      className="block w-full border-1 rounded-md h-9 px-2 bg-background"
                       value={gender}
-                      onChange={(e) => setGender(e.target.value as "Unknown" | "Male" | "Female")}
+                      onChange={(e) =>
+                        setGender(
+                          e.target.value as "Unknown" | "Male" | "Female"
+                        )
+                      }
                     >
                       <option value="Unknown">Sin especificar</option>
                       <option value="Female">Femenino</option>
@@ -235,6 +244,7 @@ export default function NewTreePage() {
                       type="date"
                       value={birthDate}
                       onChange={(e) => setBirthDate(e.target.value)}
+                      className="border-1"
                     />
                   </div>
                 </div>
@@ -243,6 +253,7 @@ export default function NewTreePage() {
                     id="isLiving"
                     checked={isLiving}
                     onCheckedChange={(c) => setIsLiving(Boolean(c))}
+                    className="border-1"
                   />
                   <Label htmlFor="isLiving">Con vida</Label>
                 </div>
@@ -253,6 +264,7 @@ export default function NewTreePage() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={3}
+                    className="border-1"
                   />
                 </div>
 
