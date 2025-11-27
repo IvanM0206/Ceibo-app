@@ -7,6 +7,7 @@ interface SearchParams {
   lugar?: string;
 }
 
+// POST búsqueda
 export async function searchPersons(params: SearchParams) {
   const res = await fetch(`${API_URL}/search/persons`, {
     method: "POST",

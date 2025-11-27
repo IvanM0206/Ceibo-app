@@ -27,11 +27,11 @@ export async function calculateRelationships(
 ): Promise<RelationshipResult[]> {
   const results: RelationshipResult[] = [];
 
-  // 🔹 Normaliza texto
+  // Normalizar texto
   const norm = (s?: string | null): string | null =>
     s ? s.trim().toLowerCase() : null;
 
-  // 🔹 Función de distancia de edición (Levenshtein)
+  // Función de distancia de edición (Levenshtein)
   const levenshtein = (a: string, b: string): number => {
     if (a === b) return 0;
     const al = a.length,
@@ -48,8 +48,8 @@ export async function calculateRelationships(
       for (let i = 1; i <= al; i++) {
         const cost = a.charCodeAt(i - 1) === bj ? 0 : 1;
         curr[i] = Math.min(
-          prev[i] + 1,      // eliminación
-          curr[i - 1] + 1,  // inserción
+          prev[i] + 1, // eliminación
+          curr[i - 1] + 1, // inserción
           prev[i - 1] + cost // sustitución
         );
       }
@@ -58,7 +58,7 @@ export async function calculateRelationships(
     return prev[al];
   };
 
-  // 🔹 Comparación de pares
+  // Comparación de a pares
   for (let i = 0; i < people.length; i++) {
     const p = people[i];
     const name_i = norm(p.name);

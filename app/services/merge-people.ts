@@ -1,7 +1,10 @@
-
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-export async function mergePeople(sourcePersonOneId: string, sourcePersonTwoId: string, newPersonData: {
+// Combinar registros de personas
+export async function mergePeople(
+  sourcePersonOneId: string,
+  sourcePersonTwoId: string,
+  newPersonData: {
     first_name?: string;
     middle_name?: string;
     last_name?: string;
@@ -16,18 +19,23 @@ export async function mergePeople(sourcePersonOneId: string, sourcePersonTwoId: 
     residence_place?: string;
     academic_level?: string;
     occupation?: string;
-  }) {
-    const res = await fetch(`${API_URL}/merge`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ sourcePersonOneId: sourcePersonOneId, sourcePersonTwoId: sourcePersonTwoId, newPersonData: newPersonData }),
-      });
-    
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Error al crear personas: ${errText}`);
-      }
-      return res.json();
+  }
+) {
+  const res = await fetch(`${API_URL}/merge`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      sourcePersonOneId: sourcePersonOneId,
+      sourcePersonTwoId: sourcePersonTwoId,
+      newPersonData: newPersonData,
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Error al crear personas: ${errText}`);
+  }
+  return res.json();
 }

@@ -5,7 +5,7 @@ const supabaseUrl = process.env.NEXT_PUBLIC_DB_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_DB_ANNON_KEY!;
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-// Helper para guardar sesión
+// Guardar sesión en localStorage
 function saveSession(data: any) {
   if (!data) return;
   if (data.session) {
@@ -17,6 +17,7 @@ function saveSession(data: any) {
   }
 }
 
+// POST registro de usuario
 export async function signUp(userCredentials: {
   name: string;
   surname: string;
@@ -39,6 +40,7 @@ export async function signUp(userCredentials: {
   return data;
 }
 
+// POST login de usuario
 export async function logIn({ email, password }) {
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
@@ -52,19 +54,23 @@ export async function logIn({ email, password }) {
   return data;
 }
 
+// Obtener usuario actual
 export function getCurrentUser(): null | { id: string; [k: string]: any } {
   const u = localStorage.getItem("user");
   return u ? JSON.parse(u) : null;
 }
 
+// Obtener token de acceso
 export function getAccessToken(): string | null {
   return localStorage.getItem("access_token");
 }
 
+// Verificar si el usuario está autenticado
 export function isAuthenticated(): boolean {
   return !!getAccessToken();
 }
 
+// Cerrar sesión
 export function logout(redirect = "/") {
   localStorage.removeItem("access_token");
   localStorage.removeItem("refresh_token");

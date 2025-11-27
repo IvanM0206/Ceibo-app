@@ -1,7 +1,7 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+// Obtener relaciones de un árbol
 export async function getTreeRelationships(treeId: string) {
-
   const res = await fetch(`${API_URL}/relationships`, {
     method: "POST",
     headers: {

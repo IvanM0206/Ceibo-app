@@ -1,5 +1,6 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+// POST agregar relaciones
 export async function addRelationship(
   relationships: {
     personOneId: string;

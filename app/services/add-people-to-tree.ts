@@ -1,5 +1,6 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+// POST agregar personas a un árbol
 export async function addTreeMemberships(
   people: { personId: string }[],
   treeId: string
