@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,18 +12,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SearchResults } from "@/components/search-results";
-import { DuplicateDetection } from "@/components/duplicate-detection";
-import { SavedSearches } from "@/components/saved-searches";
-import {
-  Search,
-  Filter,
-  BookmarkPlus,
-  ArrowLeft,
-  ChevronDown,
-} from "lucide-react";
+import { Search, ArrowLeft, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { searchPeople } from "../services/get-people";
 import Loading from "../components/Loading";
@@ -77,7 +62,6 @@ export default function SearchPage() {
 
   const handleSearch = async () => {
     setHasSearched(true);
-    console.log("Searching with filters:", filters);
     try {
       setIsLoading(true);
       const data = await searchPeople(filters);
@@ -85,6 +69,25 @@ export default function SearchPage() {
       setIsLoading(false);
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const handleMainSearchInput = (value: string) => {
+    const parts = value.trim().split(" ");
+    if (parts.length === 1) {
+      setFilters((prev) => ({
+        ...prev,
+        firstName: value,
+        lastName: "",
+      }));
+    } else {
+      const first = parts[0];
+      const last = parts.slice(1).join(" ");
+      setFilters((prev) => ({
+        ...prev,
+        firstName: first,
+        lastName: last,
+      }));
     }
   };
 
@@ -105,10 +108,6 @@ export default function SearchPage() {
     setShowAdvanced(false);
   };
 
-  const saveSearch = () => {
-    console.log("Saving search:", filters);
-  };
-
   return (
     <div className="min-h-screen bg-background">
       {/* Encabezado */}
@@ -125,26 +124,13 @@ export default function SearchPage() {
               Búsqueda Avanzada
             </h1>
             <p className="text-muted-foreground mt-1">
-              Busca personas en todos los árboles genealógicos e identifica
-              duplicados
+              Buscá personas en todos los árboles genealógicos disponibles.
             </p>
           </div>
         </div>
       </header>
 
       <div className="container mx-auto px-4 py-8">
-        {/* Navegación de Pestañas */}
-        <div className="flex items-center gap-4 mb-8">
-          <Button
-            variant={activeTab === "search" ? "default" : "ghost"}
-            onClick={() => setActiveTab("search")}
-            className="gap-2"
-          >
-            <Search className="h-4 w-4" />
-            Buscar Personas
-          </Button>
-        </div>
-
         {/* Pestaña de Búsqueda */}
         {activeTab === "search" && (
           <div>
@@ -153,11 +139,12 @@ export default function SearchPage() {
               <CardContent className="flex flex-col md:flex-row gap-2 items-center">
                 <Input
                   placeholder="Buscar por nombre o apellido..."
-                  value={filters.firstName} // podrías combinar firstName y lastName o usar otro estado para el input principal
-                  onChange={(e) =>
-                    handleFilterChange("firstName", e.target.value)
-                  }
-                  className="flex-1"
+                  value={`${filters.firstName}${
+                    filters.lastName ? " " + filters.lastName : ""
+                  }`}
+                  onChange={(e) => handleMainSearchInput(e.target.value)}
+                  className="flex-1 border-1"
+                  style={{ borderColor: "oklch(55% .15 200)" }}
                 />
                 <Button
                   onClick={handleSearch}
@@ -191,6 +178,8 @@ export default function SearchPage() {
                       onChange={(e) =>
                         handleFilterChange("firstName", e.target.value)
                       }
+                      className="border-1"
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     />
                   </div>
                   <div>
@@ -200,6 +189,8 @@ export default function SearchPage() {
                       onChange={(e) =>
                         handleFilterChange("lastName", e.target.value)
                       }
+                      className="border-1"
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     />
                   </div>
                   {/* Información de Nacimiento */}
@@ -210,6 +201,8 @@ export default function SearchPage() {
                       onChange={(e) =>
                         handleFilterChange("birthPlace", e.target.value)
                       }
+                      className="border-1"
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     />
                   </div>
                   <div>
@@ -220,6 +213,8 @@ export default function SearchPage() {
                       onChange={(e) =>
                         handleFilterChange("birthDateFrom", e.target.value)
                       }
+                      className="border-1"
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     />
                   </div>
                   <div>
@@ -230,9 +225,11 @@ export default function SearchPage() {
                       onChange={(e) =>
                         handleFilterChange("birthDateTo", e.target.value)
                       }
+                      className="border-1"
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     />
                   </div>
-                  {/* Información de Fallecimiento */}
+                  {/* Fallecimiento */}
                   <div>
                     <Label>Lugar de Fallecimiento</Label>
                     <Input
@@ -240,6 +237,8 @@ export default function SearchPage() {
                       onChange={(e) =>
                         handleFilterChange("deathPlace", e.target.value)
                       }
+                      className="border-1"
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     />
                   </div>
                   <div>
@@ -250,6 +249,8 @@ export default function SearchPage() {
                       onChange={(e) =>
                         handleFilterChange("deathDateFrom", e.target.value)
                       }
+                      className="border-1"
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     />
                   </div>
                   <div>
@@ -260,6 +261,8 @@ export default function SearchPage() {
                       onChange={(e) =>
                         handleFilterChange("deathDateTo", e.target.value)
                       }
+                      className="border-1"
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     />
                   </div>
                   {/* Otros Filtros */}
@@ -269,10 +272,16 @@ export default function SearchPage() {
                       value={filters.gender}
                       onValueChange={(v) => handleFilterChange("gender", v)}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger
+                        className="border-1"
+                        style={{ borderColor: "oklch(55% .15 200)" }}
+                      >
                         <SelectValue placeholder="Cualquier género" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent
+                        className="border-1"
+                        style={{ borderColor: "oklch(55% .15 200)" }}
+                      >
                         <SelectItem value="any">Cualquiera</SelectItem>
                         <SelectItem value="Male">Masculino</SelectItem>
                         <SelectItem value="Female">Femenino</SelectItem>
@@ -280,34 +289,26 @@ export default function SearchPage() {
                     </Select>
                   </div>
                   <div>
-                    <Label>Estado Vital</Label>
+                    <Label>Estado</Label>
                     <Select
                       value={filters.isLiving}
                       onValueChange={(v) => handleFilterChange("isLiving", v)}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger
+                        className="border-1"
+                        style={{ borderColor: "oklch(55% .15 200)" }}
+                      >
                         <SelectValue placeholder="Cualquiera" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent
+                        className="border-1"
+                        style={{ borderColor: "oklch(55% .15 200)" }}
+                      >
                         <SelectItem value="any">Cualquiera</SelectItem>
                         <SelectItem value="true">Vivo</SelectItem>
                         <SelectItem value="false">Fallecido</SelectItem>
                       </SelectContent>
                     </Select>
-                  </div>
-                  {/* Árboles */}
-                  <div className="md:col-span-3">
-                    <Label>Buscar en Árboles</Label>
-                    <div className="flex gap-2 mt-1 flex-wrap">
-                      <Checkbox id="all-trees" defaultChecked />
-                      <Label htmlFor="all-trees">Todos los Árboles</Label>
-                      <Checkbox id="smith-tree" />
-                      <Label htmlFor="smith-tree">Árbol Familiar Smith</Label>
-                      <Checkbox id="johnson-tree" />
-                      <Label htmlFor="johnson-tree">
-                        Árbol Familiar Johnson
-                      </Label>
-                    </div>
                   </div>
                 </CardContent>
               )}

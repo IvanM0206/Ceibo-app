@@ -270,6 +270,7 @@ export default function NewTreePage() {
                     onChange={(e) => setNotes(e.target.value)}
                     rows={3}
                     className="border-1"
+                    style={{ borderColor: "oklch(55% .15 200)" }}
                   />
                 </div>
 
