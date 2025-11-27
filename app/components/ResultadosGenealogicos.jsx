@@ -1,6 +1,5 @@
-'use client';
+"use client";
 
-import React from "react";
 import Link from "next/link";
 import {
   Card,
@@ -13,8 +12,6 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, ExternalLink, Search } from "lucide-react";
 
 const ResultadosGenealogicos = ({ datos }) => {
-  console.log("✅ Renderizando el nuevo componente ResultadosGenealogicos");
-
   const noResultados = !datos || datos.length === 0;
 
   return (
@@ -88,7 +85,9 @@ const ResultadosGenealogicos = ({ datos }) => {
                 <CardContent>
                   {registro.eventos && registro.eventos.length > 0 && (
                     <div className="mb-4">
-                      <p className="font-medium text-foreground mb-2">Eventos:</p>
+                      <p className="font-medium text-foreground mb-2">
+                        Eventos:
+                      </p>
                       <ul className="list-disc list-inside text-muted-foreground space-y-1">
                         {registro.eventos.map((evento, i) => (
                           <li key={i}>
@@ -103,10 +102,7 @@ const ResultadosGenealogicos = ({ datos }) => {
                   )}
 
                   {registro.enlace_directo !== "PAGO" ? (
-                    <Button
-                      asChild
-                      className="flex items-center gap-2 mt-2"
-                    >
+                    <Button asChild className="flex items-center gap-2 mt-2">
                       <a
                         href={registro.enlace_directo}
                         target="_blank"

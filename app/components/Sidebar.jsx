@@ -25,7 +25,7 @@ export default function Sidebar({
     <div
       className="sidebar-left"
       style={{
-        position: "absolute",
+        position: "fixed",
         left: 0,
         top: 0,
         width: 340,
@@ -64,7 +64,7 @@ export default function Sidebar({
         </button>
       </div>
 
-      {/* Contenido dinámico */}
+      {/* Contenido */}
       {children ? (
         children
       ) : (
@@ -127,7 +127,7 @@ export default function Sidebar({
             </div>
           </div>
 
-          {/* Acciones sobre la persona */}
+          {/* Acciones */}
           <div style={{ marginTop: 8, display: "flex", gap: 5 }}>
             <button
               onClick={onMoreInfo}
@@ -183,7 +183,6 @@ export default function Sidebar({
           </div>
 
           <hr style={{ margin: "12px 0" }} />
-          {/* Acciones adicionales */}
           <div style={{ marginTop: 12 }}>
             {showAgregarRelacionButton ? (
               <button
@@ -250,13 +249,13 @@ export default function Sidebar({
                     color: "#333",
                   }}
                 >
-                  Agregar con persona del árbol
+                  Agregar con persona existente
                 </button>
 
                 <button
                   onClick={() => openCreatePersonModal("hijo", activePlus)}
                   style={{
-                    background: "#f8f9fa",
+                    background: "#c1daf3ff",
                     border: "1px solid #ccc",
                     borderRadius: 6,
                     padding: "6px 10px",
@@ -266,12 +265,12 @@ export default function Sidebar({
                     color: "#333",
                   }}
                 >
-                  Agregar hijo
+                  Crear nuevo hijo
                 </button>
                 <button
                   onClick={() => openCreatePersonModal("padre", activePlus)}
                   style={{
-                    background: "#f8f9fa",
+                    background: "#c1daf3ff",
                     border: "1px solid #ccc",
                     borderRadius: 6,
                     padding: "6px 10px",
@@ -281,7 +280,7 @@ export default function Sidebar({
                     color: "#333",
                   }}
                 >
-                  Agregar padre
+                  Crear nuevo padre
                 </button>
               </div>
             )}
@@ -310,12 +309,10 @@ export default function Sidebar({
                     ? String(r.persona2Id)
                     : String(r.persona1Id);
 
-                // 🔹 Buscar la otra persona por ID dentro del array `personas`
                 const other = personas.find(
                   (p) => String(p.id) === String(otherId)
                 );
 
-                // 🔹 Construir el nombre completo de forma segura
                 const nombreCompleto = other
                   ? `${other.first_name ?? ""} ${other.last_name ?? ""}`.trim()
                   : "Desconocido";
