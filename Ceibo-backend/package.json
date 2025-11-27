@@ -8,15 +8,16 @@
     "dev": "nodemon server.js"
   },
   "dependencies": {
+    "@sparticuz/chromium": "^141.0.0",
     "@supabase/supabase-js": "^2.57.2",
     "axios": "^1.13.0",
     "cheerio": "^1.1.2",
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
     "express": "^4.21.2",
-    "@sparticuz/chromium": "^141.0.0",
+    "puppeteer": "^24.31.0",
     "puppeteer-core": "^24.31.0"
-    },
+  },
   "devDependencies": {
     "nodemon": "^3.0.3"
   }

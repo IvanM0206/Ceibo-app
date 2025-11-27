@@ -208,6 +208,7 @@ export default function NewTreePage() {
                       onChange={(e) => setFirstName(e.target.value)}
                       required
                       className="border-1"
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     />
                   </div>
                   <div className="space-y-2">
@@ -218,6 +219,7 @@ export default function NewTreePage() {
                       onChange={(e) => setLastName(e.target.value)}
                       required
                       className="border-1"
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     />
                   </div>
                   <div className="space-y-2">
@@ -231,6 +233,7 @@ export default function NewTreePage() {
                           e.target.value as "Unknown" | "Male" | "Female"
                         )
                       }
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     >
                       <option value="Unknown">Sin especificar</option>
                       <option value="Female">Femenino</option>
@@ -245,6 +248,7 @@ export default function NewTreePage() {
                       value={birthDate}
                       onChange={(e) => setBirthDate(e.target.value)}
                       className="border-1"
+                      style={{ borderColor: "oklch(55% .15 200)" }}
                     />
                   </div>
                 </div>
@@ -254,6 +258,7 @@ export default function NewTreePage() {
                     checked={isLiving}
                     onCheckedChange={(c) => setIsLiving(Boolean(c))}
                     className="border-1"
+                    style={{ borderColor: "oklch(55% .15 200)" }}
                   />
                   <Label htmlFor="isLiving">Con vida</Label>
                 </div>
