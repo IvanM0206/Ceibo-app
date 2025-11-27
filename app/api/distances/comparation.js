@@ -1,14 +1,10 @@
-/* ============================================
-   NORMALIZACIÓN
-============================================ */
+// Normalizar string
 export function norm(s) {
   if (!s) return null;
   return s.trim().toLowerCase();
 }
 
-/* ============================================
-   LEVENSHTEIN
-============================================ */
+// Levenshtein distance
 export function levenshtein(a, b) {
   if (a === b) return 0;
   const al = a.length,
@@ -32,9 +28,7 @@ export function levenshtein(a, b) {
   return prev[al];
 }
 
-/* ============================================
-   STRING COMPARATOR
-============================================ */
+// Comparar strings
 export function compareString(a, b) {
   const na = norm(a);
   const nb = norm(b);
@@ -51,9 +45,7 @@ export function compareString(a, b) {
   };
 }
 
-/* ============================================
-   GENDER COMPARATOR
-============================================ */
+// Comparar género
 export function compareGender(g1, g2) {
   if (!g1 || !g2) return { score: null, detail: { same: null } };
 
@@ -61,9 +53,7 @@ export function compareGender(g1, g2) {
   return { score: same ? 1 : 0, detail: { same } };
 }
 
-/* ============================================
-   BIRTH/DEATH YEAR COMPARATOR
-============================================ */
+// Comparar año de nacimiento/muerte
 export function compareBirthYear(y1, y2, maxDiff = 5) {
   if (!y1 || !y2) return { score: null, detail: { diffYears: null } };
 
@@ -76,9 +66,7 @@ export function compareBirthYear(y1, y2, maxDiff = 5) {
   };
 }
 
-/* ============================================
-   LOCATION COMPARATOR
-============================================ */
+// Comparar ubicación *
 export function compareLocation(a, b) {
   const na = norm(a);
   const nb = norm(b);
@@ -100,9 +88,7 @@ export function compareLocation(a, b) {
   };
 }
 
-/* ============================================
-   MAPA DE COMPARADORES
-============================================ */
+// Campos de comparación
 export const fieldComparators = {
   first_name: compareString,
   last_name: compareString,
@@ -120,9 +106,7 @@ export const fieldComparators = {
   death_place: compareLocation,
 };
 
-/* ============================================
-   PESOS
-============================================ */
+// Pesos
 export const fieldWeights = {
   first_name: 0.5,
   last_name: 0.66,
@@ -137,9 +121,7 @@ export const fieldWeights = {
   spouse_name: 0.4,
 };
 
-/* ============================================
-   COMPARACIÓN DETALLADA P1 vs P2
-============================================ */
+// Comparación
 export function comparePersonDetailed(p1, p2, fields, threshold = 0.6) {
   const results = [];
   let weightedSum = 0;
@@ -179,9 +161,6 @@ export function comparePersonDetailed(p1, p2, fields, threshold = 0.6) {
   };
 }
 
-/* ============================================
-   COMPARAR SOLO LOS PARES DEL ARRAY
-============================================ */
 export function compareSpecificPairs(people, fields, pairs, threshold = 0.6) {
   const results = [];
 

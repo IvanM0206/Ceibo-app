@@ -2,15 +2,13 @@ import { NextResponse } from "next/server";
 import { supabase } from "../../db";
 import { createClient } from "@supabase/supabase-js";
 
-// GET /api/trees → Obtener todos los árboles
+// GET todos los árboles
 
 export async function GET(req) {
   try {
-    // 1. Obtener token del header
     const authorization = req.headers.get("authorization");
     const token = authorization?.replace("Bearer ", "") || null;
 
-    // 2. Crear cliente autenticado con el token del usuario
     const supabaseAuth = createClient(
       process.env.DB_URL,
       process.env.DB_ANNON_KEY,
@@ -23,13 +21,10 @@ export async function GET(req) {
       }
     );
 
-    // 3. Obtener usuario autenticado
     const { data: userData } = await supabaseAuth.auth.getUser();
     const user = userData?.user;
 
-    // 4. Obtener árboles visibles:
-    //    - públicos
-    //    - o creados por el usuario autenticado
+    // Obtener árboles públicos y privados del usuario
     const { data: trees, error } = await supabase
       .from("family_trees")
       .select("*")
@@ -43,7 +38,6 @@ export async function GET(req) {
       return NextResponse.json([]);
     }
 
-    // 5. Obtener usuarios creadores
     const creatorIds = [...new Set(trees.map((t) => t.created_by))];
 
     const { data: usersData, error: usersError } = await supabase
@@ -57,7 +51,7 @@ export async function GET(req) {
 
     const usersById = Object.fromEntries(usersData.map((u) => [u.id, u]));
 
-    // 6. Obtener estadísticas de árboles
+    // Estadísticas de los árboles
     const { data: statsData, error: statsError } = await supabase
       .from("tree_stats")
       .select("tree_id, total_people, total_generations");
@@ -66,7 +60,6 @@ export async function GET(req) {
       return NextResponse.json({ error: statsError.message }, { status: 500 });
     }
 
-    // 7. Enriquecer árboles con stats + creador
     const enriched = trees.map((t) => {
       const stats = statsData.find((s) => s.tree_id === t.id) || {};
       return {
@@ -79,15 +72,13 @@ export async function GET(req) {
     });
 
     return NextResponse.json(enriched);
-
   } catch (err) {
     console.log(err);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }
 
-
-// POST /api/trees → Crear un nuevo árbol
+// POST crear un nuevo árbol
 export async function POST(req) {
   const body = await req.json();
   const { data, error } = await supabase
@@ -100,4 +91,4 @@ export async function POST(req) {
   }
   return NextResponse.json(data[0]);
 }
-``
+``;

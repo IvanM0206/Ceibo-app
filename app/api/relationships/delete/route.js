@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "../../../db";
 
-// 🚀 DELETE /api/relationships/delete → Eliminar una relación
+// DELETE una relación
 export async function DELETE(req) {
   const relationship = await req.json();
 

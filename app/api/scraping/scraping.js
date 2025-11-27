@@ -1,13 +1,11 @@
-// scraping.js — versión compatible con Next.js en Vercel
+// scraping.js
 import chromium from "@sparticuz/chromium";
 import puppeteer from "puppeteer-core";
 import * as cheerio from "cheerio";
 
 const CARD_SELECTOR = ".record_card.records_list_item";
 
-// ============================================
-// URL BUILDER
-// ============================================
+// Armar URL de búsqueda para MyHeritage
 export function buildMyHeritageUrl(nombre, apellido, anioNacimiento, lugar) {
   const baseUrl = "https://www.myheritage.es/research";
   const encodedNombre = encodeURIComponent(nombre);
@@ -35,9 +33,7 @@ export function buildMyHeritageUrl(nombre, apellido, anioNacimiento, lugar) {
   return `${baseUrl}?${queryParams}&qname=${qnameSegment}${anioSegment}${lugarSegment}&qevents=List`;
 }
 
-// ============================================
-// HTML PARSER
-// ============================================
+// Parser HTML
 export function extractData_myHeritage(html) {
   const $ = cheerio.load(html);
   const records = [];
@@ -94,9 +90,6 @@ export function extractData_myHeritage(html) {
   };
 }
 
-// ============================================
-// SCRAPING PRINCIPAL (adaptado para Vercel)
-// ============================================
 export async function scrapeData(
   nombreInput,
   apellidoInput,
@@ -113,7 +106,6 @@ export async function scrapeData(
   let browser;
 
   try {
-    // *** CONFIG PARA VERCEL ***
     const executablePath =
       process.env.CHROME_EXECUTABLE_PATH || (await chromium.executablePath);
 

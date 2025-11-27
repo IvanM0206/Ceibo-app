@@ -12,7 +12,6 @@ export async function POST(req) {
 
     if (error) return Response.json({ error: error.message }, { status: 400 });
 
-    // Devuelvo los tokens para que el FRONT los guarde en localStorage
     return Response.json({
       user: data.user,
       session: data.session,

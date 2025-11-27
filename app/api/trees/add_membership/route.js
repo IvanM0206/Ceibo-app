@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "../../../db";
 
-// 🚀 POST /api/trees/add_membership → Crear pertenencia (membership)
+// POST membership
 export async function POST(req) {
   const { data: dataMembership } = await req.json();
 

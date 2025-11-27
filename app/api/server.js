@@ -4,21 +4,22 @@ import peopleRoutes from "./routes/people.js";
 import relationshipsRoutes from "./routes/relationships.js";
 import treeRoutes from "./routes/tree.js";
 import authRoutes from "./routes/auth.js";
-import scrapingRoutes from "./routes/scraping.js"; // ✅ Nueva ruta
+import scrapingRoutes from "./routes/scraping.js";
 import distancesRoutes from "./routes/distances.js";
 
 const app = express();
 
-const allowedOrigins = [
-  "http://localhost:3000",
-  /\.vercel\.app$/,
-];
+const allowedOrigins = ["http://localhost:3000", /\.vercel\.app$/];
 
 export const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin) return callback(null, true); // permite requests sin origin (como desde el mismo dominio)
+    if (!origin) return callback(null, true);
 
-    if (allowedOrigins.some(o => (typeof o === "string" ? o === origin : o.test(origin)))) {
+    if (
+      allowedOrigins.some((o) =>
+        typeof o === "string" ? o === origin : o.test(origin)
+      )
+    ) {
       callback(null, true);
     } else {
       callback(new Error("No permitido por CORS"));
@@ -35,7 +36,7 @@ app.use("/api/people", peopleRoutes);
 app.use("/api/relationships", relationshipsRoutes);
 app.use("/api/trees", treeRoutes);
 app.use("/api/auth", authRoutes);
-app.use("/api/scraping", scrapingRoutes); // ✅ Endpoint scraping
+app.use("/api/scraping", scrapingRoutes);
 app.use("/api/distances", distancesRoutes);
 
 app.get("/", (req, res) => {

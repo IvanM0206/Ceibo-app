@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "../../../db";
 
-// 🚀 POST /api/relationships/add → Crear relaciones
+// POST crear nuevas relaciones
 export async function POST(req) {
   const { relationships } = await req.json();
 

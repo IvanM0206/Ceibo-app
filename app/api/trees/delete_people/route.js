@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "../../../db";
 
-// 🚀 DELETE /api/trees/delete_people → Eliminar personas del árbol
+// DELETE personas de un árbol
 export async function DELETE(req) {
   const { people, treeId } = await req.json();
 

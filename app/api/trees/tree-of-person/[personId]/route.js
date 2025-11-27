@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "../../../../db";
 
+// GET árbol de una persona
 export async function GET(req, { params }) {
   try {
     const personId = params.personId;

@@ -21,12 +21,8 @@ async function mergePeople(dataForMerge) {
   const sourcePersonTwoId = dataForMerge.sourcePersonTwoId;
   const newPersonData = dataForMerge.newPersonData;
 
-  // Cambiar "" a null
   const sanitized = Object.fromEntries(
-    Object.entries(newPersonData).map(([k, v]) => [
-      k,
-      v === "" ? null : v,
-    ])
+    Object.entries(newPersonData).map(([k, v]) => [k, v === "" ? null : v])
   );
 
   const { data, error } = await supabase.rpc("merge_people", {

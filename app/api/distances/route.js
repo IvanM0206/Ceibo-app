@@ -2,9 +2,7 @@ import { NextResponse } from "next/server";
 import { supabase } from "../../db.js";
 import { compareSpecificPairs } from "./comparation.js";
 
-/* ============================================
-   GET /api/comparations — compara distances
-============================================ */
+// GET comparaciones
 export async function GET() {
   const { data: data1, error: error1 } = await supabase
     .from("distances")
@@ -48,9 +46,7 @@ export async function GET() {
   return NextResponse.json(topResults.slice(0, 15));
 }
 
-/* ============================================
-   DELETE /api/comparations — elimina un par
-============================================ */
+// DELETE una comparacion, descartar
 export async function DELETE(request) {
   const body = await request.json();
 

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPeopleOfTree } from "../../../relationships/get_relationships_of_tree";
 
-// 🚀 POST /api/trees/people → Obtener personas del árbol
+// POST obtener personas de un árbol
 export async function POST(req) {
   const { treeId } = await req.json();
 

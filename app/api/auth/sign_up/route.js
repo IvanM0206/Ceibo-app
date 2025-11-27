@@ -16,7 +16,6 @@ export async function POST(req) {
       email,
       password,
       options: {
-        // 👉 CAMBIAR POR TU DOMINIO REAL
         emailRedirectTo: "https://v0-genetic-genealogy-web-app.vercel.app/",
       },
     });
