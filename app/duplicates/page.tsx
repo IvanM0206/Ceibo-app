@@ -1,11 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Search, User, ArrowLeft, TreePine } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
+import { User, ArrowLeft, TreePine } from "lucide-react";
 import Link from "next/link";
 import { getPeopleDistances } from "../services/get-distances-people";
 import { getTreeOfPerson } from "../services/get-trees";
@@ -13,88 +17,91 @@ import { deleteComparation } from "../services/delete-distances";
 import { Person } from "../types/person";
 import Loading from "../components/Loading";
 
+const fieldLabels: Record<string, string> = {
+  first_name: "Nombre",
+  last_name: "Apellido",
+  gender: "Género",
+  birth_date: "Fecha de nacimiento",
+  death_date: "Fecha de fallecimiento",
+  birth_place: "Lugar de nacimiento",
+  death_place: "Lugar de fallecimiento",
+};
+
 export default function ComparacionRegistros() {
   const [search, setSearch] = useState("");
 
-  const [comparaciones, setComparaciones] = useState<{
-    id: number;
-    full: {
-      field: string;
+  const [comparaciones, setComparaciones] = useState<
+    {
+      id: number;
+      full: {
+        field: string;
+        score: number;
+        detail: any;
+      }[];
+      personA: Person;
+      personB: Person;
       score: number;
-      detail: any;
-    }[];
-    personA: Person;
-    personB: Person;
-    score: number;
-    topMatches: {
-      field: string;
-      score: number;
-      detail: any
-    }[];
-  }[]>([]);
+      topMatches: {
+        field: string;
+        score: number;
+        detail: any;
+      }[];
+    }[]
+  >([]);
 
   const [comparacionesHechas, setComparacionesHechas] = useState(false);
 
-
   const [query, setQuery] = useState("");
 
-  const handleSearch = () => {
-    console.log("Buscando comparaciones con:", query);
-  };
+  function formatFieldResult(field: string, detail: any, score: number) {
+    switch (field) {
+      case "gender":
+        if (detail.same === null) return "Sin datos";
+        return detail.same ? "Mismo género" : "Género distinto";
 
-  // =========================
-// FORMATEADOR DE CAMPOS
-// =========================
+      case "birth_date":
+      case "death_date":
+        if (detail.diffYears == null) return "Sin datos";
+        return `Diferencia: ±${detail.diffYears} años`;
 
-function formatFieldResult(field: string, detail: any, score: number) {
+      case "birth_place":
+      case "death_place":
+        let txt = `${score}%`;
+        console.log("Score lugar:", score, detail);
+        if (detail.geoDistanceKm != null)
+          txt += ` (distancia ${detail.geoDistanceKm} km)`;
+        if (score === 0) return "Sin datos";
+        return txt;
 
-  switch (field) {
-    case "gender":
-      if (detail.same === null) return "Sin datos";
-      return detail.same ? "Mismo género" : "Género distinto";
-
-    case "birth_date":
-    case "death_date":
-      if (detail.diffYears == null) return "Sin datos";
-      return `Diferencia: ±${detail.diffYears} años`;
-
-    case "birth_place":
-    case "death_place":
-      let txt = `${score}%`;
-      if (detail.geoDistanceKm != null)
-        txt += ` (distancia ${detail.geoDistanceKm} km)`;
-      return txt;
-
-    default:
-      // STRING fields
-      return `${score}% sim.`; // ejemplo: "87% sim."
+      default:
+        // campos string
+        return `${score}% sim.`;
+    }
   }
-}
 
-  const filtradas = comparaciones.filter(c =>
-    c.personA.first_name.toLowerCase().includes(search.toLowerCase()) ||
-    c.personB.first_name.toLowerCase().includes(search.toLowerCase())
+  const filtradas = comparaciones.filter(
+    (c) =>
+      c.personA.first_name.toLowerCase().includes(search.toLowerCase()) ||
+      c.personB.first_name.toLowerCase().includes(search.toLowerCase())
   );
 
   const handleCancelar = (personAId: string, personBId: string) => {
-    deleteComparation(personAId, personBId).then(
-      (data) => {
+    deleteComparation(personAId, personBId)
+      .then((data) => {
         setComparaciones((prev) =>
-        prev.filter(
-          (item) =>
-            !(
-              item.personA === data.person_one_id &&
-              item.personB === data.person_two_id
-            )
-        )
-      );
-      }
-    ).catch(
-      (err) => {
+          prev.filter(
+            (item) =>
+              !(
+                item.personA === data.person_one_id &&
+                item.personB === data.person_two_id
+              )
+          )
+        );
+      })
+      .catch((err) => {
         console.error("El error obtenido fue: ", err);
         alert("Error eliminando distancias: ");
-      }
-    )
+      });
   };
 
   async function handleVerArbol(personId: string) {
@@ -113,27 +120,24 @@ function formatFieldResult(field: string, detail: any, score: number) {
     }
   }
 
-  async function getDistances(){
-    getPeopleDistances().then(
-      (people) => {
+  async function getDistances() {
+    getPeopleDistances()
+      .then((people) => {
         console.log("zzzz", people);
         setComparaciones(people);
         setComparacionesHechas(true);
-      }
-    ).catch(
-      (err) => {
+      })
+      .catch((err) => {
         alert("Error obteniendo distancias.");
-      }
-    );
+      });
   }
 
   useEffect(() => {
-      getDistances();
-    }, []);
+    getDistances();
+  }, []);
 
   return (
     <div className="h-screen bg-gray-50">
-      
       {/* Header */}
       <header className="border-b border-border bg-card">
         <div className="container mx-2 px-4 py-6 flex items-center gap-4">
@@ -148,36 +152,19 @@ function formatFieldResult(field: string, detail: any, score: number) {
               Comparación de Registros
             </h1>
             <p className="text-muted-foreground mt-1">
-              Revisa las coincidencias potenciales entre personas y decide si unificarlas o descartarlas.
+              Revisá las coincidencias potenciales entre personas para decidir
+              si unificarlas o descartarlas.
             </p>
           </div>
         </div>
       </header>
 
-      {/* Buscador */}
-      {/*<Card className="ml-5 mr-5 mt-5">
-        <CardContent className="flex flex-col md:flex-row gap-2 items-center">
-          <Input
-            placeholder="Buscar comparaciones por nombre..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="flex-1"
-          />
-          <Button onClick={handleSearch} className="flex items-center gap-2">
-            <Search className="h-4 w-4" />
-            Buscar
-          </Button>
-        </CardContent>
-      </Card>*/}
-
-      {/* Main Content */}
+      {/* Main */}
       <main className="flex-1 overflow-y-auto p-6 space-y-4">
-        {/* 1️⃣ Aún no se hicieron comparaciones → Loading */}
         {!comparacionesHechas ? (
           <Loading />
         ) : (
           <>
-            {/* 2️⃣ Comparaciones hechas pero no hubo resultados */}
             {comparacionesHechas && filtradas.length === 0 ? (
               <Card className="p-6 text-center border border-gray-300 shadow-sm">
                 <CardHeader>
@@ -186,17 +173,15 @@ function formatFieldResult(field: string, detail: any, score: number) {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="text-gray-600">
-                  No se encontraron coincidencias que superen el umbral definido.
+                  No se encontraron coincidencias considerables.
                 </CardContent>
               </Card>
             ) : (
-              /* 3️⃣ Sí hay resultados → mostrar lo que ya tenías */
               filtradas.map((c) => (
                 <Card key={c.id} className="hover:shadow-md transition">
                   <CardHeader className="flex justify-between items-center">
                     <CardTitle className="text-lg font-semibold">
                       <div className="flex items-center gap-4">
-                        
                         {/* PERSONA A */}
                         <div className="flex items-center gap-2">
                           <User className="w-5 h-5 text-gray-600" />
@@ -257,7 +242,7 @@ function formatFieldResult(field: string, detail: any, score: number) {
                         className="bg-gray-100 rounded-lg p-2 border border-gray-200"
                       >
                         <p className="font-medium capitalize">
-                          {crit.field.replace("_", " ")}
+                          {fieldLabels[crit.field] ?? crit.field}
                         </p>
 
                         <p className="text-gray-600">
@@ -274,7 +259,7 @@ function formatFieldResult(field: string, detail: any, score: number) {
                   <CardFooter className="flex justify-end gap-2">
                     <Button
                       variant="outline"
-                      className="border-gray-300 text-gray-700 hover:bg-gray-400"
+                      className="border-red-500 bg-red-500 text-white hover:bg-red-50 hover:text-red-700 hover:border-red-600"
                       onClick={() => handleCancelar(c.personA.id, c.personB.id)}
                     >
                       Rechazar
@@ -285,7 +270,9 @@ function formatFieldResult(field: string, detail: any, score: number) {
                       className="bg-green-600 hover:bg-green-700 text-white"
                       asChild
                     >
-                      <Link href={`/duplicates/${c.personA.id}/${c.personB.id}`}>
+                      <Link
+                        href={`/duplicates/${c.personA.id}/${c.personB.id}`}
+                      >
                         Unificar
                       </Link>
                     </Button>
@@ -296,7 +283,6 @@ function formatFieldResult(field: string, detail: any, score: number) {
           </>
         )}
       </main>
-
     </div>
   );
 }
