@@ -62,7 +62,7 @@ export default function TreesPage() {
                 Árboles Familiares
               </h1>
               <p className="text-muted-foreground mt-1">
-                Gestioná y mirá tu árbol genealógico
+                Gestioná y mirá tus árboles genealógicos
               </p>
             </div>
             <div className="flex items-center" style={{ gap: "10px" }}>
@@ -84,7 +84,7 @@ export default function TreesPage() {
       </header>
 
       <div className="container mx-auto px-4 py-8">
-        {/* Cuadrícula de Árboles */}
+        {/* Árboles */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {trees.map((tree) => (
             <Card key={tree.id} className="hover:shadow-lg transition-shadow">
@@ -155,21 +155,7 @@ export default function TreesPage() {
         </div>
 
         {/* Si no hay árboles */}
-        {trees.length === 0 && (
-          <Loading></Loading>
-          /*<Card className="text-center py-12">
-        <CardContent>
-          <TreePine className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-          <CardTitle className="mb-2">Todavía no hay Árboles Familiares</CardTitle>
-          <CardDescription className="mb-4">
-            Creá tu primer árbol familiar y empezá a armar tu genealogía.
-          </CardDescription>
-          <Button asChild>
-            <Link className="text-white" href="/trees/new">Crear Primer Árbol</Link>
-          </Button>
-        </CardContent>
-      </Card>*/
-        )}
+        {trees.length === 0 && <Loading></Loading>}
       </div>
     </div>
   );
