@@ -19,7 +19,7 @@ export default function LoginPage() {
     setError("");
     try {
       await logIn({ email, password });
-      // redirigir a home
+      // se entra por home
       window.location.href = "/";
     } catch (err: any) {
       setError(err.message || "Login failed");
@@ -69,14 +69,11 @@ export default function LoginPage() {
           </div>
 
           <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? "Signing in..." : "Sign In"}
+            {isSubmitting ? "Ingresando.." : "Ingresar"}
           </Button>
         </form>
 
-        <div className="mt-4 flex justify-between text-sm text-gray-500">
-          <Link href="/forgot-password" className="hover:text-gray-700">
-            ¿Olvidaste tu contraseña?
-          </Link>
+        <div className="mt-4 flex justify-center text-sm text-gray-500">
           <Link href="/signup" className="hover:text-gray-700">
             Crear cuenta
           </Link>
