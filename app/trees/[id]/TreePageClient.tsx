@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import Loading from "@/app/components/Loading";
 import TreeGraph from "../../components/TreeGraph.jsx";
 import { getTreeData } from "../../services/get-trees";
+import { useRouter } from "next/navigation";
 
 interface TreePageClientProps {
   id: string;
@@ -16,28 +17,20 @@ interface TreePageClientProps {
 export default function TreePageClient({ id }: TreePageClientProps) {
   const [baseTreeData, setBaseTreeData] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     let isMounted = true;
 
     async function fetchData() {
       if (!id) {
-        console.error("TreePageClient: No id provided");
         setError("No se proporcionó un ID de árbol");
         return;
       }
 
-      console.log("TreePageClient: Fetching tree data for id:", id);
       try {
         const data = await getTreeData(id);
-        console.log("TreePageClient: Received data:", data);
-        console.log("TreePageClient: total_people:", data?.total_people);
-        console.log(
-          "TreePageClient: total_generations:",
-          data?.total_generations
-        );
         if (isMounted && data) {
-          // Transform snake_case to camelCase and add stats
           const transformedData = {
             id: data.id,
             name: data.name,
@@ -47,14 +40,13 @@ export default function TreePageClient({ id }: TreePageClientProps) {
             peopleCount: data.total_people ?? 0,
             generationsCount: data.total_generations ?? 1,
           };
-          console.log("TreePageClient: Transformed data:", transformedData);
           setBaseTreeData(transformedData);
           setError(null);
         } else if (isMounted) {
           setError("No se encontraron datos del árbol");
         }
       } catch (err) {
-        console.error("Error fetching tree data:", err);
+        console.error("Error:", err);
         if (isMounted) {
           setError(
             err instanceof Error ? err.message : "Error al cargar el árbol"
@@ -73,7 +65,6 @@ export default function TreePageClient({ id }: TreePageClientProps) {
     // Guardamos el estado previo del body
     const prev = document.body.style.overflow;
 
-    // CLEANUP: cuando este componente se DESMONTE
     return () => {
       document.body.style.overflow = prev || "auto";
     };
@@ -86,11 +77,20 @@ export default function TreePageClient({ id }: TreePageClientProps) {
         <div className="container mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="/trees" className="flex items-center gap-2">
-                  <ArrowLeft className="h-4 w-4" />
-                  Volver
-                </Link>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  if (window.history.length > 1) {
+                    router.back();
+                  } else {
+                    router.push("/trees");
+                  }
+                }}
+                className="flex items-center gap-2"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Volver
               </Button>
 
               {error ? (
@@ -145,7 +145,7 @@ export default function TreePageClient({ id }: TreePageClientProps) {
       <div className="flex flex-1 overflow-hidden">
         {baseTreeData ? (
           <>
-            {/* Área del gráfico */}
+            {/* Visualización */}
             <div className="flex-1 relative">
               <TreeGraph treeId={id} />
             </div>
