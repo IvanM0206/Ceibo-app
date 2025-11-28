@@ -1194,6 +1194,7 @@ export default function TreeGraph({ treeId }) {
       const nuevaPersona = {
         id: personaCreada.id,
         first_name: personaCreada.first_name,
+        middle_name: personaCreada.middle_name,
         last_name: personaCreada.last_name,
         gender: personaCreada.gender,
         birth_date: personaCreada.birth_date,
@@ -1204,6 +1205,7 @@ export default function TreeGraph({ treeId }) {
         residence_place: personaCreada.residence_place,
         occupation: personaCreada.occupation,
         maiden_name: personaCreada.maiden_name,
+        notes: personaCreada.notes,
         padreId: null,
         madreId: null,
       };
@@ -1790,21 +1792,6 @@ export default function TreeGraph({ treeId }) {
                     selectedPerson={editingPersonValues}
                     onClose={() => {
                       setShowMorePersonInfo(false);
-                      setEditingPersonValues({
-                        firstName: undefined,
-                        middleName: undefined,
-                        lastName: undefined,
-                        birthDate: undefined,
-                        gender: undefined,
-                        birthPlace: undefined,
-                        deathDate: undefined,
-                        deathPlace: undefined,
-                        isLiving: undefined,
-                        notes: undefined,
-                        residencePlace: undefined,
-                        academicLevel: undefined,
-                        maidenName: undefined,
-                      });
                     }}
                   ></PersonInfo>
                 )}

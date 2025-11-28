@@ -19,7 +19,7 @@ export default function PersonInfoPanel({ selectedPerson, onClose }) {
         <CardHeader className="flex flex-row items-center justify-between">
           <div className="flex flex-column align-center">
             <CardTitle className="text-xl font-bold">
-              {selectedPerson.firstName} {selectedPerson.middleName}
+              {selectedPerson.firstName} {selectedPerson.middleName}{" "}
               {selectedPerson.lastName}
             </CardTitle>
           </div>
@@ -48,12 +48,14 @@ export default function PersonInfoPanel({ selectedPerson, onClose }) {
           </div>
 
           {/* Fecha de Defunción */}
-          <div>
-            <p className="text-sm text-muted-foreground">
-              Fecha de fallecimiento
-            </p>
-            <p className="font-medium">{selectedPerson.deathDate || "—"}</p>
-          </div>
+          {selectedPerson.isLiving && (
+            <div>
+              <p className="text-sm text-muted-foreground">
+                Fecha de fallecimiento
+              </p>
+              <p className="font-medium">{selectedPerson.deathDate || "—"}</p>
+            </div>
+          )}
 
           {/* Lugar de nacimiento */}
           <div>
@@ -62,12 +64,16 @@ export default function PersonInfoPanel({ selectedPerson, onClose }) {
           </div>
 
           {/* Lugar de fallecimiento */}
-          <div>
-            <p className="text-sm text-muted-foreground">
-              Lugar de fallecimiento
-            </p>
-            <p className="leading-tight">{selectedPerson.deathPlace || "—"}</p>
-          </div>
+          {selectedPerson.isLiving && (
+            <div>
+              <p className="text-sm text-muted-foreground">
+                Lugar de fallecimiento
+              </p>
+              <p className="leading-tight">
+                {selectedPerson.deathPlace || "—"}
+              </p>
+            </div>
+          )}
 
           {/* Lugar de residencia */}
           <div>

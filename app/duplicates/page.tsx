@@ -262,7 +262,7 @@ export default function ComparacionRegistros() {
                   <CardFooter className="flex justify-end gap-2">
                     <Button
                       variant="outline"
-                      className="border-red-500 bg-red-500 text-white hover:bg-red-50 hover:text-red-700 hover:border-red-600"
+                      className="border-red-500 bg-red-500 text-white hover:bg-red-700"
                       onClick={() => handleCancelar(c.personA.id, c.personB.id)}
                     >
                       Rechazar
