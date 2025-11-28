@@ -14,35 +14,35 @@ export default function CompareRecords() {
 
   const params = useParams();
 
-const idAParam = params.idA;
-const idBParam = params.idB;
+  const idAParam = params.idA;
+  const idBParam = params.idB;
 
-const idA =
-  typeof idAParam === "string"
-    ? idAParam
-    : Array.isArray(idAParam)
-    ? idAParam[0]
-    : "";
+  const idA =
+    typeof idAParam === "string"
+      ? idAParam
+      : Array.isArray(idAParam)
+      ? idAParam[0]
+      : "";
 
-const idB =
-  typeof idBParam === "string"
-    ? idBParam
-    : Array.isArray(idBParam)
-    ? idBParam[0]
-    : "";
+  const idB =
+    typeof idBParam === "string"
+      ? idBParam
+      : Array.isArray(idBParam)
+      ? idBParam[0]
+      : "";
 
   
   const [recordA, setRecordA] = useState<Person | null>(null);
   const [recordB, setRecordB] = useState<Person | null>(null);
 
-  // Obtener todos los campos presentes en cualquiera de los dos
+
   const allFields = useMemo(() => {
     return Array.from(
       new Set([...Object.keys(recordA || {}), ...Object.keys(recordB || {})])
     );
   }, [recordA, recordB]);
 
-  // Estado: valores elegidos
+
   const [selectedValues, setSelectedValues] = useState<GenericRecord>(() => {
     const initial: GenericRecord = {};
 
@@ -69,7 +69,7 @@ const idB =
     let isMounted = true;
 
     async function fetchDataIds() {
-      if (!idA || !idB) return; // don't call getPeopleData until we have a string id
+      if (!idA || !idB) return;
       try {
         const personA = await fetchPerson(idA);
         const personB = await fetchPerson(idB);
@@ -160,7 +160,6 @@ const idB =
         }
       })}
 
-      {/* BOTONES */}
       <div className="flex justify-end gap-4 pt-4">
         <button
           type="button"

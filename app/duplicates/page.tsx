@@ -67,7 +67,6 @@ export default function ComparacionRegistros() {
       case "birth_place":
       case "death_place":
         let txt = `${score}%`;
-        console.log("Score lugar:", score, detail);
         if (detail.geoDistanceKm != null)
           txt += ` (distancia ${detail.geoDistanceKm} km)`;
         if (score === 0) return "Sin datos";
@@ -104,19 +103,31 @@ export default function ComparacionRegistros() {
       });
   };
 
-  async function handleVerArbol(personId: string) {
+  async function handleVerArboles(person_one_id: string, person_two_id: string) {
     try {
-      const result = await getTreeOfPerson(personId);
+      console.log("IDs", person_one_id, person_two_id);
+      
+      const [personOne, personTwo] = await Promise.all([
+        getTreeOfPerson(person_one_id),
+        getTreeOfPerson(person_two_id)
+      ]);
 
-      if (!result.tree_id) {
-        alert("Esta persona no pertenece a ningún árbol.");
+      console.log("Personas", personOne);
+
+      if (!personOne.tree_id) {
+        alert("La primera persona no pertenece a ningún árbol.");
         return;
       }
 
-      window.location.href = `/trees/${result.tree_id}`;
+      if (!personTwo.tree_id) {
+        alert("La segunda persona no pertenece a ningún árbol.");
+        return;
+      }
+
+      window.location.href = `/dual-view/${personOne.tree_id}/${personTwo.tree_id}`;
     } catch (err) {
       console.error(err);
-      alert("Error obteniendo el árbol.");
+      alert("Error obteniendo los árboles.");
     }
   }
 
@@ -188,14 +199,6 @@ export default function ComparacionRegistros() {
                           <span>
                             {c.personA.first_name} {c.personA.last_name}
                           </span>
-
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleVerArbol(c.personA.id)}
-                          >
-                            <TreePine className="h-5 w-5" />
-                          </Button>
                         </div>
 
                         <span className="opacity-60">↔</span>
@@ -209,7 +212,7 @@ export default function ComparacionRegistros() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => handleVerArbol(c.personB.id)}
+                            onClick={() => handleVerArboles(c.personA.id, c.personB.id)}
                           >
                             <TreePine className="h-5 w-5" />
                           </Button>

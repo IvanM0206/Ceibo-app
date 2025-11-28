@@ -80,17 +80,19 @@ export default function TreePageClient({ id }: TreePageClientProps) {
               <Button
                 variant="ghost"
                 size="sm"
+                asChild
+                style={{
+                  cursor: "pointer"
+                }}
                 onClick={() => {
-                  if (window.history.length > 1) {
-                    router.back();
-                  } else {
-                    router.push("/trees");
-                  }
+                  window.location.href = "/trees";
                 }}
                 className="flex items-center gap-2"
               >
-                <ArrowLeft className="h-4 w-4" />
-                Volver
+                <div>
+                  <ArrowLeft className="h-4 w-4" />
+                  Volver
+                </div>
               </Button>
 
               {error ? (
