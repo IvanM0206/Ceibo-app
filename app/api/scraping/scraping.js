@@ -5,6 +5,11 @@ import * as cheerio from "cheerio";
 
 const CARD_SELECTOR = ".record_card.records_list_item";
 
+// Utilidad para esperar (reemplazo real de waitForTimeout)
+function delay(ms) {
+  return new Promise((res) => setTimeout(res, ms));
+}
+
 // URL builder
 export function buildMyHeritageUrl(nombre, apellido, anioNacimiento, lugar) {
   const baseUrl = "https://www.myheritage.es/research";
@@ -106,25 +111,25 @@ export async function scrapeData(
   let browser;
 
   try {
-    const executablePath = await chromium.executablePath(); // FIX ✔️
+    const executablePath = await chromium.executablePath(); 
 
     browser = await puppeteer.launch({
       args: chromium.args,
       defaultViewport: chromium.defaultViewport,
       executablePath,
       headless: chromium.headless,
-      ignoreHTTPSErrors: true,           // agregado ✔️
+      ignoreHTTPSErrors: true,
     });
 
     const page = await browser.newPage();
 
     await page.goto(url, {
-      waitUntil: "networkidle2",         // FIX ✔️ MyHeritage carga lento
+      waitUntil: "networkidle2",
       timeout: 120000,
     });
 
-    // Delay adicional para garantizar carga (al menos 2–4 segundos)
-    await page.waitForTimeout(3500);
+    // Reemplazo compatible de waitForTimeout
+    await delay(3500);
 
     const html = await page.content();
 
