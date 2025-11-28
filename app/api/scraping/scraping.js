@@ -5,7 +5,7 @@ import * as cheerio from "cheerio";
 
 const CARD_SELECTOR = ".record_card.records_list_item";
 
-// Armar URL de búsqueda para MyHeritage
+// URL builder
 export function buildMyHeritageUrl(nombre, apellido, anioNacimiento, lugar) {
   const baseUrl = "https://www.myheritage.es/research";
   const encodedNombre = encodeURIComponent(nombre);
@@ -33,7 +33,7 @@ export function buildMyHeritageUrl(nombre, apellido, anioNacimiento, lugar) {
   return `${baseUrl}?${queryParams}&qname=${qnameSegment}${anioSegment}${lugarSegment}&qevents=List`;
 }
 
-// Parser HTML
+// Parser
 export function extractData_myHeritage(html) {
   const $ = cheerio.load(html);
   const records = [];
@@ -106,25 +106,25 @@ export async function scrapeData(
   let browser;
 
   try {
-    const executablePath =
-      process.env.CHROME_EXECUTABLE_PATH || (await chromium.executablePath);
+    const executablePath = await chromium.executablePath(); // FIX ✔️
 
     browser = await puppeteer.launch({
       args: chromium.args,
       defaultViewport: chromium.defaultViewport,
       executablePath,
       headless: chromium.headless,
+      ignoreHTTPSErrors: true,           // agregado ✔️
     });
 
     const page = await browser.newPage();
 
     await page.goto(url, {
-      waitUntil: "domcontentloaded",
-      timeout: 60000,
+      waitUntil: "networkidle2",         // FIX ✔️ MyHeritage carga lento
+      timeout: 120000,
     });
 
-    // un pequeño delay por si MyHeritage tarda en cargar
-    await new Promise((r) => setTimeout(r, 2000));
+    // Delay adicional para garantizar carga (al menos 2–4 segundos)
+    await page.waitForTimeout(3500);
 
     const html = await page.content();
 
@@ -137,6 +137,6 @@ export async function scrapeData(
     };
   } catch (err) {
     if (browser) await browser.close();
-    throw new Error("Error durante el scraping: " + err.message);
+    throw new Error("Error durante el scraping en Vercel: " + err.message);
   }
 }

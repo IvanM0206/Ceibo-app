@@ -1,3 +1,6 @@
+export const runtime = "nodejs";        // 👈 Obligatorio para Puppeteer
+export const dynamic = "force-dynamic"; // 👈 Evita cache en Vercel
+
 import { scrapeData } from "./scraping";
 
 export async function POST(req) {
@@ -6,23 +9,25 @@ export async function POST(req) {
         const { nombreInput, apellidoInput, anioInput, lugarInput } = body;
 
         if (!nombreInput || !apellidoInput) {
-            return new Response(
-                JSON.stringify({ error: "Nombre y Apellido son obligatorios." }),
-                { status: 400, headers: { "Content-Type": "application/json" } }
+            return Response.json(
+                { error: "Nombre y Apellido son obligatorios." },
+                { status: 400 }
             );
         }
 
-        const data = await scrapeData(nombreInput, apellidoInput, anioInput, lugarInput);
+        const data = await scrapeData(
+            nombreInput,
+            apellidoInput,
+            anioInput,
+            lugarInput
+        );
 
-        return new Response(JSON.stringify(data), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-        });
+        return Response.json(data, { status: 200 });
 
     } catch (err) {
-        return new Response(
-            JSON.stringify({ error: err.message }),
-            { status: 500, headers: { "Content-Type": "application/json" } }
+        return Response.json(
+            { error: "Error interno en scraping: " + err.message },
+            { status: 500 }
         );
     }
 }
