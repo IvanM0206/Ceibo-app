@@ -1,4 +1,4 @@
--- Adding sample genealogy data for testing and demonstration
+-- Datos de muestra para la base de datos de genealogía
 
 -- Insert sample people
 INSERT INTO people (id, first_name, last_name, gender, birth_date, birth_place, death_date, death_place, is_living) VALUES

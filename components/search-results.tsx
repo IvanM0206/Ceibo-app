@@ -4,13 +4,6 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { User, Calendar, TreePine, Eye, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getTreeOfPerson } from "@/app/services/get-trees";
@@ -18,7 +11,7 @@ import { getTreeOfPerson } from "@/app/services/get-trees";
 interface SearchResultsProps {
   filters: any;
   hasSearched: boolean;
-  results: any[]; // 👈 acá recibís los resultados reales desde afuera
+  results: any[];
 }
 
 export function SearchResults({
@@ -26,7 +19,6 @@ export function SearchResults({
   hasSearched,
   results,
 }: SearchResultsProps) {
-  // ✅ Si ya buscó, usamos los resultados reales; si no, no mostramos nada
   const filteredResults = hasSearched ? results : [];
   const router = useRouter();
   const [loadingPersonId, setLoadingPersonId] = useState<string | null>(null);
@@ -87,14 +79,23 @@ export function SearchResults({
                 </Badge>
               )}
               {filters.gender && (
-                <Badge variant="secondary">Género: {filters.gender}</Badge>
+                <Badge variant="secondary">
+                  Género:{" "}
+                  {filters.gender === "Male"
+                    ? "Masculino"
+                    : filters.gender === "Female"
+                    ? "Femenino"
+                    : filters.gender === "any"
+                    ? "Cualquiera"
+                    : filters.gender}
+                </Badge>
               )}
             </div>
           </CardContent>
         </Card>
       )}
 
-      {/* Results List */}
+      {/* Resultados */}
       <div className="space-y-4">
         {filteredResults.map((person) => (
           <Card key={person.id} className="hover:shadow-md transition-shadow">
@@ -115,7 +116,13 @@ export function SearchResults({
                         {person.isLiving ? "Vivo" : "Fallecido"}
                       </Badge>
                       {person.gender && (
-                        <Badge variant="outline">{person.gender}</Badge>
+                        <Badge variant="outline">
+                          {person.gender === "Male"
+                            ? "Masculino"
+                            : person.gender === "Female"
+                            ? "Femenino"
+                            : "Otro/Desconocido"}
+                        </Badge>
                       )}
                       {person.matchScore && (
                         <div className="flex items-center gap-1">
@@ -198,7 +205,7 @@ export function SearchResults({
         ))}
       </div>
 
-      {/* No Results */}
+      {/* Sin Resultados */}
       {filteredResults.length === 0 && hasSearched && (
         <Card className="text-center py-12">
           <CardContent>

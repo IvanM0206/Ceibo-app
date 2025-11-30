@@ -1,6 +1,6 @@
--- Creating comprehensive database schema for genetic genealogy application
+-- Schema DB
 
--- People table - core entity for individuals in family trees
+-- People
 CREATE TABLE IF NOT EXISTS people (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   first_name VARCHAR(100),
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS people (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Relationships table - defines family connections
+-- Relationships
 CREATE TABLE IF NOT EXISTS relationships (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   person1_id UUID REFERENCES people(id) ON DELETE CASCADE,
@@ -27,14 +27,14 @@ CREATE TABLE IF NOT EXISTS relationships (
   relationship_type VARCHAR(20) NOT NULL CHECK (
     relationship_type IN ('parent', 'child', 'spouse', 'sibling')
   ),
-  start_date DATE, -- marriage date for spouses
-  end_date DATE,   -- divorce/death date
+  start_date DATE,
+  end_date DATE,
   notes TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   UNIQUE(person1_id, person2_id, relationship_type)
 );
 
--- Family trees table - allows multiple trees per user
+-- Family trees
 CREATE TABLE IF NOT EXISTS family_trees (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(255) NOT NULL,
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS family_trees (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Tree memberships - links people to specific trees
+-- Tree memberships
 CREATE TABLE IF NOT EXISTS tree_memberships (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   tree_id UUID REFERENCES family_trees(id) ON DELETE CASCADE,
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS tree_memberships (
   UNIQUE(tree_id, person_id)
 );
 
--- GEDCOM imports table - track imported files
+-- GEDCOM imports
 CREATE TABLE IF NOT EXISTS gedcom_imports (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   filename VARCHAR(255) NOT NULL,
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS gedcom_imports (
   error_message TEXT
 );
 
--- Sources table - track genealogical sources
+-- Sources
 CREATE TABLE IF NOT EXISTS sources (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title VARCHAR(500) NOT NULL,
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS sources (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Citations table - link people to sources
+-- Citations
 CREATE TABLE IF NOT EXISTS citations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   person_id UUID REFERENCES people(id) ON DELETE CASCADE,
@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS citations (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Create indexes for better performance
+-- Índices
 CREATE INDEX IF NOT EXISTS idx_people_names ON people(last_name, first_name);
 CREATE INDEX IF NOT EXISTS idx_people_dates ON people(birth_date, death_date);
 CREATE INDEX IF NOT EXISTS idx_people_places ON people(birth_place, death_place);
@@ -103,7 +103,7 @@ CREATE INDEX IF NOT EXISTS idx_tree_memberships_person ON tree_memberships(perso
 CREATE INDEX IF NOT EXISTS idx_citations_person ON citations(person_id);
 CREATE INDEX IF NOT EXISTS idx_citations_source ON citations(source_id);
 
--- Create updated_at trigger function
+-- Triggers
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -112,7 +112,6 @@ BEGIN
 END;
 $$ language 'plpgsql';
 
--- Apply updated_at triggers
 CREATE TRIGGER update_people_updated_at BEFORE UPDATE ON people
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
