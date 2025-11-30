@@ -202,46 +202,90 @@ export function compareSpecificPairs(people, fields, pairs, threshold = 0.6) {
 
   return results.sort((a, b) => b.score - a.score);
 }
+export function comparePairsWithDistanceRaw(people, fields, distances, threshold = 0.6) {
+  const results = [];
+
+  const peopleById = Object.fromEntries(people.map((p) => [p.id, p]));
+
+  for (const d of distances) {
+    const personA = peopleById[d.person_one_id];
+    const personB = peopleById[d.person_two_id];
+
+    if (!personA || !personB) continue;
+
+    const detailed = comparePersonDetailed(personA, personB, fields, threshold);
+    console.log(detailed)
+
+    const algorithmic_score = Number((detailed.score * 100).toFixed(2));
+
+    const distance_score = d.distance;
+
+    const final_score = Number(
+      (algorithmic_score * 0.8 + distance_score * 100 * 0.2).toFixed(2)
+    );
+    
+    const score = Number((distance_score * 100).toFixed(2));
+    results.push({
+      personA,
+      personB,
+      score,
+
+      distance_id: d.id,
+      distance_created_at: d.created_at,
+
+      topMatches: detailed.topMatches.map((m) => ({
+        field: m.field,
+        score: Number((m.score * 100).toFixed(2)),
+        detail: m.detail,
+      })),
+      full: detailed.fieldResults,
+    });
+  }
+
+  // ordenar por score final
+  return results.sort((a, b) => b.final_score - a.final_score);
+}
+
 
 router.get("/", async (req, res) => {
-  const { data: data1, error: error1 } = await supabase
+  const { data: distances, error: error1 } = await supabase
     .from("distances")
     .select("*");
+
   if (error1) return res.status(500).json({ error: error1.message });
-  if (!data1) return res.status(500).json({ error: "No distances found" });
-  else {
-    // Extraer IDs usados en distances
-    const peopleIds = [
-      ...new Set([
-        ...data1.map((d) => d.person_one_id),
-        ...data1.map((d) => d.person_two_id),
-      ]),
-    ];
+  if (!distances) return res.status(500).json({ error: "No distances found" });
 
-    const { data, error } = await supabase
-      .from("people")
-      .select("*")
-      .in("id", peopleIds);
+  // IDs únicos
+  const peopleIds = [
+    ...new Set([
+      ...distances.map((d) => d.person_one_id),
+      ...distances.map((d) => d.person_two_id),
+    ]),
+  ];
 
-    if (error) return res.status(500).json({ error: error.message });
+  const { data: people, error } = await supabase
+    .from("people")
+    .select("*")
+    .in("id", peopleIds);
 
-    const topResults = compareSpecificPairs(
-      data,
-      [
-        "first_name",
-        "last_name",
-        "gender",
-        "birth_place",
-        "birth_date",
-        "death_place",
-        "death_date",
-      ],
-      data1,
-      0.6
-    );
+  if (error) return res.status(500).json({ error: error.message });
 
-    res.json(topResults.slice(0, 10));
-  }
+  const topResults = comparePairsWithDistanceRaw(
+    people,
+    [
+      "first_name",
+      "last_name",
+      "gender",
+      "birth_place",
+      "birth_date",
+      "death_place",
+      "death_date",
+    ],
+    distances,
+    0.1
+  );
+
+  return res.json(topResults);
 });
 
 router.delete("/", async (req, res) => {

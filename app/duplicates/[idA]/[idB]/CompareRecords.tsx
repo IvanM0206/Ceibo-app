@@ -152,6 +152,7 @@ export default function CompareRecords() {
   }, [recordA, recordB, allFields]);
 
   async function unification() {
+    setUnificando(true);
     for (const field of allFields) {
       if (
         field !== "id" &&
@@ -282,7 +283,7 @@ export default function CompareRecords() {
           className="px-6 py-2 cursor-pointer rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition"
           onClick={unification}
         >
-          {unificando ? "Unficandose...": "Unificar"}
+          {unificando ? "Unificandose...": "Unificar"}
         </button>
       </div>
     </div>
