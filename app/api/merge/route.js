@@ -5,7 +5,6 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function POST(req) {
-
   try {
     const body = await req.json();
     console.log("body", body);
@@ -30,12 +29,10 @@ async function mergePeople(dataForMerge) {
     Object.entries(newPersonData).map(([k, v]) => [k, v === "" ? null : v])
   );
 
-  console.log(sourcePersonOneId, sourcePersonTwoId, newPersonData, dataForMerge);
-
-  const {data, error} = await supabase.rpc("merge_people", {
-      source_id_1: sourcePersonOneId || null,
-      source_id_2: sourcePersonTwoId || null,
-      attrs: sanitized ? JSON.parse(JSON.stringify(sanitized)) : {}
+  const { data, error } = await supabase.rpc("merge_people", {
+    source_id_1: sourcePersonOneId || null,
+    source_id_2: sourcePersonTwoId || null,
+    attrs: sanitized ? JSON.parse(JSON.stringify(sanitized)) : {},
   });
 
   if (error) throw error;

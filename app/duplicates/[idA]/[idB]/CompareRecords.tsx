@@ -152,24 +152,35 @@ export default function CompareRecords() {
 
   async function unification() {
     setUnificando(true);
-    for (const field of allFields) {
-      if (
-        field !== "id" &&
-        (selectedValues[field] === undefined || selectedValues[field] === "")
-      ) {
-        alert(`El campo "${fieldLabels[field] ?? field}" no fue seleccionado.`);
+    const requiredFields = ["first_name", "last_name"];
+
+    for (const field of requiredFields) {
+      if (!selectedValues[field] || selectedValues[field].trim() === "") {
+        alert(`El campo "${fieldLabels[field] ?? field}" es obligatorio.`);
+        setUnificando(false);
         return;
       }
     }
 
-    console.log("records", recordA, recordB);
-    mergePeople(recordA!.id, recordB!.id, selectedValues)
-      .then((data) => {
+    try {
+      const result = await mergePeople(
+        recordA!.id,
+        recordB!.id,
+        selectedValues
+      );
+
+      const newId = result;
+
+      if (!newId) {
+        console.error("No se recibió el ID del registro unificado");
         router.back();
-      })
-      .catch((err) => {
-        console.error("Error:", err);
-      });
+        return;
+      }
+
+      router.push(`/arbol/${newId}`);
+    } catch (err) {
+      console.error("Error:", err);
+    }
   }
 
   return (
