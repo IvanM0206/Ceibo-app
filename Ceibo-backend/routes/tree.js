@@ -101,7 +101,6 @@ router.get("/tree-of-person/:personId", async (req, res) => {
 
 // Obtener data del árbol
 router.post("/data", async (req, res) => {
-  // Filtrar según "id" del árbol
   const treeId = req.body.treeId;
   if (!treeId) return res.status(400).json({ error: "treeId es requerido" });
 
@@ -121,7 +120,6 @@ router.post("/data", async (req, res) => {
 
   if (statsError) {
     console.error("Error fetching tree stats:", statsError);
-    // Don't fail if stats don't exist, just use defaults
   }
 
   // Enriquecer datos con estadísticas
@@ -136,7 +134,6 @@ router.post("/data", async (req, res) => {
 
 // Obtener personas del árbol
 router.post("/data/people", async (req, res) => {
-  // Filtrar según "id" del árbol
   const treeId = req.body.treeId;
   if (!treeId) return res.status(400).json({ error: "treeId es requerido" });
 
