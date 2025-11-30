@@ -7,20 +7,19 @@ const CARD_SELECTOR = '.record_card.records_list_item';
 function sanitizeValue(value) {
     if (!value) return "Dato no disponible";
 
-    // Muy pocas vocales → probablemente basura
     const vowelCount = (value.match(/[aeiouáéíóú]/gi) || []).length;
 
-    // Muchos caracteres raros
+    const consonantCount = (value.match(/[bcdfghjklmnñpqrstvwxyz]/gi) || []).length;
+
     const specialCount = (value.match(/[^a-z0-9áéíóú\s]/gi) || []).length;
 
-    // Casi todas mayúsculas y largo → sospechoso
     const allCaps = /^[A-Z]{6,}$/.test(value);
 
     if (
-        vowelCount < 2 &&
+        (vowelCount < 2 &&
         value.length > 6 ||
         specialCount > 4 ||
-        allCaps
+        allCaps) || consonantCount >= 5
     ) {
         return "Dato no disponible";
     }
