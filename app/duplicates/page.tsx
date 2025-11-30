@@ -131,7 +131,7 @@ export default function ComparacionRegistros() {
         return;
       }
 
-      window.location.href = `/dual-view/${personOne.tree_id}/${personTwo.tree_id}`;
+      window.location.href = `/dual-view/${personOne.tree_id}/${personTwo.tree_id}?a=${person_one_id}&b=${person_two_id}`;
     } catch (err) {
       console.error(err);
       alert("Error obteniendo los árboles.");
@@ -217,13 +217,15 @@ export default function ComparacionRegistros() {
                           </span>
 
                           <Button
-                            variant="ghost"
-                            size="icon"
+                            variant="secondary"
+                            size="sm"
+                            className="flex items-center gap-2 border border-gray-300"
                             onClick={() =>
                               handleVerArboles(c.personA.id, c.personB.id)
                             }
                           >
-                            <TreePine className="h-5 w-5" />
+                            <TreePine className="h-4 w-4" />
+                            <span>Ver árboles</span>
                           </Button>
                         </div>
                       </div>
