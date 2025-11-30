@@ -13,7 +13,7 @@ export async function DELETE(req) {
   }
 
   const { data, error } = await supabase
-    .from("family_tree")
+    .from("family_trees")
     .delete()
     .eq("id", treeId);
 
