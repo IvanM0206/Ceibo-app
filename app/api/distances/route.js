@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase } from "../../db.js";
-import { compareSpecificPairs } from "./comparation.js";
+import { comparePairsWithDistanceRaw } from "./comparation.js";
 
 // GET comparaciones
 export async function GET() {
@@ -49,7 +49,7 @@ export async function GET() {
       0.1
     );
 
-    return NextResponse.json(topResults, { status: 200 });
+    return NextResponse.json(topResults);
   } catch (err) {
     console.error(err);
     return NextResponse.json(
