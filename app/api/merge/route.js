@@ -2,8 +2,12 @@ import { NextResponse } from "next/server";
 import { supabase } from "../../db";
 
 export async function POST(req) {
+
+  console.log(req);
+
   try {
     const body = await req.json();
+    console.log("body", body);
     const data = await mergePeople(body);
 
     return NextResponse.json(data);
@@ -25,7 +29,7 @@ async function mergePeople(dataForMerge) {
     Object.entries(newPersonData).map(([k, v]) => [k, v === "" ? null : v])
   );
 
-  console.log(sourcePersonOneId, sourcePersonTwoId, newPersonData);
+  console.log(sourcePersonOneId, sourcePersonTwoId, newPersonData, dataForMerge);
 
   const {data, error} = await supabase.rpc("merge_people", {
       source_id_1: sourcePersonOneId || null,
