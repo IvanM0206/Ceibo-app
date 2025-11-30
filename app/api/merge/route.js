@@ -25,10 +25,10 @@ async function mergePeople(dataForMerge) {
     Object.entries(newPersonData).map(([k, v]) => [k, v === "" ? null : v])
   );
 
-  const { data, error } = await supabase.rpc("merge_people", {
-    attrs: sanitized,
-    source_id_1: sourcePersonOneId,
-    source_id_2: sourcePersonTwoId,
+  const {data, error} = await supabase.rpc("merge_people", {
+      source_id_1: sourcePersonOneId || "",
+      source_id_2: sourcePersonTwoId || "",
+      attrs: sanitized || {}
   });
 
   if (error) throw error;

@@ -208,7 +208,6 @@ export function comparePairsWithDistanceRaw(people, fields, distances, threshold
     if (!personA || !personB) continue;
 
     const detailed = comparePersonDetailed(personA, personB, fields, threshold);
-    console.log(detailed)
 
     const algorithmic_score = Number((detailed.score * 100).toFixed(2));
 
