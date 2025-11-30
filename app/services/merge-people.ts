@@ -21,6 +21,12 @@ export async function mergePeople(
     occupation?: string;
   }
 ) {
+
+  console.log(sourcePersonOneId, sourcePersonTwoId, JSON.stringify({
+      sourcePersonOneId: sourcePersonOneId,
+      sourcePersonTwoId: sourcePersonTwoId,
+      newPersonData: newPersonData,
+    }));
   const res = await fetch(`${API_URL}/merge`, {
     method: "POST",
     headers: {

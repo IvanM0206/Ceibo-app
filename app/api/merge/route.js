@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { supabase } from "../../db";
 
-export async function POST(req) {
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
-  console.log(req);
+export async function POST(req) {
 
   try {
     const body = await req.json();

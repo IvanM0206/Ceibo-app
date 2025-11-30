@@ -162,6 +162,7 @@ export default function CompareRecords() {
       }
     }
 
+    console.log("records", recordA, recordB);
     mergePeople(recordA!.id, recordB!.id, selectedValues)
       .then((data) => {
         router.back();
