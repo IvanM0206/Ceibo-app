@@ -8,6 +8,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { fetchPerson } from "@/app/services/get-person-by-id";
 import { mergePeople } from "@/app/services/merge-people";
+import { getTreeOfPerson } from "@/app/services/get-trees";
 
 export type GenericRecord = {
   [key: string]: any;
@@ -171,13 +172,16 @@ export default function CompareRecords() {
 
       const newId = result;
 
+      // Buscar árbol de newId de persona
+      const tree = await getTreeOfPerson(newId);
+
       if (!newId) {
         console.error("No se recibió el ID del registro unificado");
         router.back();
         return;
       }
 
-      router.push(`/arbol/${newId}`);
+      router.push(`/trees/${tree.tree_id}`);
     } catch (err) {
       console.error("Error:", err);
     }
