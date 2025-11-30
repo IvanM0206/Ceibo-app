@@ -4,46 +4,59 @@ import { compareSpecificPairs } from "./comparation.js";
 
 // GET comparaciones
 export async function GET() {
-  const { data: data1, error: error1 } = await supabase
-    .from("distances")
-    .select("*");
+  try {
+    const { data: distances, error: error1 } = await supabase
+      .from("distances")
+      .select("*");
 
-  if (error1)
-    return NextResponse.json({ error: error1.message }, { status: 500 });
-  if (!data1)
-    return NextResponse.json({ error: "No distances found" }, { status: 500 });
+    if (error1)
+      return NextResponse.json({ error: error1.message }, { status: 500 });
 
-  const peopleIds = [
-    ...new Set([
-      ...data1.map((d) => d.person_one_id),
-      ...data1.map((d) => d.person_two_id),
-    ]),
-  ];
+    if (!distances)
+      return NextResponse.json(
+        { error: "No distances found" },
+        { status: 500 }
+      );
 
-  const { data, error } = await supabase
-    .from("people")
-    .select("*")
-    .in("id", peopleIds);
+    // IDs únicos
+    const peopleIds = [
+      ...new Set([
+        ...distances.map((d) => d.person_one_id),
+        ...distances.map((d) => d.person_two_id),
+      ]),
+    ];
 
-  if (error)
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const { data: people, error } = await supabase
+      .from("people")
+      .select("*")
+      .in("id", peopleIds);
 
-  const topResults = compareSpecificPairs(
-    data,
-    [
-      "first_name",
-      "last_name",
-      "gender",
-      "birth_place",
-      "birth_date",
-      "death_place",
-      "death_date",
-    ],
-    data1,
-    0.6
-  );
+    if (error)
+      return NextResponse.json({ error: error.message }, { status: 500 });
 
-  return NextResponse.json(topResults.slice(0, 15));
+    const topResults = comparePairsWithDistanceRaw(
+      people,
+      [
+        "first_name",
+        "last_name",
+        "gender",
+        "birth_place",
+        "birth_date",
+        "death_place",
+        "death_date",
+      ],
+      distances,
+      0.1
+    );
+
+    return NextResponse.json(topResults, { status: 200 });
+  } catch (err) {
+    console.error(err);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
 }
 
 // DELETE una comparacion, descartar
