@@ -73,7 +73,6 @@ export default function ComparacionRegistros() {
         return txt;
 
       default:
-        // campos string
         return `${score}% sim.`;
     }
   }
@@ -87,14 +86,19 @@ export default function ComparacionRegistros() {
   const handleCancelar = (personAId: string, personBId: string) => {
     deleteComparation(personAId, personBId)
       .then((data) => {
+        const deleted = data[0];
+        if (!deleted) return;
+
+        const id1 = String(deleted.person_one_id);
+        const id2 = String(deleted.person_two_id);
+
         setComparaciones((prev) =>
-          prev.filter(
-            (item) =>
-              !(
-                item.personA === data.person_one_id &&
-                item.personB === data.person_two_id
-              )
-          )
+          prev.filter((item) => {
+            const a = String(item.personA.id);
+            const b = String(item.personB.id);
+
+            return !((a === id1 && b === id2) || (a === id2 && b === id1));
+          })
         );
       })
       .catch((err) => {
@@ -103,13 +107,16 @@ export default function ComparacionRegistros() {
       });
   };
 
-  async function handleVerArboles(person_one_id: string, person_two_id: string) {
+  async function handleVerArboles(
+    person_one_id: string,
+    person_two_id: string
+  ) {
     try {
       console.log("IDs", person_one_id, person_two_id);
-      
+
       const [personOne, personTwo] = await Promise.all([
         getTreeOfPerson(person_one_id),
-        getTreeOfPerson(person_two_id)
+        getTreeOfPerson(person_two_id),
       ]);
 
       console.log("Personas", personOne);
@@ -212,7 +219,9 @@ export default function ComparacionRegistros() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => handleVerArboles(c.personA.id, c.personB.id)}
+                            onClick={() =>
+                              handleVerArboles(c.personA.id, c.personB.id)
+                            }
                           >
                             <TreePine className="h-5 w-5" />
                           </Button>
