@@ -10,8 +10,42 @@ export type GenericRecord = {
   [key: string]: any;
 };
 
-export default function CompareRecords() {
+const fieldLabels: Record<string, string> = {
+  first_name: "Nombre",
+  middle_name: "Segundo nombre",
+  last_name: "Apellido",
+  maiden_name: "Apellido de soltera",
+  gender: "Género",
+  birth_date: "Fecha de nacimiento",
+  birth_place: "Lugar de nacimiento",
+  death_date: "Fecha de fallecimiento",
+  death_place: "Lugar de fallecimiento",
+  is_living: "Vive?",
+  notes: "Notas",
+  residence_place: "Lugar de residencia",
+  academic_level: "Nivel académico",
+  occupation: "Ocupación",
+};
 
+function translateValue(field: string, value: any) {
+  if (value === null || value === undefined) return "";
+
+  if (field === "is_living") {
+    return value ? "Sí" : "No";
+  }
+
+  if (field === "gender") {
+    const map: Record<string, string> = {
+      Male: "Masculino",
+      Female: "Femenino",
+      Unknown: "Desconocido",
+    };
+    return map[value] ?? value;
+  }
+
+  return value;
+}
+export default function CompareRecords() {
   const params = useParams();
 
   const idAParam = params.idA;
@@ -31,17 +65,14 @@ export default function CompareRecords() {
       ? idBParam[0]
       : "";
 
-  
   const [recordA, setRecordA] = useState<Person | null>(null);
   const [recordB, setRecordB] = useState<Person | null>(null);
-
 
   const allFields = useMemo(() => {
     return Array.from(
       new Set([...Object.keys(recordA || {}), ...Object.keys(recordB || {})])
     );
   }, [recordA, recordB]);
-
 
   const [selectedValues, setSelectedValues] = useState<GenericRecord>(() => {
     const initial: GenericRecord = {};
@@ -78,7 +109,7 @@ export default function CompareRecords() {
           setRecordB(personB.data);
         }
       } catch (err) {
-        console.error("Error fetching people data:", err);
+        console.error("Error:", err);
       }
     }
 
@@ -88,14 +119,50 @@ export default function CompareRecords() {
     };
   }, [idA, idB]);
 
+  useEffect(() => {
+    if (!recordA || !recordB) return;
+
+    const initial: GenericRecord = {};
+
+    allFields.forEach((field: string) => {
+      if (field === "id") return;
+
+      const fieldParsed = field as keyof Person;
+      const a = recordA[fieldParsed];
+      const b = recordB[fieldParsed];
+
+      if (a !== undefined && b !== undefined && a === b) {
+        initial[field] = a;
+      } else if (a && !b) {
+        initial[field] = a;
+      } else if (b && !a) {
+        initial[field] = b;
+      } else {
+        initial[field] = a ?? b ?? "";
+      }
+    });
+
+    setSelectedValues(initial);
+  }, [recordA, recordB, allFields]);
+
   async function unification() {
-    console.log("records", recordA, recordB);
-    mergePeople(recordA!.id, recordB!.id, selectedValues).then((data) => {
-      router.back();
+    for (const field of allFields) {
+      if (
+        field !== "id" &&
+        (selectedValues[field] === undefined || selectedValues[field] === "")
+      ) {
+        alert(`El campo "${fieldLabels[field] ?? field}" no fue seleccionado.`);
+        return;
+      }
     }
-    ).catch((err) => {
-      console.error("Error unifying people:", err);
-    })
+
+    mergePeople(recordA!.id, recordB!.id, selectedValues)
+      .then((data) => {
+        router.back();
+      })
+      .catch((err) => {
+        console.error("Error:", err);
+      });
   }
 
   return (
@@ -103,60 +170,73 @@ export default function CompareRecords() {
       <h2 className="text-3xl font-bold text-black">Comparar registros</h2>
 
       {allFields.map((field) => {
-        if(field !== "id"){
+        if (field !== "id") {
           const fieldParsed = field as keyof Person;
-        const valueA = recordA?.[fieldParsed] ?? "";
-        const valueB = recordB?.[fieldParsed] ?? "";
-        const selected = selectedValues[field];
+          const valueA = recordA?.[fieldParsed] ?? "";
+          const valueB = recordB?.[fieldParsed] ?? "";
+          const selected = selectedValues[field];
 
-        console.log(field, valueA, valueB);
+          const isEmptyA =
+            valueA === "" || valueA === null || valueA === undefined;
+          const isEmptyB =
+            valueB === "" || valueB === null || valueB === undefined;
 
-        return (
-          <div
-            key={field}
-            className="p-4 border rounded-xl bg-gray-50 flex flex-col gap-3"
-          >
-            <h3 className="font-semibold text-lg capitalize text-gray-700">
-              {field}
-            </h3>
+          if (isEmptyA && isEmptyB) return null;
 
-            <div className="grid grid-cols-3 gap-4 items-center">
-              {/* Valor A */}
-              <button
-                type="button"
-                onClick={() => selectValue(field, valueA)}
-                className={`p-3 rounded-xl border text-left transition ${
-                  selected === valueA
-                    ? "border-green-600 bg-green-100"
-                    : "border-gray-300 hover:bg-gray-100"
-                }`}
-              >
-                <strong className="text-black">A:</strong>{" "}
-                {String(valueA) || <span className="text-gray-400">— vacío —</span>}
-              </button>
+          return (
+            <div
+              key={field}
+              className="p-4 border rounded-xl bg-gray-50 flex flex-col gap-3"
+            >
+              <h3 className="font-semibold text-lg capitalize text-gray-700">
+                {fieldLabels[field] || field}
+              </h3>
 
-              {/* Valor B */}
-              <button
-                type="button"
-                onClick={() => selectValue(field, valueB)}
-                className={`p-3 rounded-xl border text-left transition ${
-                  selected === valueB
-                    ? "border-green-600 bg-green-100"
-                    : "border-gray-300 hover:bg-gray-100"
-                }`}
-              >
-                <strong className="text-black">B:</strong>{" "}
-                {String(valueB) || <span className="text-gray-400">— vacío —</span>}
-              </button>
+              <div className="grid grid-cols-3 gap-4 items-center">
+                {/* Valor A */}
+                <button
+                  type="button"
+                  onClick={() => selectValue(field, valueA)}
+                  className={`p-3 rounded-xl border text-left transition ${
+                    selected === valueA
+                      ? "border-green-600 bg-green-100"
+                      : "border-gray-300 hover:bg-gray-100"
+                  }`}
+                >
+                  <strong className="text-black">A:</strong>{" "}
+                  {translateValue(field, valueA) || (
+                    <span className="text-gray-400">— sin datos —</span>
+                  )}
+                </button>
 
-              {/* Resultado final */}
-              <div className="p-3 border rounded-xl bg-white text-black">
-                <strong>Final:</strong>{" "}
-                {selected !== undefined ? String(selected) : <span className="text-gray-400">— vacío —</span>}
+                {/* Valor B */}
+                <button
+                  type="button"
+                  onClick={() => selectValue(field, valueB)}
+                  className={`p-3 rounded-xl border text-left transition ${
+                    selected === valueB
+                      ? "border-green-600 bg-green-100"
+                      : "border-gray-300 hover:bg-gray-100"
+                  }`}
+                >
+                  <strong className="text-black">B:</strong>{" "}
+                  {translateValue(field, valueB) || (
+                    <span className="text-gray-400">— sin datos —</span>
+                  )}
+                </button>
+
+                {/* Resultado final */}
+                <div className="p-3 border rounded-xl bg-white text-black">
+                  <strong>Final:</strong>{" "}
+                  {selected !== undefined ? (
+                    translateValue(field, selected)
+                  ) : (
+                    <span className="text-gray-400">— sin datos —</span>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        );
+          );
         }
       })}
 
@@ -164,7 +244,9 @@ export default function CompareRecords() {
         <button
           type="button"
           className="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 transition"
-          onClick={() => {router.back();}}
+          onClick={() => {
+            router.back();
+          }}
         >
           Cancelar
         </button>
