@@ -61,7 +61,7 @@ export default function BasePersonForm({
               { value: "", label: "Seleccionar" },
               { value: "Male", label: "Masculino" },
               { value: "Female", label: "Femenino" },
-              { value: "Other", label: "Otro" },
+              { value: "Unknown", label: "Otro" },
             ]}
           />
         </div>

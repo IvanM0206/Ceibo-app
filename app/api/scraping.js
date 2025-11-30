@@ -4,6 +4,30 @@ import * as cheerio from 'cheerio';
 
 const CARD_SELECTOR = '.record_card.records_list_item';
 
+function sanitizeValue(value) {
+    if (!value) return "Dato no disponible";
+
+    // Muy pocas vocales → probablemente basura
+    const vowelCount = (value.match(/[aeiouáéíóú]/gi) || []).length;
+
+    // Muchos caracteres raros
+    const specialCount = (value.match(/[^a-z0-9áéíóú\s]/gi) || []).length;
+
+    // Casi todas mayúsculas y largo → sospechoso
+    const allCaps = /^[A-Z]{6,}$/.test(value);
+
+    if (
+        vowelCount < 2 &&
+        value.length > 6 ||
+        specialCount > 4 ||
+        allCaps
+    ) {
+        return "Dato no disponible";
+    }
+
+    return value;
+}
+
 export function buildMyHeritageUrl(nombre, apellido, anioNacimiento, lugar) {
     const baseUrl = 'https://www.myheritage.es/research';
     const encodedNombre = encodeURIComponent(nombre);
@@ -56,9 +80,13 @@ export function extractData_myHeritage(html) {
 
         const details = $card.find('.fields_list_item').map((i, el) => {
             const label = $(el).find('.label').text().trim();
-            const value = $(el).find('.value').text().trim();
+            let value = $(el).find('.value').text().trim();
+
+            value = sanitizeValue(value);
+
             return { label, value };
         }).get();
+
 
         if (name) {
             records.push({
