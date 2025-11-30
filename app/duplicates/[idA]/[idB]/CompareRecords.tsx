@@ -73,7 +73,6 @@ export default function CompareRecords() {
 
   const [unificando, setUnificando] = useState(false);
 
-
   const allFields = useMemo(() => {
     return Array.from(
       new Set([...Object.keys(recordA || {}), ...Object.keys(recordB || {})])
@@ -188,105 +187,105 @@ export default function CompareRecords() {
               Unificación de Registros
             </h1>
             <p className="text-muted-foreground mt-1">
-              Compará los campos de los registros, elegí cuales queres y crea un solo registro con toda la información
+              Compará los campos de los registros, elegí cuales queres y crea un
+              solo registro con toda la información
             </p>
           </div>
         </div>
       </header>
 
       <div className="w-full mt-5 p-6 border rounded-2xl bg-white space-y-6 shadow-sm">
-      {allFields.map((field) => {
-        if (field !== "id") {
-          const fieldParsed = field as keyof Person;
-          const valueA = recordA?.[fieldParsed] ?? "";
-          const valueB = recordB?.[fieldParsed] ?? "";
-          const selected = selectedValues[field];
+        {allFields.map((field) => {
+          if (field !== "id") {
+            const fieldParsed = field as keyof Person;
+            const valueA = recordA?.[fieldParsed] ?? "";
+            const valueB = recordB?.[fieldParsed] ?? "";
+            const selected = selectedValues[field];
 
-          const isEmptyA =
-            valueA === "" || valueA === null || valueA === undefined;
-          const isEmptyB =
-            valueB === "" || valueB === null || valueB === undefined;
+            const isEmptyA =
+              valueA === "" || valueA === null || valueA === undefined;
+            const isEmptyB =
+              valueB === "" || valueB === null || valueB === undefined;
 
-          if (isEmptyA && isEmptyB) return null;
+            if (isEmptyA && isEmptyB) return null;
 
-          return (
-            <div
-              key={field}
-              className="p-4 border rounded-xl bg-gray-50 flex flex-col gap-3"
-            >
-              <h3 className="font-semibold text-lg capitalize text-gray-700">
-                {fieldLabels[field] || field}
-              </h3>
+            return (
+              <div
+                key={field}
+                className="p-4 border rounded-xl bg-gray-50 flex flex-col gap-3"
+              >
+                <h3 className="font-semibold text-lg capitalize text-gray-700">
+                  {fieldLabels[field] || field}
+                </h3>
 
-              <div className="grid grid-cols-3 gap-4 items-center">
-                {/* Valor A */}
-                <button
-                  type="button"
-                  onClick={() => selectValue(field, valueA)}
-                  className={`p-3 rounded-xl border text-left transition ${
-                    selected === valueA
-                      ? "border-green-600 bg-green-100"
-                      : "border-gray-300 hover:bg-gray-100"
-                  }`}
-                >
-                  <strong className="text-black">A:</strong>{" "}
-                  {translateValue(field, valueA) || (
-                    <span className="text-gray-400">— sin datos —</span>
-                  )}
-                </button>
+                <div className="grid grid-cols-3 gap-4 items-center">
+                  {/* Valor A */}
+                  <button
+                    type="button"
+                    onClick={() => selectValue(field, valueA)}
+                    className={`p-3 rounded-xl border text-left transition ${
+                      selected === valueA
+                        ? "border-green-600 bg-green-100"
+                        : "border-gray-300 hover:bg-gray-100"
+                    }`}
+                  >
+                    <strong className="text-black">A:</strong>{" "}
+                    {translateValue(field, valueA) || (
+                      <span className="text-gray-400">— sin datos —</span>
+                    )}
+                  </button>
 
-                {/* Valor B */}
-                <button
-                  type="button"
-                  onClick={() => selectValue(field, valueB)}
-                  className={`p-3 rounded-xl border text-left transition ${
-                    selected === valueB
-                      ? "border-green-600 bg-green-100"
-                      : "border-gray-300 hover:bg-gray-100"
-                  }`}
-                >
-                  <strong className="text-black">B:</strong>{" "}
-                  {translateValue(field, valueB) || (
-                    <span className="text-gray-400">— sin datos —</span>
-                  )}
-                </button>
+                  {/* Valor B */}
+                  <button
+                    type="button"
+                    onClick={() => selectValue(field, valueB)}
+                    className={`p-3 rounded-xl border text-left transition ${
+                      selected === valueB
+                        ? "border-green-600 bg-green-100"
+                        : "border-gray-300 hover:bg-gray-100"
+                    }`}
+                  >
+                    <strong className="text-black">B:</strong>{" "}
+                    {translateValue(field, valueB) || (
+                      <span className="text-gray-400">— sin datos —</span>
+                    )}
+                  </button>
 
-                {/* Resultado final */}
-                <div className="p-3 border rounded-xl bg-white text-black">
-                  <strong>Final:</strong>{" "}
-                  {selected !== undefined ? (
-                    translateValue(field, selected)
-                  ) : (
-                    <span className="text-gray-400">— sin datos —</span>
-                  )}
+                  {/* Resultado final */}
+                  <div className="p-3 border rounded-xl bg-white text-black">
+                    <strong>Final:</strong>{" "}
+                    {selected !== undefined ? (
+                      translateValue(field, selected)
+                    ) : (
+                      <span className="text-gray-400">— sin datos —</span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        }
-      })}
+            );
+          }
+        })}
 
-      <div className="flex justify-end gap-4 pt-4">
-        <button
-          type="button"
-          className="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 transition"
-          onClick={() => {
-            router.back();
-          }}
-        >
-          Cancelar
-        </button>
+        <div className="flex justify-end gap-4 pt-4">
+          <button
+            type="button"
+            className="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 transition"
+            onClick={() => {
+              router.back();
+            }}
+          >
+            Cancelar
+          </button>
 
-        <button
-          type="button"
-
-          className="px-6 py-2 cursor-pointer rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition"
-          onClick={unification}
-        >
-          {unificando ? "Unificandose...": "Unificar"}
-        </button>
+          <button
+            type="button"
+            className="px-6 py-2 cursor-pointer rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition"
+            onClick={unification}
+          >
+            {unificando ? "Unificándose..." : "Unificar"}
+          </button>
+        </div>
       </div>
-    </div>
     </div>
   );
 }
