@@ -1,6 +1,7 @@
 import express from "express";
 import { supabase } from "../db.js";
 import { searchPeople } from "./serch_people.js";
+import { addPendingPeople } from "./add-pending-people.js";
 
 const router = express.Router();
 
@@ -11,21 +12,33 @@ router.get("/", async (req, res) => {
   res.json(data);
 });
 
-// Agregar persona
+
+// Agregar persona a la lista de personas pendientes
 router.post("/", async (req, res) => {
-  const people = req.body.people; // ahora esperamos un array de personas
-  if (!Array.isArray(people) || people.length === 0) {
-    return res.status(400).json({ error: "Debe enviar un array de personas" });
+  try {
+    const people = req.body.people;
+    if (!Array.isArray(people) || people.length === 0) {
+      return res.status(400).json({ error: "Debe enviar un array de personas" });
+    }
+
+    const { data, error } = await supabase
+      .from("people")
+      .insert(people)
+      .select();
+
+    if (error) return res.status(500).json({ error: error.message });
+
+    // Nuevo: insertar en pending_people
+    await addPendingPeople(data);
+
+    res.json(data);
+  } catch (err) {
+    console.error("Error creando personas:", err);
+    res.status(500).json({ error: "Internal server error" });
   }
-
-  const { data, error } = await supabase
-    .from("people")
-    .insert(people) // insertamos todo el array
-    .select();
-
-  if (error) return res.status(500).json({ error: error.message });
-  res.json(data); // devolvemos todas las personas insertadas
 });
+
+
 
 router.post("/search", async (req, res) => {
   try {

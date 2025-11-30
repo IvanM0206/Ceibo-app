@@ -35,6 +35,7 @@ export async function createPeople(
     academic_level: p.academic_level || null,
     occupation: p.occupation || null,
   }));
+  console.log("ENVIANDO:", JSON.stringify({ people: formattedPeople }, null, 2));
 
   const res = await fetch(`${API_URL}/people/`, {
     method: "POST",
