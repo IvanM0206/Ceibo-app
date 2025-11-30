@@ -827,11 +827,6 @@ function AutoRelayout({
       }
 
       if (!calculatedPosition) {
-        console.warn(`No calculated position found for person ${id}`, {
-          availableKeys: Object.keys(posiciones).slice(0, 5),
-          id,
-          stringId: String(id),
-        });
         calculatedPosition = { x: 0, y: 0 };
       }
 
@@ -1251,7 +1246,6 @@ export default function TreeGraph({ treeId }) {
       });
       setRelationToCreate(null);
     } catch (err) {
-      console.error("Error creating person:", err);
       alert("No se pudo crear la persona.");
     }
   };
@@ -1367,7 +1361,6 @@ export default function TreeGraph({ treeId }) {
     // Persistir cambios
     modifyPerson(payload)
       .then((updatedPerson) => {
-        console.log(updatedPerson);
         const personToUse = updatedPerson || {
           id: String(focusedPerson),
           ...payload,

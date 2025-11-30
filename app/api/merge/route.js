@@ -11,7 +11,6 @@ export async function POST(req) {
 
     return NextResponse.json(data);
   } catch (err) {
-    console.error("Error in /api/merge:", err);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

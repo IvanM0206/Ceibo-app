@@ -18,7 +18,6 @@ export async function POST(req) {
     .select();
 
   if (error) {
-    console.error("Error en /api/relationships/add:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 

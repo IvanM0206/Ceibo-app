@@ -112,7 +112,6 @@ export default function ComparacionRegistros() {
     person_two_id: string
   ) {
     try {
-
       const [personOne, personTwo] = await Promise.all([
         getTreeOfPerson(person_one_id),
         getTreeOfPerson(person_two_id),
@@ -138,7 +137,6 @@ export default function ComparacionRegistros() {
   async function getDistances() {
     getPeopleDistances()
       .then((people) => {
-        console.log(people);
         const ordenadas = people.sort((a, b) => b.score - a.score);
 
         setComparaciones(ordenadas);
