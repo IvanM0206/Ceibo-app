@@ -141,8 +141,9 @@ export default function ComparacionRegistros() {
   async function getDistances() {
     getPeopleDistances()
       .then((people) => {
-        console.log("zzzz", people);
-        setComparaciones(people);
+        const ordenadas = people.sort((a, b) => b.score - a.score);
+
+        setComparaciones(ordenadas);
         setComparacionesHechas(true);
       })
       .catch((err) => {
