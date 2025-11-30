@@ -12,13 +12,14 @@ router.get("/", async (req, res) => {
   res.json(data);
 });
 
-
 // Agregar persona a la lista de personas pendientes
 router.post("/", async (req, res) => {
   try {
     const people = req.body.people;
     if (!Array.isArray(people) || people.length === 0) {
-      return res.status(400).json({ error: "Debe enviar un array de personas" });
+      return res
+        .status(400)
+        .json({ error: "Debe enviar un array de personas" });
     }
 
     const { data, error } = await supabase
@@ -28,7 +29,6 @@ router.post("/", async (req, res) => {
 
     if (error) return res.status(500).json({ error: error.message });
 
-    // Nuevo: insertar en pending_people
     await addPendingPeople(data);
 
     res.json(data);
@@ -37,8 +37,6 @@ router.post("/", async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 });
-
-
 
 router.post("/search", async (req, res) => {
   try {
