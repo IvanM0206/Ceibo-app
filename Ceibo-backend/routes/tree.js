@@ -189,4 +189,17 @@ router.delete("/delete_people", async (req, res) => {
   res.json(data);
 });
 
+router.delete("/delete", async (req, res) => {
+  const treeId = req.body.treeId;
+
+  const { data, error } = await supabase
+  .from("family_trees")
+  .delete()
+  .eq("id", treeId);
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(treeId);
+
+})
+
 export default router;

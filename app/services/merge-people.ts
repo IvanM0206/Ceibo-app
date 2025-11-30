@@ -35,7 +35,7 @@ export async function mergePeople(
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Error al crear personas: ${errText}`);
+    throw new Error(`Error al mergear personas: ${errText}`);
   }
   return res.json();
 }

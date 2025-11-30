@@ -1,5 +1,5 @@
-export const runtime = "nodejs";        // 👈 Obligatorio para Puppeteer
-export const dynamic = "force-dynamic"; // 👈 Evita cache en Vercel
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 import { scrapeData } from "./scraping";
 

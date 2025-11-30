@@ -3,6 +3,9 @@
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Person } from "../../../types/person";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { fetchPerson } from "@/app/services/get-person-by-id";
 import { mergePeople } from "@/app/services/merge-people";
 
@@ -67,6 +70,9 @@ export default function CompareRecords() {
 
   const [recordA, setRecordA] = useState<Person | null>(null);
   const [recordB, setRecordB] = useState<Person | null>(null);
+
+  const [unificando, setUnificando] = useState(false);
+
 
   const allFields = useMemo(() => {
     return Array.from(
@@ -166,9 +172,28 @@ export default function CompareRecords() {
   }
 
   return (
-    <div className="w-full p-6 border rounded-2xl bg-white space-y-6 shadow-sm">
-      <h2 className="text-3xl font-bold text-black">Comparar registros</h2>
+    <div>
+      {/* Header */}
+      <header className="border-b border-border bg-card">
+        <div className="container mx-2 px-4 py-6 flex items-center gap-4">
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/" className="flex items-center gap-2">
+              <ArrowLeft className="h-4 w-4" />
+              Volver
+            </Link>
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">
+              Unificación de Registros
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              Compará los campos de los registros, elegí cuales queres y crea un solo registro con toda la información
+            </p>
+          </div>
+        </div>
+      </header>
 
+      <div className="w-full mt-5 p-6 border rounded-2xl bg-white space-y-6 shadow-sm">
       {allFields.map((field) => {
         if (field !== "id") {
           const fieldParsed = field as keyof Person;
@@ -253,12 +278,14 @@ export default function CompareRecords() {
 
         <button
           type="button"
-          className="px-6 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition"
+
+          className="px-6 py-2 cursor-pointer rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition"
           onClick={unification}
         >
-          Terminar
+          {unificando ? "Unficandose...": "Unificar"}
         </button>
       </div>
+    </div>
     </div>
   );
 }

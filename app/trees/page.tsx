@@ -9,11 +9,12 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, TreePine, Eye, ArrowLeft } from "lucide-react";
+import { Plus, TreePine, Eye, ArrowLeft, Trash } from "lucide-react";
 import Link from "next/link";
 import { fetchTrees } from "../services/get-trees";
 import { useEffect, useState } from "react";
 import Loading from "../components/Loading";
+import { deleteTree } from "../services/delete-tree";
 
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleDateString("es-ES");
@@ -46,6 +47,19 @@ export default function TreesPage() {
       })
       .catch((err) => console.log(err));
   };
+
+  function handleDeleteTree(treeId: string) {
+    deleteTree(treeId).then((data) => {
+      setTrees((prev) =>
+        prev.filter(
+          (item) => !(item.id === data)
+        )
+      );
+    }).catch((err) => {
+      console.error("El error obtenido fue: ", err);
+      alert("Error al eliminar árbol.");
+    });
+  }
 
   useEffect(() => {
     getTrees();
@@ -147,6 +161,14 @@ export default function TreesPage() {
                       <Eye className="h-3 w-3" />
                       Ver Árbol
                     </Link>
+                  </Button>
+                  <Button size="sm" asChild variant="destructive" style={{
+                    cursor: "pointer",
+                  }} onClick={() => {handleDeleteTree(tree.id)}}>
+                    <div>
+                      <Trash className="h-3 w-3" />
+                      Eliminar árbol
+                    </div>
                   </Button>
                 </div>
               </CardContent>
