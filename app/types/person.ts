@@ -3,6 +3,7 @@ export interface Person {
     first_name: string;
     middle_name?: string;
     last_name?: string;
+    maiden_name?: string,
     gender?: string;
     birth_date?: Date;
     birth_place?: string;

@@ -5,10 +5,13 @@ import { useParams } from "next/navigation";
 import TreeGraphReadOnly from "../../../components/TreeGraphReadOnly";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 
 export default function DualTreeView() {
-
   const params = useParams();
+  const searchParams = useSearchParams();
+  const personAId = searchParams.get("a");
+  const personBId = searchParams.get("b");
 
   const treeIdLeft = params.treeIdA;
   const treeIdRight = params.treeIdB;
@@ -35,11 +38,17 @@ export default function DualTreeView() {
           zIndex: 10,
         }}
       >
-        <Button variant="ghost" size="sm" style={{
-          cursor: "pointer"
-        }} asChild onClick={() => {
+        <Button
+          variant="ghost"
+          size="sm"
+          style={{
+            cursor: "pointer",
+          }}
+          asChild
+          onClick={() => {
             window.location.href = "/duplicates";
-        }}>
+          }}
+        >
           <div>
             <ArrowLeft className="h-4 w-4" />
             Volver
@@ -80,20 +89,8 @@ export default function DualTreeView() {
             boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
           }}
         >
-          <div
-            style={{
-              padding: "10px 14px",
-              borderBottom: "1px solid #e6edf3",
-              background: "#f9fafb",
-              fontWeight: 600,
-              fontSize: 15,
-            }}
-          >
-            Árbol A (ID: {treeIdLeft})
-          </div>
-
           <div style={{ flex: 1 }}>
-            <TreeGraphReadOnly treeId={treeIdLeft} />
+            <TreeGraphReadOnly treeId={treeIdLeft} personId={personAId} />
           </div>
         </div>
 
@@ -108,20 +105,8 @@ export default function DualTreeView() {
             boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
           }}
         >
-          <div
-            style={{
-              padding: "10px 14px",
-              borderBottom: "1px solid #e6edf3",
-              background: "#f9fafb",
-              fontWeight: 600,
-              fontSize: 15,
-            }}
-          >
-            Árbol B (ID: {treeIdRight})
-          </div>
-
           <div style={{ flex: 1 }}>
-            <TreeGraphReadOnly treeId={treeIdRight} />
+            <TreeGraphReadOnly treeId={treeIdRight} personId={personBId} />
           </div>
         </div>
       </div>

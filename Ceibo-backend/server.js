@@ -4,8 +4,8 @@ import peopleRoutes from "./routes/people.js";
 import relationshipsRoutes from "./routes/relationships.js";
 import treeRoutes from "./routes/tree.js";
 import authRoutes from "./routes/auth.js";
-import scrapingRoutes from "./routes/scraping.js"; // Ruta scraping (formulario)
-import distancesRoutes from "./routes/distance.js"; // Ruta distances
+import scrapingRoutes from "./routes/scraping.js"; // Ruta scraping
+import distancesRoutes from "./routes/distance.js"; // Ruta distance
 import mergePeople from "./routes/merge.js";
 import "./cron/processDistances.js";
 
@@ -19,11 +19,11 @@ app.use("/api/relationships", relationshipsRoutes);
 app.use("/api/trees", treeRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/scraping", scrapingRoutes); // Endpoint scraping
-app.use("/api/distances", distancesRoutes); // Endpoint distances
+app.use("/api/distances", distancesRoutes); // Endpoint distance
 app.use("/api/merge", mergePeople);
 
 app.get("/", (req, res) => {
-  res.send("Servidor Genealogía funcionando 🚀");
+  res.send("Servidor funcionando");
 });
 
 const PORT = process.env.PORT || 4000;

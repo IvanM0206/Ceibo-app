@@ -3,17 +3,14 @@ import { supabase } from "../db.js";
 import express from "express";
 
 const router = express.Router();
-// =====================
-// Normalización
-// =====================
+
+// Normalizar strings
 export function norm(s) {
   if (!s) return null;
   return s.trim().toLowerCase();
 }
 
-// =====================
-// Levenshtein distance
-// =====================
+// Levenshtein / Edit distance
 export function levenshtein(a, b) {
   if (a === b) return 0;
   const al = a.length,
@@ -39,9 +36,7 @@ export function levenshtein(a, b) {
   return prev[al];
 }
 
-// ==========================================================
-// 1. STRING COMPARATOR (General-purpose Levenshtein similarity)
-// ==========================================================
+// Comparar strings
 export function compareString(a, b) {
   const na = norm(a);
   const nb = norm(b);
@@ -58,9 +53,7 @@ export function compareString(a, b) {
   };
 }
 
-// ==========================================================
-// 2. GENDER COMPARATOR
-// ==========================================================
+// Comparar género
 export function compareGender(g1, g2) {
   if (!g1 || !g2) return { score: null, detail: { same: null } };
 
@@ -69,9 +62,7 @@ export function compareGender(g1, g2) {
   return { score: same ? 1 : 0, detail: { same } };
 }
 
-// ==========================================================
-// 3. BIRTH YEAR COMPARATOR (±5 years threshold)
-// ==========================================================
+// Comparar fechas
 export function compareBirthYear(y1, y2, maxDiff = 5) {
   if (!y1 || !y2) return { score: null, detail: { diffYears: null } };
 
@@ -84,18 +75,7 @@ export function compareBirthYear(y1, y2, maxDiff = 5) {
   };
 }
 
-// ==========================================================
-// 4. LOCATION COMPARATOR (string) + optional geo distance
-// ==========================================================
-
-// Dummy geo distance function
-function fakeGeoDistance(placeA, placeB) {
-  if (!placeA || !placeB) return null;
-
-  // ⚠️ Dummy: distancia aleatoria entre 0 y 500km (no hay API)
-  return Math.floor(Math.random() * 500);
-}
-
+// Comparar ubicaciones
 export function compareLocation(a, b) {
   const na = norm(a);
   const nb = norm(b);
@@ -119,9 +99,6 @@ export function compareLocation(a, b) {
   };
 }
 
-// ==========================================================
-// MAPA DE COMPARADORES POR CAMPO
-// ==========================================================
 export const fieldComparators = {
   first_name: compareString,
   last_name: compareString,
@@ -153,9 +130,7 @@ export const fieldWeights = {
   spouse_name: 0.4,
 };
 
-// ==========================================================
-// COMPARAR PERSONAS / CAMPOS
-// ==========================================================
+// Comparación principal
 export function comparePersonDetailed(p1, p2, fields, threshold = 0.6) {
   const results = [];
 
@@ -196,14 +171,11 @@ export function comparePersonDetailed(p1, p2, fields, threshold = 0.6) {
   };
 }
 
-// ==========================================================
-// COMPARAR TODOS LOS PARES
-// ==========================================================
+// Comparar todos los pares
 export function compareSpecificPairs(people, fields, pairs, threshold = 0.6) {
   const results = [];
 
-  // Convertimos people en un diccionario para lookup rápido
-  const peopleById = Object.fromEntries(people.map(p => [p.id, p]));
+  const peopleById = Object.fromEntries(people.map((p) => [p.id, p]));
 
   for (const pair of pairs) {
     const personA = peopleById[pair.person_one_id];
@@ -211,12 +183,7 @@ export function compareSpecificPairs(people, fields, pairs, threshold = 0.6) {
 
     if (!personA || !personB) continue;
 
-    const result = comparePersonDetailed(
-      personA,
-      personB,
-      fields,
-      threshold
-    );
+    const result = comparePersonDetailed(personA, personB, fields, threshold);
 
     if (result.score >= threshold) {
       results.push({
@@ -237,12 +204,12 @@ export function compareSpecificPairs(people, fields, pairs, threshold = 0.6) {
 }
 
 router.get("/", async (req, res) => {
-  
-  const { data: data1, error: error1 } = await supabase.from("distances").select("*");  
-  if(error1) return res.status(500).json({error: error1.message});
+  const { data: data1, error: error1 } = await supabase
+    .from("distances")
+    .select("*");
+  if (error1) return res.status(500).json({ error: error1.message });
   if (!data1) return res.status(500).json({ error: "No distances found" });
-
-  else{
+  else {
     // Extraer IDs usados en distances
     const peopleIds = [
       ...new Set([
@@ -251,7 +218,10 @@ router.get("/", async (req, res) => {
       ]),
     ];
 
-    const { data, error } = await supabase.from("people").select("*").in("id", peopleIds);
+    const { data, error } = await supabase
+      .from("people")
+      .select("*")
+      .in("id", peopleIds);
 
     if (error) return res.status(500).json({ error: error.message });
 
@@ -274,14 +244,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-/*router.get("/", async (req, res) => {
-  const { data, error } = await supabase.from("distances").select("*").limit(10);  
-  if(error) return res.status(500).json({error: error.message});
-  res.json(data);
-});*/
-
 router.delete("/", async (req, res) => {
-
   const comparationToDeleteId = req.body;
   const personOneId = comparationToDeleteId.personOneId;
   const personTwoId = comparationToDeleteId.personTwoId;
@@ -295,7 +258,6 @@ router.delete("/", async (req, res) => {
 
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
-
 });
 
 export default router;

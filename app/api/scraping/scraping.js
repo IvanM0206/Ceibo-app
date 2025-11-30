@@ -5,12 +5,10 @@ import * as cheerio from "cheerio";
 
 const CARD_SELECTOR = ".record_card.records_list_item";
 
-// Utilidad para esperar (reemplazo real de waitForTimeout)
 function delay(ms) {
   return new Promise((res) => setTimeout(res, ms));
 }
 
-// URL builder
 export function buildMyHeritageUrl(nombre, apellido, anioNacimiento, lugar) {
   const baseUrl = "https://www.myheritage.es/research";
   const encodedNombre = encodeURIComponent(nombre);
@@ -128,7 +126,6 @@ export async function scrapeData(
       timeout: 120000,
     });
 
-    // Reemplazo compatible de waitForTimeout
     await delay(3500);
 
     const html = await page.content();

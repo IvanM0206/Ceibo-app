@@ -1,30 +1,12 @@
-# Genetic genealogy app
+# Ceibo – Genealogía Genética
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+**Ceibo** es una solución tecnológica para la investigación en genealogía genética. Permite modelar, interactuar y visualizar árboles genealógicos. Cuenta con funcionalidades de comparación de registros, búsqueda interna y en otros sitios, y unificación de árboles.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/ivans-projects-2e3c305f/v0-genetic-genealogy-web-app)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/projects/3ulrPvNSvRM)
+🔗 **Podés probar Ceibo acá:**  
+https://v0-genetic-genealogy-web-app.vercel.app/
 
-## Overview
+Proyecto de Tecnología Digital VIII, de la Licenciatura en Tecnología Digital de la Universidad Torcuato Di Tella.
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+Realizado por Pedro Esteras Koutsovitis, Iván Mondrzak, Federico Peitti.
 
-## Deployment
-
-Your project is live at:
-
-**[https://vercel.com/ivans-projects-2e3c305f/v0-genetic-genealogy-web-app](https://vercel.com/ivans-projects-2e3c305f/v0-genetic-genealogy-web-app)**
-
-## Build your app
-
-Continue building your app on:
-
-**[https://v0.app/chat/projects/3ulrPvNSvRM](https://v0.app/chat/projects/3ulrPvNSvRM)**
-
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+Supervisado por el profesor David Laviosa.

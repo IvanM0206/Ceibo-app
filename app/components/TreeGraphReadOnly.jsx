@@ -17,6 +17,7 @@ import { getTreeRelationships } from "../services/get-relationships";
 
 function PersonNode({ data, selected }) {
   const isFocal = data.isFocal || false;
+  const isRoot = data.isTreeRoot || false;
   const gender = data.gender || "unknown";
 
   let borderColor = "#9ca3af";
@@ -29,14 +30,20 @@ function PersonNode({ data, selected }) {
         selected ? "selected-node" : ""
       }`}
       style={{
-        background: `linear-gradient(135deg, ${
-          gender === "male" || gender === "hombre"
-            ? "rgba(59,130,246,0.06)"
-            : gender === "female" || gender === "mujer"
-            ? "rgba(236,72,153,0.06)"
-            : "rgba(156,163,175,0.06)"
-        }, rgba(255,255,255,0.02))`,
-        border: isFocal ? `3px solid #fbbf24` : `2px solid ${borderColor}`,
+        background: isRoot
+          ? "linear-gradient(135deg, rgba(34,197,94,0.25), rgba(34,197,94,0.15))"
+          : `linear-gradient(135deg, ${
+              gender === "male" || gender === "hombre"
+                ? "rgba(59,130,246,0.06)"
+                : gender === "female" || gender === "mujer"
+                ? "rgba(236,72,153,0.06)"
+                : "rgba(156,163,175,0.06)"
+            }, rgba(255,255,255,0.02))`,
+        border: isRoot
+          ? "3px solid #22c55e"
+          : isFocal
+          ? "3px solid #fbbf24"
+          : `2px solid ${borderColor}`,
         borderRadius: 12,
         padding: "10px 14px",
         minWidth: 120,
@@ -349,6 +356,7 @@ function filtrarVistaFoco(focalPersonId, personas, relaciones) {
 
 export default function TreeGraphReadOnly({
   treeId,
+  personId,
   className = "",
   initialFocal = null,
 }) {
@@ -395,6 +403,7 @@ export default function TreeGraphReadOnly({
         p.last_name ?? p.lastName ?? p.apellido ?? ""
       }`.trim();
       const birthDate = p.birth_date ?? p.birthDate ?? null;
+
       return {
         id,
         type: "personNode",
@@ -403,6 +412,7 @@ export default function TreeGraphReadOnly({
           birthDate,
           gender: (p.gender || "unknown").toLowerCase(),
           isFocal: String(p.id) === String(focalPerson),
+          isTreeRoot: String(p.id) === String(personId),
         },
         position: posiciones[id] ?? { x: 0, y: 0 },
         draggable: false,

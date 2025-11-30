@@ -51,19 +51,22 @@ router.post("/search", async (req, res) => {
 });
 
 router.put("/modify", async (req, res) => {
-  try{
-    const data = await supabase.from("people").update(req.body).eq('id', req.body.id).select();
+  try {
+    const data = await supabase
+      .from("people")
+      .update(req.body)
+      .eq("id", req.body.id)
+      .select();
     console.log("data", data);
     res.json(data.data[0]);
-  }
-  catch(err){
+  } catch (err) {
     console.error("Error in /modify:", err);
     res.status(500).json({ error: "Internal server error" });
   }
-})
+});
 
 router.delete("/delete", async (req, res) => {
-  try{
+  try {
     const peopleToDelete = req.body.people;
 
     const data = await supabase
@@ -73,27 +76,26 @@ router.delete("/delete", async (req, res) => {
       .select();
 
     res.json(data);
-
-  }
-  catch(err){
+  } catch (err) {
     console.error("Error in /modify:", err);
     res.status(500).json({ error: "Internal server error" });
   }
-})
+});
 
 router.post("/person", async (req, res) => {
-  try{
+  try {
     const personId = req.body.personId;
 
     const data = await supabase
-    .from("people")
-    .select("id, first_name, middle_name, last_name, maiden_name, gender, birth_place, birth_place, is_living, death_date, death_place, occupation, academic_level, residence_place, notes")
-    .eq("id", personId)
-    .single();
+      .from("people")
+      .select(
+        "id, first_name, middle_name, last_name, maiden_name, gender, birth_place, birth_place, is_living, death_date, death_place, occupation, academic_level, residence_place, notes"
+      )
+      .eq("id", personId)
+      .single();
 
     res.json(data);
-  }
-  catch(err){
+  } catch (err) {
     console.error("Error in /person:", err);
     res.status(500).json({ error: "Internal server error" });
   }
