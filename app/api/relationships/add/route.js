@@ -12,8 +12,6 @@ export async function POST(req) {
     );
   }
 
-  console.log("Relaciones recibidas:", relationships);
-
   const { data, error } = await supabase
     .from("relationships")
     .insert(relationships)

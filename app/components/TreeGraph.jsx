@@ -971,7 +971,6 @@ export default function TreeGraph({ treeId }) {
     try {
       const dataPeople = await getTreePeople(id);
       const dataRelationship = await getTreeRelationships(id);
-      console.log("personas", dataPeople);
 
       const relaciones = dataRelationship.map((r) => {
         let tipo = r.tipo?.toLowerCase().trim();
@@ -1316,7 +1315,6 @@ export default function TreeGraph({ treeId }) {
 
   // eliminar relación localmente
   async function eliminarRelacionLocal(rel) {
-    console.log("rel", rel);
     await deleteRelationship(rel);
 
     setRelacionesData((prev) =>
@@ -1828,7 +1826,6 @@ export default function TreeGraph({ treeId }) {
                 values={relationToCreate}
                 setValues={setRelationToCreate}
                 onSubmit={() => {
-                  console.log("relación creada:", relationToCreate);
                   agregarRelacionConExistente();
                   setShowCreateRelationshipForm(false);
                 }}

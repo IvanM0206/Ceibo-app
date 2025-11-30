@@ -64,11 +64,14 @@ export function compareGender(g1, g2) {
 
 // Comparar fechas
 export function compareBirthYear(y1, y2, maxDiff = 5) {
+
+  y1 = new Date(y1).getFullYear();
+  y2 = new Date(y2).getFullYear();
+
   if (!y1 || !y2) return { score: null, detail: { diffYears: null } };
 
   const diff = Math.abs(Number(y1) - Number(y2));
   const score = diff > maxDiff ? 0 : 1 - diff / maxDiff;
-
   return {
     score,
     detail: { diffYears: diff },
@@ -215,13 +218,7 @@ export function comparePairsWithDistanceRaw(people, fields, distances, threshold
 
     const detailed = comparePersonDetailed(personA, personB, fields, threshold);
 
-    const algorithmic_score = Number((detailed.score * 100).toFixed(2));
-
     const distance_score = d.distance;
-
-    const final_score = Number(
-      (algorithmic_score * 0.8 + distance_score * 100 * 0.2).toFixed(2)
-    );
     
     const score = Number((distance_score * 100).toFixed(2));
     results.push({

@@ -7,7 +7,6 @@ export const runtime = "nodejs";
 export async function POST(req) {
   try {
     const body = await req.json();
-    console.log("body", body);
     const data = await mergePeople(body);
 
     return NextResponse.json(data);

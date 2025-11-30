@@ -112,14 +112,11 @@ export default function ComparacionRegistros() {
     person_two_id: string
   ) {
     try {
-      console.log("IDs", person_one_id, person_two_id);
 
       const [personOne, personTwo] = await Promise.all([
         getTreeOfPerson(person_one_id),
         getTreeOfPerson(person_two_id),
       ]);
-
-      console.log("Personas", personOne);
 
       if (!personOne.tree_id) {
         alert("La primera persona no pertenece a ningún árbol.");
@@ -141,6 +138,7 @@ export default function ComparacionRegistros() {
   async function getDistances() {
     getPeopleDistances()
       .then((people) => {
+        console.log(people);
         const ordenadas = people.sort((a, b) => b.score - a.score);
 
         setComparaciones(ordenadas);
