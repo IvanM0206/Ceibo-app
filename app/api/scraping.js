@@ -9,17 +9,15 @@ function sanitizeValue(value) {
 
     const vowelCount = (value.match(/[aeiouáéíóú]/gi) || []).length;
 
-    const consonantCount = (value.match(/[bcdfghjklmnñpqrstvwxyz]/gi) || []).length;
-
     const specialCount = (value.match(/[^a-z0-9áéíóú\s]/gi) || []).length;
 
     const allCaps = /^[A-Z]{6,}$/.test(value);
 
     if (
-        (vowelCount < 2 &&
+        vowelCount < 2 &&
         value.length > 6 ||
         specialCount > 4 ||
-        allCaps) || consonantCount >= 5
+        allCaps
     ) {
         return "Dato no disponible";
     }

@@ -16,10 +16,10 @@ function sanitizeValue(value) {
     const allCaps = /^[A-Z]{6,}$/.test(value);
 
     if (
-        (vowelCount < 2 &&
+        vowelCount < 2 &&
         value.length > 6 ||
         specialCount > 4 ||
-        allCaps) || consonantCount >= 5
+        allCaps
     ) {
         return "Dato no disponible";
     }
@@ -81,9 +81,7 @@ export function extractData_myHeritage(html) {
             const label = $(el).find('.label').text().trim();
             let value = $(el).find('.value').text().trim();
             
-            console.log("value", value);
             value = sanitizeValue(value);
-            console.log("value2", value);
 
             return { label, value };
         }).get();
